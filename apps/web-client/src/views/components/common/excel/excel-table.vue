@@ -8,7 +8,6 @@
     :sortable='false'
     :suppress-cell-focus='true'
     :suppress-movable-columns='true'
-    :cell-selection='true'
   />
 </template>
 

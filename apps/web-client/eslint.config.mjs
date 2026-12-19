@@ -9,7 +9,7 @@ export default tseslint.config(
       'dist/**',
       'coverage/**',
       'node_modules/**',
-      'src/services/api/*.gen.ts'
+      'src/services/api/**'
     ]
   },
   js.configs.recommended,

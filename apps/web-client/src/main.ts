@@ -11,10 +11,9 @@ import 'element-plus/dist/index.css';
 import { getToken } from './services/token';
 import '@imengyu/vue3-context-menu/lib/vue3-context-menu.css';
 import ContextMenu from '@imengyu/vue3-context-menu';
-import { ModuleRegistry, ClientSideRowModelModule, themeQuartz, provideGlobalGridOptions, CellSelectionModule, themeBalham } from 'ag-grid-enterprise'; 
-// import { ModuleRegistry, ClientSideRowModelModule, themeQuartz, provideGlobalGridOptions } from 'ag-grid-community'; 
+import { ClientSideRowModelModule, ModuleRegistry, provideGlobalGridOptions, themeBalham } from 'ag-grid-community';
 
-ModuleRegistry.registerModules([ClientSideRowModelModule, CellSelectionModule]); 
+ModuleRegistry.registerModules([ClientSideRowModelModule]); 
 provideGlobalGridOptions({ theme: themeBalham });
 
 import { client } from './services/api/client.gen';

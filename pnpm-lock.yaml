@@ -98,12 +98,12 @@ importers:
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.48(typescript@5.9.3))
-      ag-grid-enterprise:
-        specifier: ^33.0.3
-        version: 33.0.3
+      ag-grid-community:
+        specifier: 37.0.0
+        version: 37.0.0
       ag-grid-vue3:
-        specifier: ^33.0.3
-        version: 33.0.3(vue@3.5.48(typescript@5.9.3))
+        specifier: ^37.0.0
+        version: 37.0.0(vue@3.5.48(typescript@5.9.3))
       axios:
         specifier: ^1.22.0
         version: 1.22.0
@@ -2372,28 +2372,19 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  ag-charts-community@11.0.3:
-    resolution: {integrity: sha512-S3+gGxJSCSqMyyM8x2US1XBpS++UXLqcMu/Ne/PPXK0uyY7Ca4c6cjEj+ne+p0MTzSdgL0NaeGKxnzEyRpma1A==}
+  ag-charts-types@15.0.0:
+    resolution: {integrity: sha512-L4f3T+Lh4ae8fTMN6eHkwxd4UYb4M1STNSZuBXpbMBJc0qVLTx23nUlvjbJ7aoFtkLoHlV0WnEgizfLJP4m/PQ==}
 
-  ag-charts-enterprise@11.0.3:
-    resolution: {integrity: sha512-wr4VZg6nWroNNiEcJLvmaP5V6Pi9Qb2cYrDvHrVNzQCD5pXeqfL0kDWBtulFvSn/ZygMT4Tt8oZtdQPbC3emtw==}
+  ag-grid-community@37.0.0:
+    resolution: {integrity: sha512-SE0FIZf7ThOEpxWdPjvf4extYWeMpCL9h/4r+m8On83SAzAeOo6Qss3AUNAYwQ+d4H1bsC5RNEaGwlTsm00KHg==}
 
-  ag-charts-locale@11.0.3:
-    resolution: {integrity: sha512-DaHGu22bOrS+2WngwlAGwru7gQECMm9rkulGS0CxveNMwXkw42of6R81zcHZYWYRNuxqg00XKuWfa7nzakoO/w==}
-
-  ag-charts-types@11.0.3:
-    resolution: {integrity: sha512-q7O2viQXPyO014QVH7KjFCUmQ/NvMBx9ReZtramQ44u+/aAa0ttLi/coK+V0Hse4/MG1eB/2XhgymdooQ0Kalg==}
-
-  ag-grid-community@33.0.3:
-    resolution: {integrity: sha512-HZeVmVieZ5Gm9j09Itecqm+OIX8X6cU4TJToUbsXv3DxdO9SK5/s8aAJAwBHtNRXOhHrhqQYwrY2yc3OtzWwcQ==}
-
-  ag-grid-enterprise@33.0.3:
-    resolution: {integrity: sha512-Xdp89+s6vqiAOL3C07XRWKOb5EBeTe1SC21sH4bAtt3cfDvoZatUVZutBN6k/kdKJIE72G7TABjriUyvxwUuMA==}
-
-  ag-grid-vue3@33.0.3:
-    resolution: {integrity: sha512-YHqgsUS3/EQO1F69uX+TIYoUfzyO4spMqy2HBsTd3gZcdzF6wZFOLiFKsV/MZ6R8EH2RcuAKD+IZGoaZSOfGrg==}
+  ag-grid-vue3@37.0.0:
+    resolution: {integrity: sha512-Ull+c6kGjpl8+I/6goD2T9JM9ivDgX8gPbRQS9O1/MsMMDwcTnGI2gqR9ad3+di+DTvZ6YKbJ6DHjQHWoF8DBg==}
     peerDependencies:
-      vue: ^3.5.0
+      vue: ^3.5.43
+
+  ag-stack@37.0.0:
+    resolution: {integrity: sha512-/EI0CPsmFKY/9LbvHWR/jdqXeeXjht9aLQ6xTeI11JCp8l8JYu4eHSAT+fPo/DbT3+wiwN7hyjzgDUZemo7eqQ==}
 
   agent-base@6.0.2:
     resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
@@ -8457,37 +8448,19 @@ snapshots:
 
   acorn@8.19.2: {}
 
-  ag-charts-community@11.0.3:
+  ag-charts-types@15.0.0: {}
+
+  ag-grid-community@37.0.0:
     dependencies:
-      ag-charts-locale: 11.0.3
-      ag-charts-types: 11.0.3
-    optional: true
+      ag-charts-types: 15.0.0
+      ag-stack: 37.0.0
 
-  ag-charts-enterprise@11.0.3:
+  ag-grid-vue3@37.0.0(vue@3.5.48(typescript@5.9.3)):
     dependencies:
-      ag-charts-community: 11.0.3
-    optional: true
-
-  ag-charts-locale@11.0.3:
-    optional: true
-
-  ag-charts-types@11.0.3: {}
-
-  ag-grid-community@33.0.3:
-    dependencies:
-      ag-charts-types: 11.0.3
-
-  ag-grid-enterprise@33.0.3:
-    dependencies:
-      ag-grid-community: 33.0.3
-    optionalDependencies:
-      ag-charts-community: 11.0.3
-      ag-charts-enterprise: 11.0.3
-
-  ag-grid-vue3@33.0.3(vue@3.5.48(typescript@5.9.3)):
-    dependencies:
-      ag-grid-community: 33.0.3
+      ag-grid-community: 37.0.0
       vue: 3.5.48(typescript@5.9.3)
+
+  ag-stack@37.0.0: {}
 
   agent-base@6.0.2:
     dependencies:
