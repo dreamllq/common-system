@@ -1,16 +1,19 @@
 import { Logger } from '@nestjs/common';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { WsMessageService } from './ws-message.service';
 
 describe('WsMessageService', () => {
-  let emitWithAck: jest.Mock;
-  let timeout: jest.Mock;
-  let to: jest.Mock;
+  let emitWithAck: Mock;
+  let timeout: Mock;
+  let to: Mock;
   let service: WsMessageService;
 
   beforeEach(() => {
-    emitWithAck = jest.fn().mockResolvedValue(['ack']);
-    timeout = jest.fn(() => ({ emitWithAck }));
-    to = jest.fn(() => ({ timeout }));
+    emitWithAck = vi.fn().mockResolvedValue(['ack']);
+    timeout = vi.fn(() => ({ emitWithAck }));
+    to = vi.fn(() => ({ timeout }));
     service = new WsMessageService();
     service.setNamespace({ to } as any);
   });
@@ -39,7 +42,7 @@ describe('WsMessageService', () => {
   });
 
   it('logs and swallows a delivery error', async () => {
-    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     emitWithAck.mockRejectedValue(new Error('operation has timed out'));
 
     await expect(service.send('u1', {})).resolves.toBeUndefined();

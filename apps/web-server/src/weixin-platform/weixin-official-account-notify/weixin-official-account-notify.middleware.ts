@@ -2,7 +2,7 @@ import { Injectable, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinService } from 'src/weixin/weixin.service';
-const wechat = require('wechat');
+import wechat from 'wechat';
 
 @Injectable()
 export class WeixinOfficialAccountNotifyMiddleware implements NestMiddleware {

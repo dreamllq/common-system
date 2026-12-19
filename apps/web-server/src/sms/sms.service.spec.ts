@@ -1,30 +1,33 @@
 import { HttpStatus } from '@nestjs/common';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { SettingService } from 'src/setting/setting.service';
 import { SmsAliCloudService } from './sms.alicloud.service';
 import { SmsService } from './sms.service';
 import { SmsTypeEnum } from './types';
 
 describe('SmsService', () => {
-  let settingService: { getItems: jest.Mock };
-  let cacheService: { set: jest.Mock; get: jest.Mock; del: jest.Mock };
-  let smsAliCloudService: { sendCode: jest.Mock };
+  let settingService: { getItems: Mock };
+  let cacheService: { set: Mock; get: Mock; del: Mock };
+  let smsAliCloudService: { sendCode: Mock };
   let service: SmsService;
 
   beforeEach(() => {
-    settingService = { getItems: jest.fn() };
-    cacheService = { set: jest.fn(), get: jest.fn(), del: jest.fn() };
-    smsAliCloudService = { sendCode: jest.fn() };
+    settingService = { getItems: vi.fn() };
+    cacheService = { set: vi.fn(), get: vi.fn(), del: vi.fn() };
+    smsAliCloudService = { sendCode: vi.fn() };
     service = new SmsService(settingService as any, cacheService as any, smsAliCloudService as any);
   });
 
   describe('sendValidCode', () => {
     it('sends a six digit code and caches it for five minutes', async () => {
-      jest.spyOn(service, 'sendCode').mockResolvedValue(undefined);
+      vi.spyOn(service, 'sendCode').mockResolvedValue(undefined);
 
       await service.sendValidCode('13800000000', SmsTypeEnum.Login);
 
       expect(service.sendCode).toHaveBeenCalledWith('13800000000', expect.stringMatching(/^\d{6}$/));
-      const code = (service.sendCode as jest.Mock).mock.calls[0][1];
+      const code = (service.sendCode as Mock).mock.calls[0][1];
       expect(cacheService.set).toHaveBeenCalledWith(`sms:13800000000:login`, code, 5 * 60);
       expect(cacheService.del).toHaveBeenCalledWith(`sms:attempts:13800000000:login`);
     });

@@ -1,4 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
+import { describe, it, expect } from 'vitest';
 import { getData, handleRes, postJSON, replaceJSONCtlChars } from './util';
 
 describe('weixin mini program util', () => {

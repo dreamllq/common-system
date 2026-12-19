@@ -1,34 +1,38 @@
+import { describe, expect, it } from 'vitest';
 import { of } from 'rxjs';
 import { TransformInterceptor } from './transform.interceptor';
 
-describe('TransformInterceptor', () => {
-  it('wraps the handler result in the success envelope', (done) => {
-    const interceptor = new TransformInterceptor();
-    const context = {
-      switchToHttp: () => ({ getRequest: () => ({ url: '/api/users', body: {} }) })
-    };
+const createContext = (url: string, body: unknown) => ({
+  switchToHttp: () => ({ getRequest: () => ({ url, method: 'GET', body }) })
+});
 
-    interceptor.intercept(context as any, { handle: () => of([{ id: 'u1' }]) }).subscribe({
-      next: value => {
-        expect(value).toEqual({ data: [{ id: 'u1' }], code: 200, message: '请求成功' });
-      },
-      error: done,
-      complete: done
+const collect = (interceptor: TransformInterceptor, context: unknown, data: unknown) =>
+  new Promise<unknown>((resolve, reject) => {
+    interceptor.intercept(context as never, { handle: () => of(data) }).subscribe({
+      next: resolve,
+      error: reject,
+      complete: () => undefined
     });
   });
 
-  it('keeps falsy results such as false and undefined in the data field', (done) => {
+describe('TransformInterceptor', () => {
+  it('wraps the handler result in the success envelope', async () => {
     const interceptor = new TransformInterceptor();
-    const context = {
-      switchToHttp: () => ({ getRequest: () => ({ url: '/api/auth/verify', body: undefined }) })
-    };
 
-    interceptor.intercept(context as any, { handle: () => of(false) }).subscribe({
-      next: value => {
-        expect(value).toEqual({ data: false, code: 200, message: '请求成功' });
-      },
-      error: done,
-      complete: done
+    await expect(collect(interceptor, createContext('/api/users', {}), [{ id: 'u1' }])).resolves.toEqual({
+      data: [{ id: 'u1' }],
+      code: 200,
+      message: '请求成功'
+    });
+  });
+
+  it('keeps falsy results such as false and undefined in the data field', async () => {
+    const interceptor = new TransformInterceptor();
+
+    await expect(collect(interceptor, createContext('/api/auth/verify', undefined), false)).resolves.toEqual({
+      data: false,
+      code: 200,
+      message: '请求成功'
     });
   });
 });

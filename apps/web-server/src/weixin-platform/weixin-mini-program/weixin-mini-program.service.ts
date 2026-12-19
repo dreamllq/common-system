@@ -2,9 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { CustomCacheService } from 'src/custom-cache/custom-cache.service';
 import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinService } from 'src/weixin/weixin.service';
-const WechatAPI = require('co-wechat-api');
+import WechatAPI from 'co-wechat-api';
 import { postJSON, handleRes } from './util';
-const CryptoJS = require('crypto-js');
+import * as CryptoJS from 'crypto-js';
 
 @Injectable()
 export class WeixinMiniProgramService {

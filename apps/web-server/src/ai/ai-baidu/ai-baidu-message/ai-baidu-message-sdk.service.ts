@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AiBaiduMessage } from './entities/ai-baidu-message.entity';
-const sdk = require('@baiducloud/sdk');
+import sdk from '@baiducloud/sdk';
 
 @Injectable()
 export class AiBaiduMessageSdkService {

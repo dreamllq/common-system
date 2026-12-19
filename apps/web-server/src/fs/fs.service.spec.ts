@@ -1,22 +1,28 @@
 import { EventEmitter } from 'events';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { Readable } from 'stream';
 import { PathType } from './constants/path-type';
 import { FsService } from './fs.service';
 
-jest.mock('yauzl', () => ({ fromBuffer: jest.fn() }));
+import * as yauzl from 'yauzl';
 
-const yauzl: { fromBuffer: jest.Mock } = require('yauzl');
+vi.mock('yauzl', () => ({ fromBuffer: vi.fn() }));
+
+const yauzlMock = yauzl as unknown as { fromBuffer: Mock };
+
 
 describe('FsService', () => {
-  let fRepository: { findOne: jest.Mock; find: jest.Mock; insert: jest.Mock };
-  let fileDetailRepository: { insert: jest.Mock };
-  let fileService: { create: jest.Mock };
+  let fRepository: { findOne: Mock; find: Mock; insert: Mock };
+  let fileDetailRepository: { insert: Mock };
+  let fileService: { create: Mock };
   let service: FsService;
 
   beforeEach(() => {
-    fRepository = { findOne: jest.fn(), find: jest.fn(), insert: jest.fn() };
-    fileDetailRepository = { insert: jest.fn() };
-    fileService = { create: jest.fn() };
+    fRepository = { findOne: vi.fn(), find: vi.fn(), insert: vi.fn() };
+    fileDetailRepository = { insert: vi.fn() };
+    fileService = { create: vi.fn() };
     service = new FsService(fRepository as any, fileDetailRepository as any, fileService as any);
   });
 
@@ -93,7 +99,7 @@ describe('FsService', () => {
     };
 
     const installZip = (entries: string[]) => {
-      yauzl.fromBuffer.mockImplementation((buffer, options, callback) => {
+      yauzlMock.fromBuffer.mockImplementation((buffer, options, callback) => {
         const zipfile: any = new EventEmitter();
         let index = 0;
         zipfile.readEntry = () => {
@@ -119,7 +125,7 @@ describe('FsService', () => {
     it('extracts the entries below a new folder next to the archive', async () => {
       await service.unzipFile('f1', creator);
 
-      expect(yauzl.fromBuffer).toHaveBeenCalledWith(Buffer.from('zip'), { lazyEntries: true }, expect.any(Function));
+      expect(yauzlMock.fromBuffer).toHaveBeenCalledWith(Buffer.from('zip'), { lazyEntries: true }, expect.any(Function));
       expect(fRepository.findOne).toHaveBeenCalledWith({
         where: { id: 'f1' },
         relations: { fileDetail: { file: { content: true } }, parent: true }

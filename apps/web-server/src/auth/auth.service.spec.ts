@@ -1,37 +1,40 @@
 import { HttpStatus } from '@nestjs/common';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { AuthService } from './auth.service';
 import { SmsTypeEnum } from 'src/sms/types';
 import { needsRehash, verifyPassword } from 'src/common/password-hash';
 
-jest.mock('src/common/password-hash', () => ({
-  hashPassword: jest.fn(async (plain: string) => `hashed(${plain})`),
-  verifyPassword: jest.fn(),
-  needsRehash: jest.fn(),
-  isArgon2Hash: jest.fn(),
-  sha256Hex: jest.fn()
+vi.mock('src/common/password-hash', () => ({
+  hashPassword: vi.fn(async (plain: string) => `hashed(${plain})`),
+  verifyPassword: vi.fn(),
+  needsRehash: vi.fn(),
+  isArgon2Hash: vi.fn(),
+  sha256Hex: vi.fn()
 }));
 
 describe('AuthService', () => {
-  let usersService: Record<string, jest.Mock>;
-  let jwtService: { sign: jest.Mock; verify: jest.Mock };
-  let smsService: { checkValidCode: jest.Mock };
-  let cacheService: { set: jest.Mock; get: jest.Mock; del: jest.Mock };
-  let weixinMiniProgramService: { getPhoneNumber: jest.Mock };
+  let usersService: Record<string, Mock>;
+  let jwtService: { sign: Mock; verify: Mock };
+  let smsService: { checkValidCode: Mock };
+  let cacheService: { set: Mock; get: Mock; del: Mock };
+  let weixinMiniProgramService: { getPhoneNumber: Mock };
   let service: AuthService;
 
   beforeEach(() => {
     usersService = {
-      findUserByName: jest.fn(),
-      getAndCreateByMobile: jest.fn(),
-      findOne: jest.fn(),
-      getUserWithAppidAndCodeOfWeixin: jest.fn(),
-      remove: jest.fn(),
-      rehashPassword: jest.fn()
+      findUserByName: vi.fn(),
+      getAndCreateByMobile: vi.fn(),
+      findOne: vi.fn(),
+      getUserWithAppidAndCodeOfWeixin: vi.fn(),
+      remove: vi.fn(),
+      rehashPassword: vi.fn()
     };
-    jwtService = { sign: jest.fn(() => 'signed-token'), verify: jest.fn() };
-    smsService = { checkValidCode: jest.fn() };
-    cacheService = { set: jest.fn(), get: jest.fn(), del: jest.fn() };
-    weixinMiniProgramService = { getPhoneNumber: jest.fn() };
+    jwtService = { sign: vi.fn(() => 'signed-token'), verify: vi.fn() };
+    smsService = { checkValidCode: vi.fn() };
+    cacheService = { set: vi.fn(), get: vi.fn(), del: vi.fn() };
+    weixinMiniProgramService = { getPhoneNumber: vi.fn() };
     service = new AuthService(
       usersService as any,
       jwtService as any,
@@ -39,8 +42,8 @@ describe('AuthService', () => {
       cacheService as any,
       weixinMiniProgramService as any
     );
-    (verifyPassword as jest.Mock).mockReset();
-    (needsRehash as jest.Mock).mockReset();
+    (verifyPassword as Mock).mockReset();
+    (needsRehash as Mock).mockReset();
   });
 
   describe('validateUser', () => {
@@ -53,8 +56,8 @@ describe('AuthService', () => {
 
     it('returns the user without the password when the password matches', async () => {
       usersService.findUserByName.mockResolvedValue(storedUser);
-      (verifyPassword as jest.Mock).mockResolvedValue(true);
-      (needsRehash as jest.Mock).mockReturnValue(false);
+      (verifyPassword as Mock).mockResolvedValue(true);
+      (needsRehash as Mock).mockReturnValue(false);
 
       await expect(service.validateUser('admin', 'plain')).resolves.toEqual({
         id: 'u1',
@@ -68,8 +71,8 @@ describe('AuthService', () => {
 
     it('rehashes a legacy hash after a successful login', async () => {
       usersService.findUserByName.mockResolvedValue(storedUser);
-      (verifyPassword as jest.Mock).mockResolvedValue(true);
-      (needsRehash as jest.Mock).mockReturnValue(true);
+      (verifyPassword as Mock).mockResolvedValue(true);
+      (needsRehash as Mock).mockReturnValue(true);
 
       await service.validateUser('admin', 'plain');
 
@@ -78,7 +81,7 @@ describe('AuthService', () => {
 
     it('returns null when the password does not match', async () => {
       usersService.findUserByName.mockResolvedValue(storedUser);
-      (verifyPassword as jest.Mock).mockResolvedValue(false);
+      (verifyPassword as Mock).mockResolvedValue(false);
 
       await expect(service.validateUser('admin', 'other')).resolves.toBeNull();
       expect(usersService.rehashPassword).not.toHaveBeenCalled();

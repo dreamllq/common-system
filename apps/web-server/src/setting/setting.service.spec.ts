@@ -1,11 +1,14 @@
 import { SettingService } from './setting.service';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 
 describe('SettingService', () => {
-  let settingRepository: { findOneBy: jest.Mock; insert: jest.Mock; update: jest.Mock };
+  let settingRepository: { findOneBy: Mock; insert: Mock; update: Mock };
   let service: SettingService;
 
   beforeEach(() => {
-    settingRepository = { findOneBy: jest.fn(), insert: jest.fn(), update: jest.fn() };
+    settingRepository = { findOneBy: vi.fn(), insert: vi.fn(), update: vi.fn() };
     service = new SettingService(settingRepository as any);
   });
 

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { WeixinPayService } from 'src/weixin/weixin-pay/weixin-pay.service';
 import { CloseOrderArgs, DownloadBillArgs, DownloadFundflowArgs, GetAppParamsArgs, GetAppParamsByPrepayArgs, GetAppParamsByPrepayResult, GetNativeUrlArgs, GetPayParamsArgs, GetPayParamsByPrepayArgs, GetPayParamsResult, MicropayArgs, OrderQueryArgs, PayBankArgs, QueryBankArgs, QueryCouponInfoArgs, QueryCouponStockArgs, RedpackQueryArgs, RefundArgs, RefundQueryArgs, ReverseArgs, SendCouponArgs, SendGroupRedpackArgs, SendRedpackArgs, TransfersArgs, TransfersQueryArgs, UnifiedOrderArgs, UnifiedOrderResult } from './weixin-pay-center.type';
 import { FileService } from 'src/file/file.service';
-const tenpay = require('tenpay');
+import tenpay from 'tenpay';
 
 @Injectable()
 export class WeixinPayCenterService {

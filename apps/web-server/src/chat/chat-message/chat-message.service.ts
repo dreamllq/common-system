@@ -5,7 +5,7 @@ import { ChatMessage } from './chat-message.entity';
 import { ChatMessageTypeEnum, FindDirectionEnum } from './chat-message.type';
 import { ChatContacts } from '../chat-contacts/chat-contacts.entity';
 import { User } from 'src/users/user.entity';
-import * as moment from 'moment';
+import moment from 'moment';
 import { WsMessageChannelQueueService } from 'src/message-channel/ws-message-channel-queue/ws-message-channel-queue.service';
 
 @Injectable()

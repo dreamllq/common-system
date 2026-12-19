@@ -1,10 +1,12 @@
 import { ArgumentsHost, HttpException, HttpStatus, UnauthorizedException } from '@nestjs/common';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { vi } from 'vitest';
 import { QueryFailedError } from 'typeorm';
 import { AllExceptionsFilter } from './all-exceptions.filter';
 
 const createHost = (url: string) => {
-  const json = jest.fn();
-  const status = jest.fn(() => ({ json }));
+  const json = vi.fn();
+  const status = vi.fn(() => ({ json }));
   const res = { status };
   const host = {
     switchToHttp: () => ({ getResponse: () => res, getRequest: () => ({ url }) })
@@ -14,11 +16,11 @@ const createHost = (url: string) => {
 
 describe('AllExceptionsFilter', () => {
   let filter: AllExceptionsFilter;
-  let errorLogger: jest.SpyInstance;
+  let errorLogger: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     filter = new AllExceptionsFilter();
-    errorLogger = jest.spyOn((filter as any).logger, 'error').mockImplementation(() => undefined);
+    errorLogger = vi.spyOn((filter as any).logger, 'error').mockImplementation(() => undefined);
   });
 
   it('responds with status, message and validation details of a bad request', () => {

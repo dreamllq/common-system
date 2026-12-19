@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { createHash } from 'crypto';
 import { writeFileSync } from 'fs';
 import { join } from 'path';
 import { v4 as uuidv4 } from 'uuid';
@@ -6,7 +7,6 @@ import { File } from './file.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { FileBuffer } from './file-buffer.entity';
-const md5 = require('md5');
 import { loadEsm } from 'load-esm';
 @Injectable()
 export class FileService {
@@ -18,7 +18,7 @@ export class FileService {
   ) {}
 
   async create(file: Express.Multer.File): Promise<string> {
-    const md5str = md5(file.buffer);
+    const md5str = createHash('md5').update(file.buffer).digest('hex');
     const size = file.size;
     const f = await this.fileRepository.findOne({
       where: { md5: md5str },

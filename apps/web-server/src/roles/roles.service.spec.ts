@@ -1,16 +1,19 @@
 import { FindOperator } from 'typeorm';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { ResourcesService } from 'src/resources/resources.service';
 import { Role } from './role.entity';
 import { RolesService } from './roles.service';
 
 describe('RolesService', () => {
-  let rolesRepository: { find: jest.Mock; findOne: jest.Mock; save: jest.Mock; delete: jest.Mock; count: jest.Mock };
-  let resourcesService: { findByIds: jest.Mock };
+  let rolesRepository: { find: Mock; findOne: Mock; save: Mock; delete: Mock; count: Mock };
+  let resourcesService: { findByIds: Mock };
   let service: RolesService;
 
   beforeEach(() => {
-    rolesRepository = { find: jest.fn(), findOne: jest.fn(), save: jest.fn(arg => arg), delete: jest.fn(), count: jest.fn() };
-    resourcesService = { findByIds: jest.fn() };
+    rolesRepository = { find: vi.fn(), findOne: vi.fn(), save: vi.fn(arg => arg), delete: vi.fn(), count: vi.fn() };
+    resourcesService = { findByIds: vi.fn() };
     service = new RolesService(rolesRepository as any, resourcesService as any);
   });
 

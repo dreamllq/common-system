@@ -1,14 +1,17 @@
 import { ResourcesService } from 'src/resources/resources.service';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { SessionService } from './session.service';
 
 describe('SessionService', () => {
-  let usersService: { findOne: jest.Mock };
-  let resourcesService: { findAll: jest.Mock };
+  let usersService: { findOne: Mock };
+  let resourcesService: { findAll: Mock };
   let service: SessionService;
 
   beforeEach(() => {
-    usersService = { findOne: jest.fn() };
-    resourcesService = { findAll: jest.fn() };
+    usersService = { findOne: vi.fn() };
+    resourcesService = { findAll: vi.fn() };
     service = new SessionService(usersService as any, resourcesService as any);
   });
 

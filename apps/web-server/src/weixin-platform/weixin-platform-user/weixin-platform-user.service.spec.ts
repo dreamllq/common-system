@@ -1,4 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { WeixinAppTypeEnum } from 'src/weixin/weixin.type';
 import { WeixinMiniProgramService } from '../weixin-mini-program/weixin-mini-program.service';
 import { WeixinOfficialAccountOauthService } from '../weixin-official-account-oauth/weixin-official-account-oauth.service';
@@ -6,20 +9,20 @@ import { WeixinPlatformUser } from './weixin-platform-user.entity';
 import { WeixinPlatformUserService } from './weixin-platform-user.service';
 
 describe('WeixinPlatformUserService', () => {
-  let repository: { findOne: jest.Mock; findAndCount: jest.Mock; delete: jest.Mock; save: jest.Mock };
-  let weixinService: { findByAppid: jest.Mock };
-  let oauthService: { getOpenidAndUnionidByCode: jest.Mock };
-  let miniProgramService: { code2Session: jest.Mock };
+  let repository: { findOne: Mock; findAndCount: Mock; delete: Mock; save: Mock };
+  let weixinService: { findByAppid: Mock };
+  let oauthService: { getOpenidAndUnionidByCode: Mock };
+  let miniProgramService: { code2Session: Mock };
   let service: WeixinPlatformUserService;
 
   const OFFICIAL_ACCOUNT = { id: 'wx1', appid: 'wx1', appSecret: 'secret', appType: WeixinAppTypeEnum.OFFICIAL_ACCOUNT };
   const MINI_PROGRAM = { id: 'wx2', appid: 'wx2', appSecret: 'secret', appType: WeixinAppTypeEnum.MP };
 
   beforeEach(() => {
-    repository = { findOne: jest.fn(), findAndCount: jest.fn(), delete: jest.fn(), save: jest.fn(arg => arg) };
-    weixinService = { findByAppid: jest.fn() };
-    oauthService = { getOpenidAndUnionidByCode: jest.fn() };
-    miniProgramService = { code2Session: jest.fn() };
+    repository = { findOne: vi.fn(), findAndCount: vi.fn(), delete: vi.fn(), save: vi.fn(arg => arg) };
+    weixinService = { findByAppid: vi.fn() };
+    oauthService = { getOpenidAndUnionidByCode: vi.fn() };
+    miniProgramService = { code2Session: vi.fn() };
     service = new WeixinPlatformUserService(
       repository as any,
       weixinService as any,

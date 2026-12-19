@@ -1,13 +1,16 @@
 import { UnauthorizedException } from '@nestjs/common';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { JwtStrategy } from './jwt.strategy';
 import { LocalStrategy } from './local.strategy';
 
 describe('LocalStrategy', () => {
-  let authService: { validateUser: jest.Mock };
+  let authService: { validateUser: Mock };
   let strategy: LocalStrategy;
 
   beforeEach(() => {
-    authService = { validateUser: jest.fn() };
+    authService = { validateUser: vi.fn() };
     strategy = new LocalStrategy(authService as any);
   });
 

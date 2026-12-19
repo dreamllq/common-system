@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { CustomCacheService } from 'src/custom-cache/custom-cache.service';
 import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinService } from 'src/weixin/weixin.service';
-const OAuth = require('co-wechat-oauth');
+import OAuth from 'co-wechat-oauth';
 
 @Injectable()
 export class WeixinOfficialAccountOauthService {

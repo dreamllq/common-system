@@ -3,7 +3,7 @@ import { EventTypeEventEnum, MsgTypeEnum, SubscribeNotify, UnsubscribeNotify } f
 import { WeixinService } from 'src/weixin/weixin.service';
 import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinOfficialAccountService } from '../weixin-official-account/weixin-official-account.service';
-const wechat = require('wechat');
+import wechat from 'wechat';
 
 @Injectable()
 export class WeixinOfficialAccountNotifyService {

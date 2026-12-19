@@ -2,7 +2,7 @@ import { Controller, Get, Param, Res, StreamableFile } from '@nestjs/common';
 import { FileService } from '../file.service';
 import { Public } from 'src/common/decorators/public.decorator';
 import { ApiOperation, ApiParam, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
-const mime = require('mime');
+import { getType } from 'mime';
 
 @ApiTags('file-static')
 @Public()
@@ -27,7 +27,7 @@ export class StaticController {
       'accept-ranges': 'bytes',
       'cache-control': `max-age=${10 * 365 * 24 * 60 * 60}`,
       'expires': 'Mon, 26 Jun 2123 14:00:56 GMT',
-      'content-type': mime.getType(`${file.originFileName || file.name}.${file.ext}`),
+      'content-type': getType(`${file.originFileName || file.name}.${file.ext}`),
       'Content-Disposition': 'inline' 
     });
     return new StreamableFile(file.content.buffer);

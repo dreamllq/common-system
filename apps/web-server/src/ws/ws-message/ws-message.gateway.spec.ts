@@ -1,30 +1,33 @@
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { WsMessageGateway } from './ws-message.gateway';
 
 describe('WsMessageGateway', () => {
-  let wsMessageService: { setNamespace: jest.Mock };
-  let wsRoomService: { isRoomOwnedBy: jest.Mock };
-  let authService: { verify: jest.Mock };
+  let wsMessageService: { setNamespace: Mock };
+  let wsRoomService: { isRoomOwnedBy: Mock };
+  let authService: { verify: Mock };
   let gateway: WsMessageGateway;
 
   const createClient = (token: string) => ({
     id: 'socket-1',
     handshake: { auth: { token } },
     data: {} as Record<string, unknown>,
-    join: jest.fn(),
-    leave: jest.fn(),
-    disconnect: jest.fn()
+    join: vi.fn(),
+    leave: vi.fn(),
+    disconnect: vi.fn()
   });
 
   beforeEach(() => {
-    wsMessageService = { setNamespace: jest.fn() };
-    wsRoomService = { isRoomOwnedBy: jest.fn() };
-    authService = { verify: jest.fn() };
+    wsMessageService = { setNamespace: vi.fn() };
+    wsRoomService = { isRoomOwnedBy: vi.fn() };
+    authService = { verify: vi.fn() };
     gateway = new WsMessageGateway(wsMessageService as any, wsRoomService as any, authService as any);
   });
 
   it('hands the namespace to the message service on init', () => {
-    const namespace = { to: jest.fn() };
+    const namespace = { to: vi.fn() };
 
     gateway.afterInit(namespace as any);
 
@@ -33,7 +36,7 @@ describe('WsMessageGateway', () => {
 
   describe('handleConnection', () => {
     beforeEach(() => {
-      jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+      vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     });
 
     it('joins the room named after the authenticated user id', () => {
@@ -72,11 +75,11 @@ describe('WsMessageGateway', () => {
   });
 
   describe('joinRoom', () => {
-    let loggerSpy: jest.SpyInstance;
+    let loggerSpy: ReturnType<typeof vi.spyOn>;
 
     beforeEach(() => {
-      loggerSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-      jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      loggerSpy = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
       const client = createClient('token');
       authService.verify.mockReturnValue({ sub: 'u1' });
       gateway.handleConnection(client as any);
@@ -119,7 +122,7 @@ describe('WsMessageGateway', () => {
 
   describe('leaveRoom', () => {
     beforeEach(() => {
-      jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+      vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     });
 
     it('leaves an authorized room', async () => {

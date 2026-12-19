@@ -9,7 +9,7 @@ import { IPaginationOptions } from 'src/types';
 import { FileDetail } from './entities/file-detail.entity';
 import { cloneDeep, isBoolean, max } from 'lodash';
 import { GetAllFDto } from './dto/get-all-f.dto';
-const yauzl = require('yauzl');
+import * as yauzl from 'yauzl';
 import { FileService } from 'src/file/file.service';
 import { assertExportUrlAllowed } from 'src/common/url-allowlist';
 import puppeteer from 'puppeteer';

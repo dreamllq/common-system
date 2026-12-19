@@ -1,4 +1,7 @@
 import { FindOperator } from 'typeorm';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { SmsService } from 'src/sms/sms.service';
 import { SmsTypeEnum } from 'src/sms/types';
 import { WeixinMiniProgramService } from 'src/weixin-platform/weixin-mini-program/weixin-mini-program.service';
@@ -10,24 +13,24 @@ import { Password } from './password.entity';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
 
-jest.mock('src/common/password-hash', () => ({
-  hashPassword: jest.fn(async (plain: string) => `hashed(${plain})`),
-  verifyPassword: jest.fn(),
-  needsRehash: jest.fn(),
-  isArgon2Hash: jest.fn(),
-  sha256Hex: jest.fn()
+vi.mock('src/common/password-hash', () => ({
+  hashPassword: vi.fn(async (plain: string) => `hashed(${plain})`),
+  verifyPassword: vi.fn(),
+  needsRehash: vi.fn(),
+  isArgon2Hash: vi.fn(),
+  sha256Hex: vi.fn()
 }));
 
 import { hashPassword } from 'src/common/password-hash';
 
 describe('UsersService', () => {
-  let usersRepository: { find: jest.Mock; findOne: jest.Mock; findOneBy: jest.Mock; findAndCount: jest.Mock; save: jest.Mock; delete: jest.Mock };
-  let passwordRepository: { save: jest.Mock; delete: jest.Mock; update: jest.Mock };
-  let rolesService: { findByIds: jest.Mock };
-  let weixinPlatformUserService: { remove: jest.Mock; getByAppidAndCode: jest.Mock; bindUser: jest.Mock };
-  let smsService: { checkValidCode: jest.Mock };
-  let weixinMiniProgramService: { getPhoneNumber: jest.Mock };
-  let manager: Record<string, jest.Mock>;
+  let usersRepository: { find: Mock; findOne: Mock; findOneBy: Mock; findAndCount: Mock; save: Mock; delete: Mock };
+  let passwordRepository: { save: Mock; delete: Mock; update: Mock };
+  let rolesService: { findByIds: Mock };
+  let weixinPlatformUserService: { remove: Mock; getByAppidAndCode: Mock; bindUser: Mock };
+  let smsService: { checkValidCode: Mock };
+  let weixinMiniProgramService: { getPhoneNumber: Mock };
+  let manager: Record<string, Mock>;
   let service: UsersService;
 
   const entityTable = new Map<any, string>([
@@ -39,30 +42,30 @@ describe('UsersService', () => {
 
   beforeEach(() => {
     usersRepository = {
-      find: jest.fn(),
-      findOne: jest.fn(),
-      findOneBy: jest.fn(),
-      findAndCount: jest.fn(),
-      save: jest.fn(arg => arg),
-      delete: jest.fn()
+      find: vi.fn(),
+      findOne: vi.fn(),
+      findOneBy: vi.fn(),
+      findAndCount: vi.fn(),
+      save: vi.fn(arg => arg),
+      delete: vi.fn()
     };
-    passwordRepository = { save: jest.fn(arg => arg), delete: jest.fn(), update: jest.fn() };
-    rolesService = { findByIds: jest.fn() };
-    weixinPlatformUserService = { remove: jest.fn(), getByAppidAndCode: jest.fn(), bindUser: jest.fn() };
-    smsService = { checkValidCode: jest.fn() };
-    weixinMiniProgramService = { getPhoneNumber: jest.fn() };
+    passwordRepository = { save: vi.fn(arg => arg), delete: vi.fn(), update: vi.fn() };
+    rolesService = { findByIds: vi.fn() };
+    weixinPlatformUserService = { remove: vi.fn(), getByAppidAndCode: vi.fn(), bindUser: vi.fn() };
+    smsService = { checkValidCode: vi.fn() };
+    weixinMiniProgramService = { getPhoneNumber: vi.fn() };
 
-    const managerRepos: Record<string, Record<string, jest.Mock>> = {
-      user: { findOne: jest.fn(), delete: jest.fn() },
-      password: { delete: jest.fn() },
-      address: { delete: jest.fn() },
-      weixinPlatformUser: { delete: jest.fn() }
+    const managerRepos: Record<string, Record<string, Mock>> = {
+      user: { findOne: vi.fn(), delete: vi.fn() },
+      password: { delete: vi.fn() },
+      address: { delete: vi.fn() },
+      weixinPlatformUser: { delete: vi.fn() }
     };
     manager = {
-      getRepository: jest.fn((entity: any) => managerRepos[entityTable.get(entity) || entity])
+      getRepository: vi.fn((entity: any) => managerRepos[entityTable.get(entity) || entity])
     };
     const dataSource = {
-      transaction: jest.fn(async (cb: (mgr: any) => Promise<any>) => cb(manager))
+      transaction: vi.fn(async (cb: (mgr: any) => Promise<any>) => cb(manager))
     };
 
     service = new UsersService(
@@ -74,8 +77,8 @@ describe('UsersService', () => {
       weixinMiniProgramService as any,
       dataSource as any
     );
-    (hashPassword as jest.Mock).mockClear();
-    (hashPassword as jest.Mock).mockImplementation(async (plain: string) => `hashed(${plain})`);
+    (hashPassword as Mock).mockClear();
+    (hashPassword as Mock).mockImplementation(async (plain: string) => `hashed(${plain})`);
   });
 
   describe('findOne', () => {

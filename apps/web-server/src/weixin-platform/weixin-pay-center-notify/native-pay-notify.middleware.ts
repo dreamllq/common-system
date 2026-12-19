@@ -2,7 +2,7 @@ import { Injectable, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { FileService } from 'src/file/file.service';
 import { WeixinPayService } from 'src/weixin/weixin-pay/weixin-pay.service';
-const tenpay = require('tenpay');
+import tenpay from 'tenpay';
 
 @Injectable()
 export class WxNativePayNotifyMiddleware implements NestMiddleware {

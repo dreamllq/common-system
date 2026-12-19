@@ -1,27 +1,34 @@
 import { HttpStatus } from '@nestjs/common';
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { Mock } from 'vitest';
+import { vi } from 'vitest';
 import { CustomCacheService } from 'src/custom-cache/custom-cache.service';
 import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinService } from 'src/weixin/weixin.service';
 import { WeixinMiniProgramService } from './weixin-mini-program.service';
 
-jest.mock('co-wechat-api', () => jest.fn());
+import WechatAPI from 'co-wechat-api';
 
-const WechatAPI: jest.Mock = require('co-wechat-api');
+vi.mock('co-wechat-api', () => ({ default: vi.fn() }));
+
+const WechatAPIMock = WechatAPI as Mock;
 
 describe('WeixinMiniProgramService', () => {
-  let weixinService: { findByAppid: jest.Mock };
+  let weixinService: { findByAppid: Mock };
   let weixinOfficialAccountConfigService: {};
-  let cacheService: { set: jest.Mock; get: jest.Mock; del: jest.Mock };
-  let client: { ensureAccessToken: jest.Mock; request: jest.Mock; code2Session: jest.Mock };
+  let cacheService: { set: Mock; get: Mock; del: Mock };
+  let client: { ensureAccessToken: Mock; request: Mock; code2Session: Mock };
   let service: WeixinMiniProgramService;
 
   beforeEach(() => {
-    weixinService = { findByAppid: jest.fn() };
+    weixinService = { findByAppid: vi.fn() };
     weixinOfficialAccountConfigService = {};
-    cacheService = { set: jest.fn(), get: jest.fn(), del: jest.fn() };
-    client = { ensureAccessToken: jest.fn(), request: jest.fn(), code2Session: jest.fn() };
-    WechatAPI.mockReset();
-    WechatAPI.mockImplementation(() => client);
+    cacheService = { set: vi.fn(), get: vi.fn(), del: vi.fn() };
+    client = { ensureAccessToken: vi.fn(), request: vi.fn(), code2Session: vi.fn() };
+    WechatAPIMock.mockReset();
+    WechatAPIMock.mockImplementation(function () {
+      return client;
+    });
     service = new WeixinMiniProgramService(
       weixinService as any,
       weixinOfficialAccountConfigService as any,
@@ -58,7 +65,7 @@ describe('WeixinMiniProgramService', () => {
 
       await service.getClientByAppid('wx1');
 
-      const [appid, appSecret, getToken, setToken] = WechatAPI.mock.calls[0];
+      const [appid, appSecret, getToken, setToken] = WechatAPIMock.mock.calls[0];
       expect(appid).toBe('wx1');
       expect(appSecret).toBe('secret');
 
