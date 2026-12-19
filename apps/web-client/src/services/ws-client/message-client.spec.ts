@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import type { Mock } from 'vitest';
 import { firstValueFrom } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setToken } from '@/services/token';
@@ -40,7 +41,7 @@ describe('useMessageSocketClient', () => {
     await loadClient();
     setToken('token-b');
 
-    const auth = (io as unknown as jest.Mock).mock.calls[0][1].auth;
+    const auth = (io as unknown as Mock).mock.calls[0][1].auth;
     const resolved = await new Promise((resolve) => auth(resolve));
 
     expect(resolved).toEqual({ token: 'token-b' });
