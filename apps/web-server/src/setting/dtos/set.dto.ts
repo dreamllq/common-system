@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsString, IsArray, IsObject, IsOptional } from 'class-validator';
 
 class StoreItem {
   @ApiProperty()
@@ -13,5 +13,8 @@ class StoreItem {
 
 export class SettingSetDto {
   @ApiProperty({ type: [StoreItem] })
+  @IsOptional()
+  @IsArray()
+  @IsObject({ each: true })
     data: StoreItem[];
 }

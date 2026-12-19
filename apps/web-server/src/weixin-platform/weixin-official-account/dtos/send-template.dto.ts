@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsString, Allow, IsOptional } from 'class-validator';
 
 export class SendTemplateDto {
 
@@ -12,5 +12,7 @@ export class SendTemplateDto {
     openId: string;
 
   @ApiProperty()
+  @IsOptional()
+  @Allow()
     data:any;
 }

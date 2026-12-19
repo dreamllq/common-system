@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, IsObject, IsOptional } from 'class-validator';
 import { OcrOperates } from '../constants/ocr-operate';
 import { GeneralScenariosType } from '../constants/general-scenarios-type';
 
@@ -45,5 +45,7 @@ export class CreateAiBaiduOcrDto {
     type:OcrOperates;
 
   @ApiProperty({ type: GeneralScenarios })
+  @IsOptional()
+  @IsObject()
     generalScenarios:GeneralScenarios;
 }

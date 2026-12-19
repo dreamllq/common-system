@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsString, IsObject, IsOptional } from 'class-validator';
 import { OcrOperates } from '../constants/ocr-operate';
 import { RecognizeAllTextType } from '../constants/orc-recognize-all-text-type';
 
@@ -40,5 +40,7 @@ export class CreateAiAliyunOcrDto {
     type:OcrOperates;
 
   @ApiProperty({ type: RecognizeAllText })
+  @IsOptional()
+  @IsObject()
     recognizeAllText:RecognizeAllText;
 }

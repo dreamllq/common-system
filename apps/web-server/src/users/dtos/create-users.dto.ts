@@ -29,6 +29,8 @@ export class CreateUsersDto {
     
   @ApiProperty()
   @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
     headimg: string;
 
   @ApiProperty({ description: '角色列表' })

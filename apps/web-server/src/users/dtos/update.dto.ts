@@ -26,5 +26,7 @@ export class UserUpdateDto {
   
   @ApiProperty()
   @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
     headimg: string;
 }

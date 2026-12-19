@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString, IsObject } from 'class-validator';
 
 class DataMeta {
   @ApiProperty()
@@ -17,5 +17,7 @@ export class CreateBiChartMetaDto {
     desc: string;
 
   @ApiProperty({ type: DataMeta })
+  @IsOptional()
+  @IsObject()
     data: DataMeta;
 }
