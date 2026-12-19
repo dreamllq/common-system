@@ -3,7 +3,7 @@ import { CreateFDto } from './dto/create-f.dto';
 import { UpdateFDto } from './dto/update-f.dto';
 import { F } from './entities/f.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Like, Repository, TreeRepository } from 'typeorm';
+import { FindOperator, IsNull, Like, Repository, TreeRepository } from 'typeorm';
 import { PathType } from './constants/path-type';
 import { IPaginationOptions } from 'src/types';
 import { FileDetail } from './entities/file-detail.entity';
@@ -32,7 +32,7 @@ export class FsService {
     const fileRes = await this.fRepository.findOne({
       where: {
         name: createFDto.name,
-        parent: { id: createFDto.parentId }
+        parent: parentCondition(createFDto.parentId)
       } 
     });
 
@@ -43,7 +43,7 @@ export class FsService {
     const fileListRes = await this.fRepository.find({
       where: {
         name: Like(`%${createFDto.name}%`),
-        parent: { id: createFDto.parentId } 
+        parent: parentCondition(createFDto.parentId)
       } 
     });
     if (fileListRes.length < 1) {
@@ -70,7 +70,7 @@ export class FsService {
     
     return this.fRepository.insert({
       name: name,
-      parent: { id: createFDto.parentId },
+      parent: isRoot(createFDto.parentId) ? undefined : { id: createFDto.parentId },
       pathType: createFDto.pathType,
       fileDetail: createFDto.pathType === PathType.FILE ? { id: res.identifiers[0].id } : undefined,
       creator: { id: options.creator }
@@ -93,7 +93,7 @@ export class FsService {
 
   findChildren(parentId: string) {
     return this.fRepository.find({
-      where: { parent: parentId !== 'null' ? { id: parentId } : IsNull() },
+      where: { parent: parentCondition(parentId) },
       relations: {
         creator: true,
         fileDetail: { file: true },
@@ -142,19 +142,38 @@ export class FsService {
 
   async remove(id: string) {
     const f = await this.fRepository.findOne({ where: { id } });
+    if (!f) {
+      return;
+    }
     if (f.pathType === PathType.FILE) {
       return this.fRepository.delete(id);
-    } else {
-      const tree = await this.fRepository.findDescendantsTree(f, { relations: ['fileDetail'] });
-      const flatFs = treeFlatChildren(tree);
-
-      await flatFs.fs.reduce(async (acc, item) => {
-        await acc;
-        await this.fRepository.remove(item);
-      }, Promise.resolve());
-
-      await this.fileDetailRepository.remove(flatFs.files.map(item => item.fileDetail));
     }
+    const levels = await this.findDescendantLevels(f);
+    for (const level of levels.reverse()) {
+      await this.fRepository.delete(level.map(node => node.id));
+    }
+    await this.fRepository.delete(f.id);
+    const fileDetails = levels.flat().filter(node => node.pathType === PathType.FILE).map(node => node.fileDetail).filter(Boolean);
+    if (fileDetails.length > 0) {
+      await this.fileDetailRepository.remove(fileDetails);
+    }
+  }
+
+  private async findDescendantLevels(root: F): Promise<F[][]> {
+    const levels: F[][] = [];
+    let dirs: F[] = [root];
+    while (dirs.length > 0) {
+      const children = await this.fRepository.find({
+        where: dirs.map(dir => ({ parent: { id: dir.id } })),
+        relations: { fileDetail: true }
+      });
+      if (children.length === 0) {
+        break;
+      }
+      levels.push(children);
+      dirs = children.filter(child => child.pathType === PathType.DIR);
+    }
+    return levels;
   }
 
 
@@ -249,14 +268,11 @@ export class FsService {
   }
 
   async getParentPath(id: string) {
-    const f = await this.fRepository.findOne({ where: { id } });
-    const res = await this.fRepository.findAncestorsTree(f);
-
     const flat = [];
-    let current = res;
-    while (current.parent) {
+    let current = await this.fRepository.findOne({ where: { id }, relations: { parent: true } });
+    while (current?.parent) {
       flat.unshift(cloneDeep(current.parent));
-      current = current.parent;
+      current = await this.fRepository.findOne({ where: { id: current.parent.id }, relations: { parent: true } });
     }
 
     return flat;
@@ -333,29 +349,12 @@ function unzipBuffer(zipBuffer: Buffer): Promise<{originalname:string, buffer: B
 }
 
 
-function treeFlatChildren (tree:F) {
-  const files:F[] = [];
-  const fs:F[] = [];
+const ROOT_ID = 'null';
 
-  const walk = (item:F) => {
+function isRoot (parentId?: string | null) {
+  return !parentId || parentId === ROOT_ID;
+}
 
-    if (item.pathType === PathType.FILE) {
-      files.push(item);
-    } 
-    fs.unshift(item);
-    
-    
-    if (item.children.length > 0) {
-      item.children.forEach(child => {
-        walk(child);
-      });
-    }
-  };
-
-  walk(tree);
-
-  return {
-    files,
-    fs 
-  };
+function parentCondition (parentId?: string | null): FindOperator<any> | { id: string } {
+  return isRoot(parentId) ? IsNull() : { id: parentId as string };
 }
