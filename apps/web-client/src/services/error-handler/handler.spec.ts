@@ -1,0 +1,41 @@
+import { ElMessage } from 'element-plus';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthorizationError, HttpError, InterfaceError } from '@/services/error-definition';
+import errorHandler from './handler';
+
+describe('error handler', () => {
+  it('sends the user to the login page on an authorization error', () => {
+    const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
+
+    errorHandler(new AuthorizationError('登录过期'));
+
+    expect(window.location.pathname).toBe('/web/login');
+    expect(message).not.toHaveBeenCalled();
+  });
+
+  it('shows the message of an http error', () => {
+    const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
+
+    errorHandler(new HttpError('登录失败', 400));
+
+    expect(message).toHaveBeenCalledWith('登录失败');
+  });
+
+  it('shows the message of an interface error', () => {
+    const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
+
+    errorHandler(new InterfaceError('请求失败', 500));
+
+    expect(message).toHaveBeenCalledWith('请求失败');
+  });
+
+  it('ignores errors of other types', () => {
+    const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
+    const url = window.location.href;
+
+    errorHandler(new TypeError('boom'));
+
+    expect(message).not.toHaveBeenCalled();
+    expect(window.location.href).toBe(url);
+  });
+});

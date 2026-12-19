@@ -1,0 +1,82 @@
+import { SettingService } from 'src/setting/setting.service';
+import { SmsAliCloudService } from './sms.alicloud.service';
+import { SmsService } from './sms.service';
+import { SmsTypeEnum } from './types';
+
+describe('SmsService', () => {
+  let settingService: { getItems: jest.Mock };
+  let cacheService: { set: jest.Mock; get: jest.Mock; del: jest.Mock };
+  let smsAliCloudService: { sendCode: jest.Mock };
+  let service: SmsService;
+
+  beforeEach(() => {
+    settingService = { getItems: jest.fn() };
+    cacheService = { set: jest.fn(), get: jest.fn(), del: jest.fn() };
+    smsAliCloudService = { sendCode: jest.fn() };
+    service = new SmsService(settingService as any, cacheService as any, smsAliCloudService as any);
+  });
+
+  describe('sendValidCode', () => {
+    it('sends a six digit code and caches it for five minutes', async () => {
+      jest.spyOn(service, 'sendCode').mockResolvedValue(undefined);
+
+      await service.sendValidCode('13800000000', SmsTypeEnum.Login);
+
+      expect(service.sendCode).toHaveBeenCalledWith('13800000000', expect.stringMatching(/^\d{6}$/));
+      const code = (service.sendCode as jest.Mock).mock.calls[0][1];
+      expect(cacheService.set).toHaveBeenCalledWith(`sms:13800000000:login`, code, 5 * 60);
+    });
+
+    it('generates a different code on every call', async () => {
+      jest.spyOn(service, 'sendCode').mockResolvedValue(undefined);
+
+      await service.sendValidCode('13800000000', SmsTypeEnum.Login);
+      await service.sendValidCode('13800000000', SmsTypeEnum.Login);
+
+      const codes = (service.sendCode as jest.Mock).mock.calls.map(call => call[1]);
+      expect(new Set(codes).size).toBeGreaterThan(1);
+    });
+  });
+
+  describe('checkValidCode', () => {
+    it('accepts a matching code and consumes it', async () => {
+      cacheService.get.mockResolvedValue('123456');
+
+      await expect(service.checkValidCode('13800000000', SmsTypeEnum.Login, '123456')).resolves.toBe(true);
+      expect(cacheService.get).toHaveBeenCalledWith('sms:13800000000:login');
+      expect(cacheService.del).toHaveBeenCalledWith('sms:13800000000:login');
+    });
+
+    it('rejects a wrong code and keeps the cached one', async () => {
+      cacheService.get.mockResolvedValue('123456');
+
+      await expect(service.checkValidCode('13800000000', SmsTypeEnum.Login, '000000')).resolves.toBe(false);
+      expect(cacheService.del).not.toHaveBeenCalled();
+    });
+
+    it('rejects when no code was issued for the mobile', async () => {
+      cacheService.get.mockResolvedValue(undefined);
+
+      await expect(service.checkValidCode('13800000000', SmsTypeEnum.Login, '123456')).resolves.toBe(false);
+      expect(cacheService.del).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('sendCode', () => {
+    it('sends through AliCloud when it is the configured platform', async () => {
+      settingService.getItems.mockResolvedValue([{ value: 'aliyun' }]);
+
+      await service.sendCode('13800000000', '123456');
+
+      expect(settingService.getItems).toHaveBeenCalledWith(['SMS_PLATFORM']);
+      expect(smsAliCloudService.sendCode).toHaveBeenCalledWith('13800000000', '123456');
+    });
+
+    it('does nothing when no sms platform is configured', async () => {
+      settingService.getItems.mockResolvedValue([null]);
+
+      await expect(service.sendCode('13800000000', '123456')).resolves.toBeUndefined();
+      expect(smsAliCloudService.sendCode).not.toHaveBeenCalled();
+    });
+  });
+});

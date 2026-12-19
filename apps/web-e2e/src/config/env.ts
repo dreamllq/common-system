@@ -1,0 +1,28 @@
+export const e2eEnv = {
+  apiUrl: 'http://127.0.0.1:3100',
+  webUrl: 'http://127.0.0.1:4173',
+  webBasePath: '/web',
+  adminUsername: 'e2e-admin',
+  adminPassword: process.env.E2E_ADMIN_PASSWORD || 'E2eAdmin@12345',
+  adminNickName: 'E2E Admin'
+};
+
+export const serverEnv: Record<string, string> = {
+  NODE_ENV: 'test',
+  LWS_MYSQL_HOST: '127.0.0.1',
+  LWS_MYSQL_PORT: '3307',
+  LWS_MYSQL_USERNAME: 'root',
+  LWS_MYSQL_PASSWORD: 'root',
+  LWS_MYSQL_DATABASE: 'web_test',
+  LWS_REDIS_HOST: '127.0.0.1',
+  LWS_REDIS_PORT: '6380',
+  LWS_REDIS_DB: '0',
+  LWS_DB_SYNCHRONIZE: '1',
+  LWS_PORT: '3100',
+  LWS_WS_PORT: '3101'
+};
+
+export const webServerEnv: Record<string, string> = {
+  VITE_PROXY_API_TARGET: e2eEnv.apiUrl,
+  VITE_PROXY_WS_TARGET: 'http://127.0.0.1:3101'
+};

@@ -1,0 +1,185 @@
+import { HttpStatus } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { SmsTypeEnum } from 'src/sms/types';
+
+describe('AuthService', () => {
+  let usersService: Record<string, jest.Mock>;
+  let jwtService: { sign: jest.Mock; verify: jest.Mock };
+  let smsService: { checkValidCode: jest.Mock };
+  let cacheService: { set: jest.Mock; get: jest.Mock; del: jest.Mock };
+  let weixinMiniProgramService: { getPhoneNumber: jest.Mock };
+  let service: AuthService;
+
+  beforeEach(() => {
+    usersService = {
+      findUserByName: jest.fn(),
+      getAndCreateByMobile: jest.fn(),
+      findOne: jest.fn(),
+      getUserWithAppidAndCodeOfWeixin: jest.fn(),
+      remove: jest.fn()
+    };
+    jwtService = { sign: jest.fn(() => 'signed-token'), verify: jest.fn() };
+    smsService = { checkValidCode: jest.fn() };
+    cacheService = { set: jest.fn(), get: jest.fn(), del: jest.fn() };
+    weixinMiniProgramService = { getPhoneNumber: jest.fn() };
+    service = new AuthService(
+      usersService as any,
+      jwtService as any,
+      smsService as any,
+      cacheService as any,
+      weixinMiniProgramService as any
+    );
+  });
+
+  describe('validateUser', () => {
+    it('returns the user without the password when the password matches', async () => {
+      usersService.findUserByName.mockResolvedValue({
+        id: 'u1',
+        username: 'admin',
+        mobile: '13800000000',
+        password: { password: 'hash' }
+      });
+
+      await expect(service.validateUser('admin', 'hash')).resolves.toEqual({
+        id: 'u1',
+        username: 'admin',
+        mobile: '13800000000'
+      });
+      expect(usersService.findUserByName).toHaveBeenCalledWith('admin', { password: true });
+    });
+
+    it('returns null when the password does not match', async () => {
+      usersService.findUserByName.mockResolvedValue({ id: 'u1', password: { password: 'hash' } });
+
+      await expect(service.validateUser('admin', 'other')).resolves.toBeNull();
+    });
+
+    it('returns null when the user does not exist', async () => {
+      usersService.findUserByName.mockResolvedValue(undefined);
+
+      await expect(service.validateUser('nobody', 'hash')).resolves.toBeNull();
+    });
+  });
+
+  describe('login', () => {
+    it('signs a token with the user id as subject', async () => {
+      await expect(service.login({ id: 'u1', username: 'admin' })).resolves.toEqual({
+        access_token: 'signed-token'
+      });
+      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u1' });
+    });
+  });
+
+  describe('loginBySmsCode', () => {
+    it('rejects with code 11002 when the sms code is invalid', async () => {
+      smsService.checkValidCode.mockResolvedValue(false);
+
+      const error = await service.loginBySmsCode('13800000000', '000000').catch(e => e);
+
+      expect(error).toBeInstanceOf(Error);
+      expect(error.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+      expect(error.getResponse()).toEqual({ message: '登录失败', code: 11002 });
+      expect(usersService.getAndCreateByMobile).not.toHaveBeenCalled();
+      expect(jwtService.sign).not.toHaveBeenCalled();
+    });
+
+    it('issues a token for the user matching the mobile when the code is valid', async () => {
+      smsService.checkValidCode.mockResolvedValue(true);
+      usersService.getAndCreateByMobile.mockResolvedValue({ id: 'u2' });
+
+      await expect(service.loginBySmsCode('13800000000', '123456')).resolves.toEqual({
+        access_token: 'signed-token'
+      });
+      expect(smsService.checkValidCode).toHaveBeenCalledWith('13800000000', SmsTypeEnum.Login, '123456');
+      expect(usersService.getAndCreateByMobile).toHaveBeenCalledWith('13800000000');
+      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u2' });
+    });
+  });
+
+  describe('auth code login', () => {
+    it('stores a generated code for 5 minutes', async () => {
+      const code = await service.generateAuthCode('u1');
+
+      expect(code).toEqual(expect.any(String));
+      expect(cacheService.set).toHaveBeenCalledWith(`auth:${code}`, 'u1', 5 * 60);
+    });
+
+    it('reads a code once and deletes it afterwards', async () => {
+      cacheService.get.mockResolvedValue('u1');
+
+      await expect(service.getAndCheckAuthCode('abc')).resolves.toBe('u1');
+      expect(cacheService.get).toHaveBeenCalledWith('auth:abc');
+      expect(cacheService.del).toHaveBeenCalledWith('auth:abc');
+    });
+
+    it('rejects with code 11003 when the code is unknown or expired', async () => {
+      cacheService.get.mockResolvedValue(undefined);
+
+      const error = await service.loginByCode('expired').catch(e => e);
+
+      expect(error.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+      expect(error.getResponse()).toEqual({ message: '登录失败', code: 11003 });
+      expect(jwtService.sign).not.toHaveBeenCalled();
+    });
+
+    it('issues a token for the user the code was generated for', async () => {
+      cacheService.get.mockResolvedValue('u9');
+      usersService.findOne.mockResolvedValue({ id: 'u9' });
+
+      await expect(service.loginByCode('abc')).resolves.toEqual({ access_token: 'signed-token' });
+      expect(usersService.findOne).toHaveBeenCalledWith('u9');
+      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u9' });
+    });
+  });
+
+  describe('weixin login', () => {
+    it('issues a token for the user resolved from the weixin identity', async () => {
+      usersService.getUserWithAppidAndCodeOfWeixin.mockResolvedValue({ id: 'u3' });
+
+      await expect(service.loginByWeixin({ appid: 'wx1', code: 'c1' })).resolves.toEqual({
+        access_token: 'signed-token'
+      });
+      expect(usersService.getUserWithAppidAndCodeOfWeixin).toHaveBeenCalledWith('wx1', 'c1');
+      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u3' });
+    });
+
+    it('issues a token for the user matching the mini program phone number', async () => {
+      weixinMiniProgramService.getPhoneNumber.mockResolvedValue({ phoneNumber: '13900000000' });
+      usersService.getAndCreateByMobile.mockResolvedValue({ id: 'u4' });
+
+      await expect(service.loginByWeixinMobile({ appid: 'wx2', code: 'c2' })).resolves.toEqual({
+        access_token: 'signed-token'
+      });
+      expect(weixinMiniProgramService.getPhoneNumber).toHaveBeenCalledWith('wx2', 'c2');
+      expect(usersService.getAndCreateByMobile).toHaveBeenCalledWith('13900000000');
+      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u4' });
+    });
+  });
+
+  describe('verify', () => {
+    it('returns the decoded payload for a valid token', () => {
+      jwtService.verify.mockReturnValue({ sub: 'u1', exp: 1 });
+
+      expect(service.verify('token')).toEqual({ sub: 'u1', exp: 1 });
+      expect(jwtService.verify).toHaveBeenCalledWith('token');
+    });
+
+    it('throws 401 for an invalid token', () => {
+      jwtService.verify.mockImplementation(() => {
+        throw new Error('jwt expired');
+      });
+
+      expect(() => service.verify('bad')).toThrow(
+        expect.objectContaining({ status: HttpStatus.UNAUTHORIZED })
+      );
+    });
+  });
+
+  it('cancellation removes the user account', async () => {
+    usersService.remove.mockResolvedValue(undefined);
+
+    await service.cancellation('u1');
+
+    expect(usersService.remove).toHaveBeenCalledWith('u1');
+  });
+});
