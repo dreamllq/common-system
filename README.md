@@ -4,7 +4,7 @@ pnpm monorepo，包含三个应用：
 
 | 目录 | 说明 | 端口（开发） |
 |---|---|---|
-| `apps/web-server` | NestJS 9 + TypeORM + MySQL + Redis 的 API 服务 | 3000（HTTP，WebSocket 同端口 `/message` 命名空间） |
+| `apps/web-server` | NestJS 12 + TypeORM + MySQL + Redis 的 API 服务 | 3000（HTTP，WebSocket 同端口 `/message` 命名空间） |
 | `apps/web-client` | Vue 3 + Vite + Element Plus 的运营管理后台 | 5173 |
 | `apps/web-e2e` | Playwright 端到端测试 | 见「端到端测试」 |
 
@@ -24,7 +24,10 @@ pnpm monorepo，包含三个应用：
 | `pnpm typecheck` | 三个应用一起跑类型检查 |
 | `pnpm test` / `pnpm test:cov` | 单元测试 / 带覆盖率门槛 |
 | `pnpm build` | 构建前后端 |
-| `pnpm e2e` | 起测试库 → 构建 → 跑全部 e2e → 清理测试库 |
+| `pnpm --filter web-server typeorm:run` | 执行数据库迁移（先 `pnpm build`） |
+| `pnpm --filter web-server seed` | 写入基础数据（资源键、AI 服务类型、省市区），幂等 |
+| `pnpm --filter web-server start:prod` | 生产启动：迁移 → 基础数据 → 启动服务 |
+| `pnpm e2e` | 起测试库 → 迁移与基础数据 → 构建 → 跑全部 e2e → 清理测试库 |
 | `pnpm e2e -- --grep @smoke` | 只跑冒烟用例 |
 | `pnpm e2e:ui` | Playwright UI 模式 |
 | `pnpm --filter web-client generate` | 后端运行中时，按 Swagger 重新生成前端 API SDK |
@@ -47,6 +50,22 @@ pnpm monorepo，包含三个应用：
 
 `.env*` 均被 git 忽略，仅 `.env.example` 入库。
 
+### 数据库结构
+
+- 表结构由迁移管理，`src/migration/1797687511227-Init.ts` 是基线迁移：53 张表，全部带 `IF NOT EXISTS`，可以在已有数据的库上重复执行。
+- 生产环境保持 `LWS_DB_SYNCHRONIZE=0`，部署时先 `typeorm:run` 再 `seed`，`start:prod` 已按此顺序执行。
+- `seed` 只补缺失的行：资源键、AI 服务类型、省市区（`src/seed/data/area.json`，3637 条），重复执行不会改动已有数据。
+
+### 导出用的浏览器
+
+BI 与文件导出依赖 puppeteer 自带的 Chrome，安装依赖时自动下载到 `~/.cache/puppeteer`。下载失败或超时后可以单独重试：
+
+```
+pnpm --filter web-server exec puppeteer browsers install chrome
+```
+
+命令输出里列出的下载地址很慢时，可以把该文件手工下载并解压到 `~/.cache/puppeteer/chrome/<平台>-<版本>`（`chrome-headless-shell` 同理）；`PUPPETEER_DOWNLOAD_BASE_URL` 可指向镜像站，但镜像站不一定同步最新版本。
+
 ## 安全模型
 
 - **认证**：全局 `JwtAuthGuard` 默认保护所有路由，公开接口用 `@Public()` 显式标注（登录、验证码、初始化、回调、静态文件、省市区等）。
@@ -61,7 +80,7 @@ pnpm monorepo，包含三个应用：
 
 ### 单元测试
 
-- 服务端用 Jest，配置在 `apps/web-server/jest.config.js`；前端用 Vitest，配置在 `apps/web-client/vitest.config.ts`。
+- 服务端和前端都用 Vitest，配置分别在 `apps/web-server/vitest.config.ts` 和 `apps/web-client/vitest.config.ts`。
 - 断言「期望行为」但当前实现不满足的用例，命名为 `[known defect] ...` 并以 `it.skip` 跳过；修复对应缺陷时去掉 skip 即成为回归用例。目前全部清零，可用 `grep -rn "known defect" apps` 复查。
 - 覆盖率门槛是棘轮：只能升不能降。调整时同步修改对应配置里的阈值。
 
@@ -74,6 +93,8 @@ pnpm monorepo，包含三个应用：
 - `compose.test.yaml` 启动一次性的 MySQL（3307）和 Redis（6380），每次运行都是全新数据库，结束后连卷一起删除。
 - 后端以 `NODE_ENV=test` 运行在 3100，前端用 `vite preview` 以生产构建运行在 4173，`/api` 与 `/socket.io` 通过 `VITE_PROXY_API_TARGET` 代理到测试后端。
 - 初始账号由 `apps/web-e2e/src/global-setup.ts` 通过接口创建：用户名 `e2e-admin`，密码取自环境变量 `E2E_ADMIN_PASSWORD`（缺省为 `E2eAdmin@12345`），仅存在于一次性测试库。
+- 公众号回调用例使用同一个脚本通过接口创建的公众号应用 `wx-e2e-official-account`，Token 与 EncodingAESKey 都是测试专用值，不会请求微信服务器。
+- 前端单测运行在 happy-dom 下，DOMPurify 在其中无法真正净化（读不到节点的标签名），相关用例对它做了 mock；净化行为以真实浏览器为准。
 - 失败时保留 trace、截图和录屏，报告在 `apps/web-e2e/playwright-report/`。
 
 首次运行前安装浏览器：`pnpm --filter web-e2e exec playwright install chromium`。
@@ -87,7 +108,7 @@ docker pull docker.m.daocloud.io/library/redis:7-alpine && docker tag docker.m.d
 
 ## 依赖安装方式
 
-`.npmrc` 中的 `node-linker=hoisted` 让 pnpm 使用与 npm 相同的扁平 `node_modules`。两个历史应用存在幽灵依赖（直接 import 了未声明的传递依赖，如 CKEditor 子包、`simple-async-debounce`），切换到 pnpm 默认的隔离布局前需要先补全声明。
+`.npmrc` 中的 `node-linker=hoisted` 让 pnpm 使用与 npm 相同的扁平 `node_modules`。历史上两个应用直接 import 过未声明的传递依赖（CKEditor 子包、`simple-async-debounce`），这两处已随依赖升级补齐声明或收敛为单个包；切换到 pnpm 默认的隔离布局之前仍需完整审计一遍。依赖目录变动后 turbo 的构建缓存不会失效（它的哈希不包含 `node_modules`），用 `pnpm exec turbo run build --force` 强制重新构建。
 
 ## 安全
 
