@@ -47,7 +47,8 @@ export default defineConfig({
         'src/filters/*.filter.ts': { lines: 90 },
         'src/interceptors/*.interceptor.ts': { lines: 90 },
         'src/ws/ws-message/*.ts': { lines: 75 },
-        'src/fs/fs.service.ts': { lines: 75 }
+        'src/fs/fs.service.ts': { lines: 75 },
+        'src/weixin/weixin.service.ts': { lines: 80 }
       }
     }
   }

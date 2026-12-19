@@ -24,8 +24,8 @@ export class WeixinService {
     private weixinRepository: Repository<Weixin>
   ) {}
 
-  find(appType: WeixinAppTypeEnum) {
-    return this.weixinRepository.find({ where: { appType: appType ?? undefined } });
+  find(appType?: WeixinAppTypeEnum) {
+    return this.weixinRepository.find({ where: appType ? { appType } : {} });
   }
 
   findOne(id:string) {

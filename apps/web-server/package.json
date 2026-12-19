@@ -78,7 +78,7 @@
     "rxjs": "^7.8.1",
     "swagger-ui-express": "^4.6.2",
     "tenpay": "^2.1.18",
-    "typeorm": "^0.3.31",
+    "typeorm": "^1.1.4",
     "uuid": "^9.0.0",
     "yauzl": "^3.4.0"
   },
@@ -97,7 +97,7 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
-    "ts-node": "^10.9.1",
+    "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

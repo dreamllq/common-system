@@ -19,6 +19,7 @@ export const dataSourceOptions: DataSourceOptions = {
   database: process.env.LWS_MYSQL_DATABASE,
   entities: [isCompiled ? 'dist/**/*.entity.js' : 'src/**/*.entity.ts'],
   migrations: [isCompiled ? 'dist/migration/*.js' : 'src/migration/*.ts'],
+  invalidWhereValuesBehavior: { undefined: 'ignore', null: 'sql-null' },
   logging: ['error']
 };
 
