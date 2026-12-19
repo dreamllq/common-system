@@ -1,9 +1,8 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { MallShopService } from './mall-shop.service';
 import { MallShopCreateDto } from './dtos/create.dto';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { MallShopUpdateDto } from './dtos/update.dto';
 import { MallShopGetResponse } from './responses/get.res';
@@ -22,7 +21,6 @@ export class MallShopController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: MallShopCreateDto, @Req() req) {
     return this.mallShopService.create({
@@ -39,7 +37,6 @@ export class MallShopController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.mallShopService.remove(id);
@@ -51,7 +48,6 @@ export class MallShopController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   update(@Body() dto: MallShopUpdateDto, @Param('id') id) {
     return this.mallShopService.update(id, {
@@ -66,7 +62,6 @@ export class MallShopController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: MallShopPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('paginate')
   paginate(@Query() dto: MallShopPaginateDto) {
     return this.mallShopService.paginate({
@@ -81,7 +76,6 @@ export class MallShopController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: MallShopGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   get(@Param('id') id) {
     return this.mallShopService.findOne(id);
@@ -92,7 +86,6 @@ export class MallShopController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: MallShopGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll() {
     return this.mallShopService.findAll();

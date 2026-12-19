@@ -3,6 +3,7 @@ import { ChatContactsService } from './chat-contacts/chat-contacts.service';
 import { ChatSessionService } from './chat-session/chat-session.service';
 import { ChatMessageService } from './chat-message/chat-message.service';
 import { ChatMessageTypeEnum } from './chat-message/chat-message.type';
+import { ChatContactsTypeEnum } from './chat-contacts/chat-contacts.type';
 
 @Injectable()
 export class ChatService {
@@ -12,11 +13,22 @@ export class ChatService {
     private readonly chatMessageService: ChatMessageService
   ) {}
 
-  async sendMessage(data:{id: string, type:ChatMessageTypeEnum, content: string, contactsId: string }) {
-    const creatorChatContacts = await this.chatContactsService.findOne(data.contactsId);
-    if (!creatorChatContacts) {
+  async assertContactsOwnership(contactsId: string, userId: string) {
+    const contacts = await this.chatContactsService.findOne(contactsId);
+    if (!contacts || contacts.creator.id !== userId) {
       throw new HttpException({
-        message: '未添加好友',
+        message: '无权访问该会话',
+        code: 11003
+      }, HttpStatus.FORBIDDEN);
+    }
+    return contacts;
+  }
+
+  async sendMessage(data:{id: string, type:ChatMessageTypeEnum, content: string, contactsId: string }, userId: string) {
+    const creatorChatContacts = await this.assertContactsOwnership(data.contactsId, userId);
+    if (creatorChatContacts.status !== ChatContactsTypeEnum.Passed) {
+      throw new HttpException({
+        message: '非好友无法发送消息',
         code: 11002
       }, HttpStatus.BAD_REQUEST);
     }
@@ -65,6 +77,13 @@ export class ChatService {
   }
 
   async removeContacts(contactsId, creatorId) {
+    const contacts = await this.chatContactsService.findOne(contactsId);
+    if (!contacts || contacts.creator.id !== creatorId) {
+      throw new HttpException({
+        message: '无权删除该联系人',
+        code: 11003
+      }, HttpStatus.FORBIDDEN);
+    }
     await this.chatMessageService.removeByContacts({ contactsId });
     await this.chatSessionService.removeByContacts(contactsId, creatorId);
     this.chatContactsService.remove(contactsId, creatorId);

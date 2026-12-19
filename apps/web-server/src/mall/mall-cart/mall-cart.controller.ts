@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { MallCartService } from './mall-cart.service';
 import { MallCartCreateDto } from './dtos/create.dto';
@@ -20,7 +19,6 @@ export class MallCartController {
     operationId: 'add'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   add(@Body() dto: MallCartCreateDto, @Req() req) {
     return this.mallCartService.add({
@@ -36,7 +34,6 @@ export class MallCartController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.mallCartService.remove(id);
@@ -47,7 +44,6 @@ export class MallCartController {
     operationId: 'batchUpdate'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Put('batch')
   batchUpdate(@Body() dto: MallCartBatchUpdateDto) {
     return this.mallCartService.batchUpdate(dto.ids, { checked: dto.checked });
@@ -59,7 +55,6 @@ export class MallCartController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   update(@Body() dto: MallCartUpdateDto, @Param('id') id) {
     return this.mallCartService.update(id, {
@@ -73,7 +68,6 @@ export class MallCartController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: MallCartGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll(@Req() req) {
     return this.mallCartService.findAll({ userId: req.user.id });

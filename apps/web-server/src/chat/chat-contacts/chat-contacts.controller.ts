@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { ChatContactsService } from './chat-contacts.service';
 import { ChatContactsCreateDto } from './dtos/create.dto';
@@ -23,7 +22,6 @@ export class ChatContactsController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: ChatContactsCreateDto, @Req() req) {
     return this.chatContactsService.create({
@@ -38,7 +36,6 @@ export class ChatContactsController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id, @Req() req) {
     // return this.chatContactsService.remove(id, req.user.id);
@@ -51,10 +48,9 @@ export class ChatContactsController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
-  updateStatus(@Param('id') id, @Body() dto: ChatContactsUpdateDto) {
-    return this.chatContactsService.updateStatus(id, dto.status);
+  updateStatus(@Param('id') id, @Body() dto: ChatContactsUpdateDto, @Req() req) {
+    return this.chatContactsService.updateStatus(id, dto.status, req.user.id);
   }
 
   @ApiOperation({
@@ -62,7 +58,6 @@ export class ChatContactsController {
     operationId: 'get'
   })
   @ApiOkResponse({ type: ChatContactsGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   get(@Req() req) {
     return this.chatContactsService.findAll({ creatorId: req.user.id });

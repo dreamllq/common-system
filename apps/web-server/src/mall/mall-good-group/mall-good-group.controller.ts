@@ -1,9 +1,8 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Req, UseInterceptors } from '@nestjs/common';
 import { MallGoodGroupService } from './mall-good-group.service';
 import { MallGoodGroupCreateDto } from './dtos/create.dto';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import { AuthGuard } from '@nestjs/passport';
 import { MallGoodGroupUpdateDto } from './dtos/update.dto';
 import { SuccessResult } from 'src/common-model';
 import { MallGoodGroupGetTreeResponse } from './responses/get-tree.res';
@@ -21,7 +20,6 @@ export class MallGoodGroupController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: MallGoodGroupCreateDto, @Req() req) {
     return this.mallGoodGroupService.create({
@@ -38,7 +36,6 @@ export class MallGoodGroupController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.mallGoodGroupService.remove(id);
@@ -50,7 +47,6 @@ export class MallGoodGroupController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   update(@Param('id') id, @Body() dto: MallGoodGroupUpdateDto) {
     return this.mallGoodGroupService.update(id, {
@@ -64,7 +60,6 @@ export class MallGoodGroupController {
     operationId: 'getTree'
   })
   @ApiOkResponse({ type: MallGoodGroupGetTreeResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('tree')
   getTree() {
     return this.mallGoodGroupService.findTrees();
@@ -76,7 +71,6 @@ export class MallGoodGroupController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: MallGoodGroupGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   get(@Param('id') id) {
     return this.mallGoodGroupService.findOne(id);
@@ -87,7 +81,6 @@ export class MallGoodGroupController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: MallGoodGroupGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll() {
     return this.mallGoodGroupService.findAll();

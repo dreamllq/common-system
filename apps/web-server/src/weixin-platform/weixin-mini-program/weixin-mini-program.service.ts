@@ -42,7 +42,7 @@ export class WeixinMiniProgramService {
   async code2Session(appid, code): Promise<{openid: string, unionid: string, session_key: string}> {
     const client = await this.getClientByAppid(appid);
     const res = await client.code2Session(code);
-    this.logger.log(`[code2Session] ${JSON.stringify(res)}`);
+    this.logger.log(`[code2Session] appid=${appid} openid=${res.openid} unionid=${res.unionid ? 'present' : 'absent'} session_key=${res.session_key ? 'present' : 'absent'}`);
     return res;
   }
 
@@ -64,13 +64,13 @@ export class WeixinMiniProgramService {
     const client = await this.getClientByAppid(appid);
     const { accessToken } = await client.ensureAccessToken();
     const url = `https://api.weixin.qq.com/wxa/business/getuserencryptkey?access_token=${accessToken}`;
-    const opts = { 
+    const opts = {
       openid: openid,
-      signature: CryptoJS.HmacSHA256('', sessionKey).toString(), 
+      signature: CryptoJS.HmacSHA256('', sessionKey).toString(),
       sig_method: 'hmac_sha256'
     };
-    this.logger.log(`[getUserEncryptKey] sessionKey: ${sessionKey}`);
-    this.logger.log(`[getUserEncryptKey] ${JSON.stringify(opts)}`);
+    this.logger.log(`[getUserEncryptKey] openid=${openid}`);
+    this.logger.log(`[getUserEncryptKey] opts=${JSON.stringify({ ...opts, signature: 'present' })}`);
     const res = await client.request(url, postJSON(opts));
     handleRes(res);
     return res.key_info_list;

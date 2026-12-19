@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThan, Repository } from 'typeorm';
+import { DataSource, LessThan, Repository } from 'typeorm';
 import { MallOrder } from './mall-order.entity';
 import { CreateOrderData, MallOrderStatusEnum } from './mall-order.type';
 import { MallOrderGood } from './mall-order-good.entity';
@@ -14,36 +14,44 @@ export class MallOrderService {
     private mallOrderRepository: Repository<MallOrder>,
     @InjectRepository(MallOrderGood)
     private mallOrderGoodRepository: Repository<MallOrderGood>,
-    private readonly mallGoodService: MallGoodService
+    private readonly mallGoodService: MallGoodService,
+    private readonly dataSource: DataSource
   ) {}
 
   async create(data:CreateOrderData) {
-    const goods = await Promise.all(data.goods.map(async (good) => {
-      const mallGood = await this.mallGoodService.findOne(good.goodId);
-      const orderGood = this.mallOrderGoodRepository.create({
-        count: good.count,
-        good: mallGood,
-        price: mallGood.price
+    return this.dataSource.transaction(async (manager) => {
+      const orderGoodRepository = manager.getRepository(MallOrderGood);
+      const orderRepository = manager.getRepository(MallOrder);
+
+      const goods = await Promise.all(data.goods.map(async (good) => {
+        const mallGood = await this.mallGoodService.findOne(good.goodId);
+        const orderGood = orderGoodRepository.create({
+          count: good.count,
+          good: mallGood,
+          price: mallGood.price
+        });
+
+        return orderGood;
+      }));
+
+      const price = goods.reduce((acc, g) => acc + (g.price * g.count), 0);
+
+      const order = orderRepository.create({
+        address: { id: data.addressId },
+        creator: { id: data.creatorId },
+        price,
+        status: MallOrderStatusEnum.WaitPay
       });
 
-      return orderGood;
-    }));
+      await orderRepository.save(order);
 
-    const price = goods.reduce((acc, g) => acc + (g.price * g.count), 0);
+      goods.forEach(g => {
+        g.order = order;
+      });
+      await orderGoodRepository.save(goods);
 
-    const order = this.mallOrderRepository.create({
-      address: { id: data.addressId },
-      creator: { id: data.creatorId },
-      price,
-      status: MallOrderStatusEnum.WaitPay
+      return order;
     });
-
-    await this.mallOrderRepository.save(order);
-
-    goods.forEach(g => {
-      g.order = order;
-    });
-    await this.mallOrderGoodRepository.save(goods);
   }
 
   findOne(id:string) {
@@ -52,8 +60,8 @@ export class MallOrderService {
       relations: {
         goods: { good: true },
         creator: true,
-        address: true 
-      } 
+        address: true
+      }
     });
   }
 
@@ -69,7 +77,7 @@ export class MallOrderService {
     });
     return {
       list,
-      count 
+      count
     };
   }
 
@@ -78,7 +86,7 @@ export class MallOrderService {
     const [list, count] = await this.mallOrderRepository.findAndCount({
       where: {
         createDate: LessThan(order.createDate),
-        creator: { id: filter.creatorId } 
+        creator: { id: filter.creatorId }
       },
       order: { createDate: 'DESC' },
       take: options.count,
@@ -89,7 +97,7 @@ export class MallOrderService {
     });
     return {
       list,
-      count 
+      count
     };
   }
 }

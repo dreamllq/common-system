@@ -71,7 +71,7 @@ export class WeixinPlatformUserService {
     weixinPlatformUser.unionid = unionid;
     weixinPlatformUser.weixin = weixin;
 
-    const user = await this.getUserByUnionid(unionid);
+    const user = unionid ? await this.getUserByUnionid(unionid) : null;
 
     if (user !== null) {
       weixinPlatformUser.user = user;

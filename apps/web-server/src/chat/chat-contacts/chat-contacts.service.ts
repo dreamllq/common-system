@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ChatContacts } from './chat-contacts.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -59,7 +59,10 @@ export class ChatContactsService {
   }
 
   async remove(id, creatorId) {
-    await this.chatContactsRepository.delete(id);
+    await this.chatContactsRepository.delete({
+      id,
+      creator: { id: creatorId }
+    });
     await this.wsMessageChannelService.add({
       to: creatorId,
       module: 'chat',
@@ -71,7 +74,7 @@ export class ChatContactsService {
     return this.chatContactsRepository.update(id, { status: data.status });
   }
 
-  async updateStatus(id, status) {
+  async updateStatus(id, status, userId) {
     const currentContacts = await this.chatContactsRepository.findOne({
       where: { id },
       relations: {
@@ -79,6 +82,13 @@ export class ChatContactsService {
         creator: true 
       } 
     });
+
+    if (!currentContacts || currentContacts.creator.id !== userId) {
+      throw new HttpException({
+        message: '无权操作该联系人',
+        code: 11003
+      }, HttpStatus.FORBIDDEN);
+    }
 
     const relationContacts = await this.chatContactsRepository.findOne({
       where: {

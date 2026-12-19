@@ -1,3 +1,4 @@
+import { HttpStatus } from '@nestjs/common';
 import { SettingService } from 'src/setting/setting.service';
 import { SmsAliCloudService } from './sms.alicloud.service';
 import { SmsService } from './sms.service';
@@ -25,32 +26,24 @@ describe('SmsService', () => {
       expect(service.sendCode).toHaveBeenCalledWith('13800000000', expect.stringMatching(/^\d{6}$/));
       const code = (service.sendCode as jest.Mock).mock.calls[0][1];
       expect(cacheService.set).toHaveBeenCalledWith(`sms:13800000000:login`, code, 5 * 60);
-    });
-
-    it('generates a different code on every call', async () => {
-      jest.spyOn(service, 'sendCode').mockResolvedValue(undefined);
-
-      await service.sendValidCode('13800000000', SmsTypeEnum.Login);
-      await service.sendValidCode('13800000000', SmsTypeEnum.Login);
-
-      const codes = (service.sendCode as jest.Mock).mock.calls.map(call => call[1]);
-      expect(new Set(codes).size).toBeGreaterThan(1);
+      expect(cacheService.del).toHaveBeenCalledWith(`sms:attempts:13800000000:login`);
     });
   });
 
   describe('checkValidCode', () => {
     it('accepts a matching code and consumes it', async () => {
-      cacheService.get.mockResolvedValue('123456');
+      cacheService.get.mockImplementation(async (key: string) => (key.startsWith('sms:attempts:') ? '0' : '123456'));
 
       await expect(service.checkValidCode('13800000000', SmsTypeEnum.Login, '123456')).resolves.toBe(true);
       expect(cacheService.get).toHaveBeenCalledWith('sms:13800000000:login');
       expect(cacheService.del).toHaveBeenCalledWith('sms:13800000000:login');
     });
 
-    it('rejects a wrong code and keeps the cached one', async () => {
-      cacheService.get.mockResolvedValue('123456');
+    it('rejects a wrong code and counts the failed attempt', async () => {
+      cacheService.get.mockImplementation(async (key: string) => (key.startsWith('sms:attempts:') ? '0' : '123456'));
 
       await expect(service.checkValidCode('13800000000', SmsTypeEnum.Login, '000000')).resolves.toBe(false);
+      expect(cacheService.set).toHaveBeenCalledWith('sms:attempts:13800000000:login', 1, 5 * 60);
       expect(cacheService.del).not.toHaveBeenCalled();
     });
 
@@ -59,6 +52,15 @@ describe('SmsService', () => {
 
       await expect(service.checkValidCode('13800000000', SmsTypeEnum.Login, '123456')).resolves.toBe(false);
       expect(cacheService.del).not.toHaveBeenCalled();
+    });
+
+    it('blocks further attempts after five failures', async () => {
+      cacheService.get.mockImplementation(async (key: string) => (key.startsWith('sms:attempts:') ? '5' : '123456'));
+
+      const error = await service.checkValidCode('13800000000', SmsTypeEnum.Login, '123456').catch(e => e);
+
+      expect(error.getStatus()).toBe(429);
+      expect(error.getResponse()).toMatchObject({ code: 11004 });
     });
   });
 

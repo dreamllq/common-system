@@ -1,8 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { SuccessResult } from 'src/common-model';
-import { AuthGuard } from '@nestjs/passport';
 import { MallGoodTagService } from './mall-good-tag.service';
 import { MallGoodTagCreateDto } from './dtos/create.dto';
 import { MallGoodTagUpdateDto } from './dtos/update.dto';
@@ -22,7 +21,6 @@ export class MallGoodTagController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: MallGoodTagCreateDto) {
     return this.mallGoodTagService.create({
@@ -37,7 +35,6 @@ export class MallGoodTagController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.mallGoodTagService.remove(id);
@@ -49,7 +46,6 @@ export class MallGoodTagController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   update(@Param('id') id, @Body() dto: MallGoodTagUpdateDto) {
     return this.mallGoodTagService.update(id, { desc: dto.desc });
@@ -60,7 +56,6 @@ export class MallGoodTagController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: MallGoodTagPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page')
   paginate(@Query() dto:MallGoodTagPaginateDto) {
     return this.mallGoodTagService.paginate({
@@ -75,7 +70,6 @@ export class MallGoodTagController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: MallGoodTagGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   get(@Param('id') id) {
     return this.mallGoodTagService.findOne(id);
@@ -86,7 +80,6 @@ export class MallGoodTagController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: MallGoodTabGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll() {
     return this.mallGoodTagService.findAll();

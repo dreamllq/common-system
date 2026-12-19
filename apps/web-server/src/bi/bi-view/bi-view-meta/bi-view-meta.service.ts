@@ -6,6 +6,7 @@ import { CreateBiViewMetaDto } from './dto/create-bi-view-meta.dto';
 import { UpdateBiViewMetaDto } from './dto/update-bi-view-meta.dto';
 import { BiViewMeta } from './entities/bi-view-meta.entity';
 import puppeteer from 'puppeteer';
+import { assertExportUrlAllowed } from 'src/common/url-allowlist';
 import { FileService } from 'src/file/file.service';
 
 @Injectable()
@@ -65,6 +66,7 @@ export class BiViewMetaService {
   }
 
   async exportImage(options:{url:string, token:string}) {
+    assertExportUrlAllowed(options.url);
     const browser = await puppeteer.launch();
     try {
       const page = await browser.newPage();

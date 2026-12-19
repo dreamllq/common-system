@@ -1,8 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { SuccessResult } from 'src/common-model';
-import { AuthGuard } from '@nestjs/passport';
 import { MallGoodRelationService } from './mall-good-relation.service';
 import { MallGoodRelationCreateDto } from './dtos/create.dto';
 import { MallGoodRelationGetWidthFilter } from './dtos/get-width-filter.dto';
@@ -19,7 +18,6 @@ export class MallGoodRelationController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: MallGoodRelationCreateDto, @Req() req) {
     return this.mallGoodRelationService.create({
@@ -35,7 +33,6 @@ export class MallGoodRelationController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.mallGoodRelationService.remove(id);
@@ -46,7 +43,6 @@ export class MallGoodRelationController {
     operationId: 'getWidthFilter'
   })
   @ApiOkResponse({ type: MallGoodRelationGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('item')
   getWidthFilter(@Query() dto: MallGoodRelationGetWidthFilter) {
     return this.mallGoodRelationService.findOneWidthFilter(dto);

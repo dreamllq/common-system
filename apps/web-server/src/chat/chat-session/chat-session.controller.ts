@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { ChatSessionService } from './chat-session.service';
 import { ChatSessionCreateDto } from './dtos/create.dto';
@@ -19,7 +18,6 @@ export class ChatSessionController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: ChatSessionCreateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: ChatSessionCreateDto, @Req() req) {
     return this.chatSessionService.create({
@@ -34,7 +32,6 @@ export class ChatSessionController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id, @Req() req) {
     return this.chatSessionService.remove(id, req.user.id);
@@ -45,7 +42,6 @@ export class ChatSessionController {
     operationId: 'get'
   })
   @ApiOkResponse({ type: ChatSessionGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   get(@Req() req) {
     return this.chatSessionService.findAll({ creatorId: req.user.id });

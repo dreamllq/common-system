@@ -25,9 +25,11 @@ import { MallGoodGroupController } from './mall-good-group/mall-good-group.contr
 import { MallGoodGroupService } from './mall-good-group/mall-good-group.service';
 import { MallGoodGroup } from './mall-good-group/mall-good-group.entity';
 import { MallOrderGood } from './mall-order/mall-order-good.entity';
+import { UsersModule } from 'src/users/users.module';
 
 @Module({
   imports: [
+    UsersModule,
     TypeOrmModule.forFeature([
       MallShop,
       MallGoodTag,

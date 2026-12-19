@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { MallGoodService } from './mall-good.service';
 import { MallGoodCreateDto } from './dtos/create.dto';
@@ -23,7 +22,6 @@ export class MallGoodController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: MallGoodCreateDto, @Req() req) {
     return this.mallGoodService.create({
@@ -38,7 +36,6 @@ export class MallGoodController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.mallGoodService.remove(id);
@@ -50,7 +47,6 @@ export class MallGoodController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   update(@Body() dto: MallGoodUpdateDto, @Param('id') id) {
     return this.mallGoodService.update(id, dto);
@@ -61,7 +57,6 @@ export class MallGoodController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: MallGoodPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('paginate')
   paginate(@Query() dto: MallGoodPaginateDto) {
     return this.mallGoodService.paginate({
@@ -79,7 +74,6 @@ export class MallGoodController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: MallGoodGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   get(@Param('id') id) {
     return this.mallGoodService.findOne(id);
@@ -90,7 +84,6 @@ export class MallGoodController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: MallGoodGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll(@Query() dto: MallGoodGetAllDto) {
     return this.mallGoodService.findAll({ shopId: dto.shopId });

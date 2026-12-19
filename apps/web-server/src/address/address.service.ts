@@ -24,9 +24,12 @@ export class AddressService {
     }); 
   }
 
-  findOne(id:string) {
+  findOneWithUserId(userId:string, id:string) {
     return this.addressRepository.findOne({
-      where: { id },
+      where: {
+        id,
+        user: { id: userId }
+      },
       relations: {
         province: true,
         city: true,

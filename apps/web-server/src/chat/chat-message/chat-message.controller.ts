@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { ChatMessageCreateDto } from './dtos/create.dto';
 import { ChatMessageService } from './chat-message.service';
@@ -23,15 +22,14 @@ export class ChatMessageController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
-  create(@Body() dto: ChatMessageCreateDto) {
+  create(@Body() dto: ChatMessageCreateDto, @Req() req) {
     return this.chatService.sendMessage({
       contactsId: dto.contactsId,
       content: dto.content,
       type: dto.type,
       id: dto.id
-    });
+    }, req.user.id);
   }
 
   @ApiOperation({
@@ -39,9 +37,9 @@ export class ChatMessageController {
     operationId: 'findWithCursor'
   })
   @ApiOkResponse({ type: ChatMessageGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('cursor')
-  findWithCursor(@Query() dto: ChatMessageGetDto) {
-    return this.chatMessageService.findWithCursor(dto);
+  findWithCursor(@Query() dto: ChatMessageGetDto, @Req() req) {
+    return this.chatService.assertContactsOwnership(dto.contactsId, req.user.id)
+      .then(() => this.chatMessageService.findWithCursor(dto));
   }
 }
