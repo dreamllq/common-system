@@ -4,6 +4,7 @@
 </template>
 
 <script setup lang="ts">
+import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import { computed } from 'vue';
 
@@ -14,7 +15,7 @@ const props = defineProps({
   }
 });
 
-const html = computed(() => marked.parse(props.md));
+const html = computed(() => DOMPurify.sanitize(marked.parse(props.md ?? '') as string));
 
 </script>
 

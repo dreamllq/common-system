@@ -54,12 +54,13 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import sha256 from 'crypto-js/sha256';
+import { useRoute } from 'vue-router';
 import { setToken } from '@/services/token';
 import { AuthService, SmsService } from '@/services/api';
 import { ElMessage } from 'element-plus';
 
 const activeName = ref('login');
+const route = useRoute();
 
 const adminUserForm = reactive({
   username: 'admin',
@@ -72,14 +73,19 @@ const loginSmsCodeForm = reactive({
 });
 
 const onAdminUserSubmit = async () => {
-  const res = await AuthService.login({
-    body: {
-      password: sha256(adminUserForm.password).toString(),
-      username: adminUserForm.username 
-    }
-  });
-  setToken(res.data?.data.access_token);
-  window.location.href = '/web';
+  try {
+    const res = await AuthService.login({
+      body: {
+        password: adminUserForm.password,
+        username: adminUserForm.username
+      }
+    });
+    setToken(res.data?.data.access_token);
+    const redirect = route.query.redirect;
+    window.location.href = typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/web';
+  } catch (e) {
+    ElMessage.error('用户名或密码错误');
+  }
 };
 
 const onGetCode = async () => {
@@ -93,14 +99,19 @@ const onGetCode = async () => {
 };
 
 const onSmsCodeLogin = async() => {
-  const res = await AuthService.loginBySmsCode({
-    body: {
-      code: loginSmsCodeForm.code,
-      mobile: loginSmsCodeForm.mobile 
-    } 
-  });
-  setToken(res.data?.data.access_token);
-  window.location.href = '/web';
+  try {
+    const res = await AuthService.loginBySmsCode({
+      body: {
+        code: loginSmsCodeForm.code,
+        mobile: loginSmsCodeForm.mobile
+      }
+    });
+    setToken(res.data?.data.access_token);
+    const redirect = route.query.redirect;
+    window.location.href = typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/web';
+  } catch (e) {
+    ElMessage.error('验证码错误或已过期');
+  }
 };
 </script>
 

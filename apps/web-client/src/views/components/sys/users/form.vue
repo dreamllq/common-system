@@ -29,7 +29,6 @@
 <script setup lang="ts">
 import { reactive, ref, onBeforeMount } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
-import sha256 from 'crypto-js/sha256';
 import RoleSelect from '@/views/components/sys/roles/role-select.vue';
 import { cloneDeep } from 'lodash';
 import BizSingleUpload from '@/views/components/common/single-upload.vue';
@@ -76,7 +75,7 @@ const getData = async () => {
     return {
       username: form.username,
       nickName: form.nickName,
-      password: sha256(form.password).toString(),
+      password: form.password,
       roleIds: cloneDeep(form.roleIds),
       mobile: form.mobile,
       headimg: form.headimg

@@ -27,7 +27,6 @@
 
 <script setup>
 import { reactive } from 'vue';
-import sha256 from 'crypto-js/sha256';
 import { InitializationService } from '@/services/api';
 const adminUserForm = reactive({
   username: '',
@@ -38,7 +37,7 @@ const onAdminUserSubmit = async () => {
   await InitializationService.createSuperAdmin({
     body: {
       username: adminUserForm.username,
-      password: sha256(adminUserForm.password).toString()
+      password: adminUserForm.password
     } 
   });
 };

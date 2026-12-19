@@ -108,10 +108,11 @@ describe('bi view setting store', () => {
       expect(store.dragOptions.value.dragging).toBeFalsy();
     });
 
-    it.skip('[known defect] ignores a drag on an element whose id is not part of the layout', () => {
+    it('ignores a drag on an element whose id is not part of the layout', () => {
       mouse('mousedown', createHandle({ biz: 'grid', type: 'layout-item', id: 'missing' }).handle, 100, 100);
 
       expect(store.dragOptions.value.dragging).toBeFalsy();
+      expect(store.layout.value[0].dragging).toBe(false);
     });
 
     it('moves the dragged item by the mouse offset while snapping to the grid', () => {

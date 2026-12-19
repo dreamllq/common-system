@@ -16,9 +16,9 @@ export default {
   watch: {
     $route: {
       handler() {
-        let { permissionKey } = this.$route.meta;
-        if (permissionKey !== undefined) {
-          this.hasPermission = checkPermission(permissionKey);
+        let { permission } = this.$route.meta;
+        if (typeof permission === 'string') {
+          this.hasPermission = checkPermission(permission);
         }
       },
       deep: true,

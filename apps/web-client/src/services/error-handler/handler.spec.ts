@@ -6,11 +6,22 @@ import errorHandler from './handler';
 describe('error handler', () => {
   it('sends the user to the login page on an authorization error', () => {
     const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
+    (window as any).happyDOM.setURL('http://localhost/web/welcome');
 
     errorHandler(new AuthorizationError('登录过期'));
 
     expect(window.location.pathname).toBe('/web/login');
     expect(message).not.toHaveBeenCalled();
+  });
+
+  it('stays on the login page instead of redirecting again', () => {
+    const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
+    (window as any).happyDOM.setURL('http://localhost/web/login');
+
+    errorHandler(new AuthorizationError('登录过期'));
+
+    expect(message).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe('/web/login');
   });
 
   it('shows the message of an http error', () => {
@@ -31,11 +42,11 @@ describe('error handler', () => {
 
   it('ignores errors of other types', () => {
     const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
-    const url = window.location.href;
+    (window as any).happyDOM.setURL('http://localhost/web/welcome');
 
     errorHandler(new TypeError('boom'));
 
     expect(message).not.toHaveBeenCalled();
-    expect(window.location.href).toBe(url);
+    expect(window.location.pathname).toBe('/web/welcome');
   });
 });

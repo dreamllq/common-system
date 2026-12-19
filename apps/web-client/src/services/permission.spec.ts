@@ -1,30 +1,52 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionService } from './api';
+import { getUser } from './user';
 import { checkPermission, init } from './permission';
 
+vi.mock('./api', () => ({
+  SessionService: { getResources: vi.fn() }
+}));
+
+vi.mock('./user', () => ({
+  getUser: vi.fn()
+}));
+
+const getResources = SessionService.getResources as unknown as ReturnType<typeof vi.fn>;
+const mockedGetUser = getUser as unknown as ReturnType<typeof vi.fn>;
+
 describe('permission', () => {
-  it('allows every key before the resources were loaded', () => {
-    expect(checkPermission('users_read')).toBe(true);
-    expect(checkPermission('not-a-resource')).toBe(true);
+  beforeEach(() => {
+    vi.resetModules();
+    getResources.mockReset();
+    mockedGetUser.mockReset();
+  });
+
+  it('denies keys when no resources were loaded', async () => {
+    getResources.mockResolvedValue({ data: { data: ['users_read'] } });
+
+    const permission = await import('./permission');
+
+    expect(permission.checkPermission('users_read')).toBe(false);
   });
 
   it('loads the resources of the current user once', async () => {
-    const getResources = vi.spyOn(SessionService, 'getResources').mockResolvedValue({ data: ['users_read'] } as any);
+    getResources.mockResolvedValue({ data: { data: ['users_read'] } });
 
-    await init();
-    await init();
-
-    expect(getResources).toHaveBeenCalledTimes(1);
-  });
-
-  it.skip('[known defect] denies a key that is not part of the loaded resources', async () => {
-    vi.resetModules();
     const permission = await import('./permission');
-    vi.spyOn(SessionService, 'getResources').mockResolvedValue({ data: { data: ['users_read'] } } as any);
-
+    await permission.init();
     await permission.init();
 
+    expect(getResources).toHaveBeenCalledTimes(1);
     expect(permission.checkPermission('users_read')).toBe(true);
     expect(permission.checkPermission('roles_read')).toBe(false);
+  });
+
+  it('grants a super administrator everything without a resource list', async () => {
+    mockedGetUser.mockReturnValue({ id: 'u1', isSuper: true });
+
+    const permission = await import('./permission');
+
+    expect(permission.checkPermission('anything-at-all')).toBe(true);
+    expect(getResources).not.toHaveBeenCalled();
   });
 });

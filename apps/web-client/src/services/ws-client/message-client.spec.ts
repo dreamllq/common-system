@@ -23,10 +23,10 @@ describe('useMessageSocketClient', () => {
     setToken('token-a');
   });
 
-  it('connects to the message namespace with the stored token', async () => {
+  it('connects to the message namespace with a token provider', async () => {
     await loadClient();
 
-    expect(io).toHaveBeenCalledWith('/message', { auth: { token: 'token-a' } });
+    expect(io).toHaveBeenCalledWith('/message', { auth: expect.any(Function) });
     expect(Object.keys(handlers())).toEqual(['connect', 'disconnect', 'message']);
   });
 
@@ -34,6 +34,16 @@ describe('useMessageSocketClient', () => {
     const useClient = await import('./message-client');
 
     expect(useClient.useMessageSocketClient()).toBe(useClient.useMessageSocketClient());
+  });
+
+  it('sends the current token on every connection attempt', async () => {
+    await loadClient();
+    setToken('token-b');
+
+    const auth = (io as unknown as jest.Mock).mock.calls[0][1].auth;
+    const resolved = await new Promise((resolve) => auth(resolve));
+
+    expect(resolved).toEqual({ token: 'token-b' });
   });
 
   it('forwards received messages to the observable and acknowledges them', async () => {
@@ -60,14 +70,5 @@ describe('useMessageSocketClient', () => {
 
     expect(socket.emit).toHaveBeenNthCalledWith(1, 'join-room', { roomId: 'u1' });
     expect(socket.emit).toHaveBeenNthCalledWith(2, 'leave-room', { roomId: 'u1' });
-  });
-
-  it.skip('[known defect] sends the current token on every connection attempt', async () => {
-    await loadClient();
-    setToken('token-b');
-
-    const auth = (io as jest.Mock).mock.calls[0][1].auth;
-
-    expect(typeof auth === 'function' ? auth().token : auth.token).toBe('token-b');
   });
 });

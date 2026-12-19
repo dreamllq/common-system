@@ -7,7 +7,9 @@ export default (error: unknown) => {
   console.log(JSON.stringify(error));
 
   if (error instanceof AuthorizationError) {
-    console.log('login');
+    if (window.location.pathname.startsWith('/web/login')) {
+      return;
+    }
     window.location.href = '/web/login';
   } else if (error instanceof HttpError) {
     ElMessage.error(error.message);

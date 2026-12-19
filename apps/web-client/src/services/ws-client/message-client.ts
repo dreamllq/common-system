@@ -8,7 +8,7 @@ export const useMessageSocketClient = createGlobalState(
   () => {
     const _connected = ref(false);
     const messageObservable = new Subject();
-    const socket = io('/message', { auth: { token: getToken() } });
+    const socket = io('/message', { auth: (cb) => cb({ token: getToken() }) });
 
     socket.on('connect', () => {
       _connected.value = true;

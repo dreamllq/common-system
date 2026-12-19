@@ -41,7 +41,8 @@ const [useProvideBiViewSettingStore, useBiViewSettingStore] = createInjectionSta
     const target = domPath.find((p) => p.dataset.biz === 'grid');
     if (!target) return;
     const { type, id } = target.dataset;
-    const item = layout.value.find(item => item.uuid === id)!;
+    const item = layout.value.find(item => item.uuid === id);
+    if (!item) return;
     if (item.static) return;
     item.dragging = true;
     dragItem.value = cloneDeep(item);
