@@ -1,5 +1,4 @@
 {
-  "src/services/api/sdk.gen.ts": 2,
   "src/services/permission.ts": 1,
   "src/views/components/ai-management/aliyun/account/add-dialog.vue": 3,
   "src/views/components/ai-management/aliyun/account/edit-dialog.vue": 12,
@@ -44,7 +43,6 @@
   "src/views/components/bi/data/struct/add-dialog.vue": 4,
   "src/views/components/bi/data/struct/edit-dialog.vue": 3,
   "src/views/components/bi/data/struct/index.vue": 1,
-  "src/views/components/bi/data/struct/table.vue": 4,
   "src/views/components/bi/data/view/excel-table.vue": 1,
   "src/views/components/bi/data/view/index.vue": 2,
   "src/views/components/bi/view/meta/add-dialog.vue": 3,

@@ -17,7 +17,7 @@ import { ModuleRegistry, ClientSideRowModelModule, themeQuartz, provideGlobalGri
 ModuleRegistry.registerModules([ClientSideRowModelModule, CellSelectionModule]); 
 provideGlobalGridOptions({ theme: themeBalham });
 
-import { client } from './services/api/sdk.gen';
+import { client } from './services/api/client.gen';
 import { AuthorizationError, HttpError, InterfaceError } from './services/error-definition';
 
 client.setConfig({ throwOnError: true });

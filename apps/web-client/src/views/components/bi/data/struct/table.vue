@@ -16,7 +16,7 @@
             <el-table-column
               prop='type'
               label='字段类型' 
-              :formatter='(row, col, val)=> BI_DATA_STRUCT_TYPE_LIST.find(item=>item.value === val)?.label' />
+              :formatter='(_: unknown, __: unknown, val: string) => BI_DATA_STRUCT_TYPE_LIST.find(item => item.value === val)?.label ?? val' />
             <el-table-column
               prop='name'
               label='字段名' />
@@ -64,10 +64,11 @@ let filterData: {name?: string} = {};
 const paginationRef = ref();
 
 const fetchData = async () => {
-  const res = await BiDataStructService.getAll({ path: { metaId: route.query.id as string } });
+  const res = await BiDataStructService.getAll({ path: { metaId: String(route.query.id ?? '') } });
+  const list = res.data?.data ?? [];
   return {
-    list: res.data?.data,
-    total: res.data?.data.length
+    list,
+    total: list.length
   };
 };
 

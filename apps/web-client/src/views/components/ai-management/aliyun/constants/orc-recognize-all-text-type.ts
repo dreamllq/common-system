@@ -71,7 +71,7 @@ export const RecognizeAllTextTypeOptions = [
     label: '出生证明'
   },
   {
-    value: AliyunOcrRecognizeAllTextType.HKID_CARD,
+    value: AliyunOcrRecognizeAllTextType.HK_ID_CARD,
     label: '中国香港身份证'
   },
   {
@@ -227,7 +227,7 @@ export const RecognizeAllTextTypeOptions = [
     label: '食品经营许可证'
   },
   {
-    value: AliyunOcrRecognizeAllTextType.CLASS_IIMEDICAL_DEVICE_MANAGE_LICENSE,
+    value: AliyunOcrRecognizeAllTextType.CLASS_II_MEDICAL_DEVICE_MANAGE_LICENSE,
     label: '第二类医疗器械经营备案凭证'
   },
   {

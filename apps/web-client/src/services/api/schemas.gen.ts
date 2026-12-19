@@ -10,7 +10,10 @@ export const AuthVerifyResponseSchema = {
             type: 'boolean'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const SuccessResultSchema = {
@@ -23,7 +26,10 @@ export const SuccessResultSchema = {
             type: 'object'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const LoginDtoSchema = {
@@ -38,7 +44,10 @@ export const LoginDtoSchema = {
             description: '用户密码'
         }
     },
-    required: ['username', 'password']
+    required: [
+        'username',
+        'password'
+    ]
 } as const;
 
 export const TokenSchema = {
@@ -48,7 +57,9 @@ export const TokenSchema = {
             type: 'string'
         }
     },
-    required: ['access_token']
+    required: [
+        'access_token'
+    ]
 } as const;
 
 export const AuthLoginSuccessResponseSchema = {
@@ -58,10 +69,13 @@ export const AuthLoginSuccessResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/Token'
+            $ref: '#/components/schemas/Token'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const LoginBySmsCodeDtoSchema = {
@@ -76,7 +90,10 @@ export const LoginBySmsCodeDtoSchema = {
             description: '验证码'
         }
     },
-    required: ['mobile', 'code']
+    required: [
+        'mobile',
+        'code'
+    ]
 } as const;
 
 export const LoginByWeixinDtoSchema = {
@@ -89,7 +106,10 @@ export const LoginByWeixinDtoSchema = {
             type: 'string'
         }
     },
-    required: ['appid', 'code']
+    required: [
+        'appid',
+        'code'
+    ]
 } as const;
 
 export const LoginByCodeDtoSchema = {
@@ -99,7 +119,9 @@ export const LoginByCodeDtoSchema = {
             type: 'string'
         }
     },
-    required: ['code']
+    required: [
+        'code'
+    ]
 } as const;
 
 export const PasswordSchema = {
@@ -114,7 +136,10 @@ export const PasswordSchema = {
             description: '密码'
         }
     },
-    required: ['id', 'password']
+    required: [
+        'id',
+        'password'
+    ]
 } as const;
 
 export const ResourceSchema = {
@@ -147,7 +172,14 @@ export const ResourceSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'key', 'desc', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'key',
+        'desc',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const RoleSchema = {
@@ -169,11 +201,11 @@ export const RoleSchema = {
             description: '资源列表',
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Resource'
+                $ref: '#/components/schemas/Resource'
             }
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -186,7 +218,15 @@ export const RoleSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'desc', 'resources', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'desc',
+        'resources',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const WeixinSchema = {
@@ -206,12 +246,17 @@ export const WeixinSchema = {
         },
         appType: {
             type: 'string',
-            enum: ['app', 'mp', 'web', 'official_account']
+            enum: [
+                'app',
+                'mp',
+                'web',
+                'official_account'
+            ]
         },
         weixinPlatformUsers: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/WeixinPlatformUser'
+                $ref: '#/components/schemas/WeixinPlatformUser'
             }
         },
         createDate: {
@@ -225,7 +270,15 @@ export const WeixinSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'appid', 'appSecret', 'appType', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'appid',
+        'appSecret',
+        'appType',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const WeixinPlatformUserSchema = {
@@ -235,10 +288,10 @@ export const WeixinPlatformUserSchema = {
             type: 'string'
         },
         user: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         weixin: {
-            '$ref': '#/components/schemas/Weixin'
+            $ref: '#/components/schemas/Weixin'
         },
         createDate: {
             format: 'date-time',
@@ -251,7 +304,11 @@ export const WeixinPlatformUserSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AreaSchema = {
@@ -282,7 +339,16 @@ export const AreaSchema = {
             type: 'string'
         }
     },
-    required: ['id', 'parentId', 'deep', 'name', 'pinyinPrefix', 'pinyin', 'extId', 'extName']
+    required: [
+        'id',
+        'parentId',
+        'deep',
+        'name',
+        'pinyinPrefix',
+        'pinyin',
+        'extId',
+        'extName'
+    ]
 } as const;
 
 export const AddressSchema = {
@@ -301,13 +367,13 @@ export const AddressSchema = {
             type: 'number'
         },
         province: {
-            '$ref': '#/components/schemas/Area'
+            $ref: '#/components/schemas/Area'
         },
         city: {
-            '$ref': '#/components/schemas/Area'
+            $ref: '#/components/schemas/Area'
         },
         region: {
-            '$ref': '#/components/schemas/Area'
+            $ref: '#/components/schemas/Area'
         },
         address: {
             type: 'string'
@@ -316,7 +382,7 @@ export const AddressSchema = {
             type: 'boolean'
         },
         user: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -329,7 +395,20 @@ export const AddressSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'mobile', 'country', 'province', 'city', 'region', 'address', 'isDefault', 'user', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'mobile',
+        'country',
+        'province',
+        'city',
+        'region',
+        'address',
+        'isDefault',
+        'user',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const UserSchema = {
@@ -344,7 +423,7 @@ export const UserSchema = {
             description: '用户名'
         },
         password: {
-            '$ref': '#/components/schemas/Password'
+            $ref: '#/components/schemas/Password'
         },
         nickName: {
             type: 'string',
@@ -362,27 +441,30 @@ export const UserSchema = {
             description: '是否活跃'
         },
         isSuper: {
-            type: 'number',
-            enum: [true, false],
+            type: 'boolean',
+            enum: [
+                true,
+                false
+            ],
             description: '是否为超级管理员'
         },
         roles: {
             description: '角色',
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Role'
+                $ref: '#/components/schemas/Role'
             }
         },
         weixinPlatformUsers: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/WeixinPlatformUser'
+                $ref: '#/components/schemas/WeixinPlatformUser'
             }
         },
         addresses: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Address'
+                $ref: '#/components/schemas/Address'
             }
         },
         createDate: {
@@ -396,7 +478,21 @@ export const UserSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'username', 'password', 'nickName', 'headimg', 'mobile', 'isActive', 'isSuper', 'roles', 'weixinPlatformUsers', 'addresses', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'username',
+        'password',
+        'nickName',
+        'headimg',
+        'mobile',
+        'isActive',
+        'isSuper',
+        'roles',
+        'weixinPlatformUsers',
+        'addresses',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const UserGetAllSuccessResponseSchema = {
@@ -408,11 +504,14 @@ export const UserGetAllSuccessResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/User'
+                $ref: '#/components/schemas/User'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const UsersPaginateResultSchema = {
@@ -421,14 +520,17 @@ export const UsersPaginateResultSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/User'
+                $ref: '#/components/schemas/User'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const UsersPaginateSuccessResponseSchema = {
@@ -438,10 +540,13 @@ export const UsersPaginateSuccessResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/UsersPaginateResult'
+            $ref: '#/components/schemas/UsersPaginateResult'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateUsersDtoSchema = {
@@ -475,6 +580,11 @@ export const CreateUsersDtoSchema = {
     }
 } as const;
 
+export const InsertResultSchema = {
+    type: 'object',
+    properties: {}
+} as const;
+
 export const InsertSuccessResultSchema = {
     type: 'object',
     properties: {
@@ -482,10 +592,18 @@ export const InsertSuccessResultSchema = {
             type: 'number'
         },
         data: {
-            type: 'object'
+            $ref: '#/components/schemas/InsertResult'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DeleteResultSchema = {
+    type: 'object',
+    properties: {}
 } as const;
 
 export const DeleteSuccessResultSchema = {
@@ -495,10 +613,13 @@ export const DeleteSuccessResultSchema = {
             type: 'number'
         },
         data: {
-            type: 'object'
+            $ref: '#/components/schemas/DeleteResult'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const UserGetSuccessResponseSchema = {
@@ -508,10 +629,13 @@ export const UserGetSuccessResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const UserUpdateDtoSchema = {
@@ -537,7 +661,14 @@ export const UserUpdateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['roleIds']
+    required: [
+        'roleIds'
+    ]
+} as const;
+
+export const UpdateResultSchema = {
+    type: 'object',
+    properties: {}
 } as const;
 
 export const UpdateSuccessResultSchema = {
@@ -547,10 +678,13 @@ export const UpdateSuccessResultSchema = {
             type: 'number'
         },
         data: {
-            type: 'object'
+            $ref: '#/components/schemas/UpdateResult'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const UsersBindWeixinDtoSchema = {
@@ -563,7 +697,10 @@ export const UsersBindWeixinDtoSchema = {
             type: 'string'
         }
     },
-    required: ['appid', 'code']
+    required: [
+        'appid',
+        'code'
+    ]
 } as const;
 
 export const UsersBindMobileDtoSchema = {
@@ -576,7 +713,10 @@ export const UsersBindMobileDtoSchema = {
             type: 'string'
         }
     },
-    required: ['mobile', 'code']
+    required: [
+        'mobile',
+        'code'
+    ]
 } as const;
 
 export const UsersBindUsernameDtoSchema = {
@@ -589,7 +729,10 @@ export const UsersBindUsernameDtoSchema = {
             type: 'string'
         }
     },
-    required: ['username', 'password']
+    required: [
+        'username',
+        'password'
+    ]
 } as const;
 
 export const RoleGetAllSuccessResponseSchema = {
@@ -601,11 +744,14 @@ export const RoleGetAllSuccessResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Role'
+                $ref: '#/components/schemas/Role'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const RolesPaginateResultSchema = {
@@ -614,14 +760,17 @@ export const RolesPaginateResultSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Role'
+                $ref: '#/components/schemas/Role'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const RolesPaginateSuccessResponseSchema = {
@@ -631,10 +780,13 @@ export const RolesPaginateSuccessResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/RolesPaginateResult'
+            $ref: '#/components/schemas/RolesPaginateResult'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateRolesDtoSchema = {
@@ -656,7 +808,10 @@ export const CreateRolesDtoSchema = {
             }
         }
     },
-    required: ['name', 'resourceIds']
+    required: [
+        'name',
+        'resourceIds'
+    ]
 } as const;
 
 export const RoleGetSuccessResponseSchema = {
@@ -666,10 +821,13 @@ export const RoleGetSuccessResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/Role'
+            $ref: '#/components/schemas/Role'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const UpdateRoleDtoSchema = {
@@ -687,7 +845,9 @@ export const UpdateRoleDtoSchema = {
             }
         }
     },
-    required: ['resourceIds']
+    required: [
+        'resourceIds'
+    ]
 } as const;
 
 export const ResourceGetAllSuccessResultSchema = {
@@ -699,11 +859,14 @@ export const ResourceGetAllSuccessResultSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Resource'
+                $ref: '#/components/schemas/Resource'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ResourcePaginateResultSchema = {
@@ -712,14 +875,17 @@ export const ResourcePaginateResultSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Resource'
+                $ref: '#/components/schemas/Resource'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const ResourcePaginateSuccessResultSchema = {
@@ -729,10 +895,13 @@ export const ResourcePaginateSuccessResultSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ResourcePaginateResult'
+            $ref: '#/components/schemas/ResourcePaginateResult'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateResourceDtoSchema = {
@@ -751,7 +920,10 @@ export const CreateResourceDtoSchema = {
             description: '资源描述'
         }
     },
-    required: ['name', 'key']
+    required: [
+        'name',
+        'key'
+    ]
 } as const;
 
 export const ResourceGetSuccessResultSchema = {
@@ -761,10 +933,13 @@ export const ResourceGetSuccessResultSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/Resource'
+            $ref: '#/components/schemas/Resource'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const UpdateResourceDtoSchema = {
@@ -779,7 +954,10 @@ export const UpdateResourceDtoSchema = {
             description: '资源描述'
         }
     },
-    required: ['key', 'desc']
+    required: [
+        'key',
+        'desc'
+    ]
 } as const;
 
 export const WeixinPlatformUserPaginatePageSchema = {
@@ -791,11 +969,14 @@ export const WeixinPlatformUserPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/WeixinPlatformUser'
+                $ref: '#/components/schemas/WeixinPlatformUser'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const WeixinPlatformUserPaginateResponseSchema = {
@@ -805,10 +986,13 @@ export const WeixinPlatformUserPaginateResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/WeixinPlatformUserPaginatePage'
+            $ref: '#/components/schemas/WeixinPlatformUserPaginatePage'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const WeixinGetAllResponseSchema = {
@@ -820,11 +1004,14 @@ export const WeixinGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Weixin'
+                $ref: '#/components/schemas/Weixin'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const WeixinPaginateResultSchema = {
@@ -833,14 +1020,17 @@ export const WeixinPaginateResultSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Weixin'
+                $ref: '#/components/schemas/Weixin'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const WeixinPaginateSuccessResponseSchema = {
@@ -850,10 +1040,13 @@ export const WeixinPaginateSuccessResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/WeixinPaginateResult'
+            $ref: '#/components/schemas/WeixinPaginateResult'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const WeixinCreateDtoSchema = {
@@ -872,7 +1065,12 @@ export const WeixinCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'appid', 'appSecret', 'appType']
+    required: [
+        'name',
+        'appid',
+        'appSecret',
+        'appType'
+    ]
 } as const;
 
 export const WeixinGetSuccessResponseSchema = {
@@ -882,10 +1080,13 @@ export const WeixinGetSuccessResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/Weixin'
+            $ref: '#/components/schemas/Weixin'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const WeixinUpdateDtoSchema = {
@@ -898,7 +1099,10 @@ export const WeixinUpdateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['appSecret', 'appType']
+    required: [
+        'appSecret',
+        'appType'
+    ]
 } as const;
 
 export const WeixinOfficialAccountConfigSchema = {
@@ -917,7 +1121,7 @@ export const WeixinOfficialAccountConfigSchema = {
             type: 'boolean'
         },
         weixin: {
-            '$ref': '#/components/schemas/Weixin'
+            $ref: '#/components/schemas/Weixin'
         },
         createDate: {
             format: 'date-time',
@@ -930,7 +1134,14 @@ export const WeixinOfficialAccountConfigSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'token', 'encodingAesKey', 'checkSignature', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'token',
+        'encodingAesKey',
+        'checkSignature',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const WeixinOfficialAccountConfigGetByWeixinSuccessResponseSchema = {
@@ -940,10 +1151,13 @@ export const WeixinOfficialAccountConfigGetByWeixinSuccessResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/WeixinOfficialAccountConfig'
+            $ref: '#/components/schemas/WeixinOfficialAccountConfig'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const WeixinOfficialAccountConfigUpdateDtoSchema = {
@@ -959,7 +1173,11 @@ export const WeixinOfficialAccountConfigUpdateDtoSchema = {
             type: 'boolean'
         }
     },
-    required: ['token', 'encodingAesKey', 'checkSignature']
+    required: [
+        'token',
+        'encodingAesKey',
+        'checkSignature'
+    ]
 } as const;
 
 export const WeixinPayCreateDtoSchema = {
@@ -984,7 +1202,14 @@ export const WeixinPayCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'mchid', 'partnerKey', 'pfx', 'notifyUrl', 'spbillCreateIp']
+    required: [
+        'name',
+        'mchid',
+        'partnerKey',
+        'pfx',
+        'notifyUrl',
+        'spbillCreateIp'
+    ]
 } as const;
 
 export const WeixinPayUpdateDtoSchema = {
@@ -1009,7 +1234,13 @@ export const WeixinPayUpdateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'mchid', 'partnerKey', 'notifyUrl', 'spbillCreateIp']
+    required: [
+        'name',
+        'mchid',
+        'partnerKey',
+        'notifyUrl',
+        'spbillCreateIp'
+    ]
 } as const;
 
 export const WeixinPaySchema = {
@@ -1047,7 +1278,17 @@ export const WeixinPaySchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'mchid', 'partnerKey', 'pfx', 'notifyUrl', 'spbillCreateIp', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'mchid',
+        'partnerKey',
+        'pfx',
+        'notifyUrl',
+        'spbillCreateIp',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const WeixinPayPaginatePageInfoSchema = {
@@ -1056,14 +1297,17 @@ export const WeixinPayPaginatePageInfoSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/WeixinPay'
+                $ref: '#/components/schemas/WeixinPay'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const WeixinPayPaginateResponseSchema = {
@@ -1076,10 +1320,14 @@ export const WeixinPayPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/WeixinPayPaginatePageInfo'
+            $ref: '#/components/schemas/WeixinPayPaginatePageInfo'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const WeixinPayGetResponseSchema = {
@@ -1092,10 +1340,14 @@ export const WeixinPayGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/WeixinPay'
+            $ref: '#/components/schemas/WeixinPay'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const WatermarkSchema = {
@@ -1108,7 +1360,10 @@ export const WatermarkSchema = {
             type: 'string'
         }
     },
-    required: ['timestamp', 'appid']
+    required: [
+        'timestamp',
+        'appid'
+    ]
 } as const;
 
 export const PhoneInfoSchema = {
@@ -1124,10 +1379,15 @@ export const PhoneInfoSchema = {
             type: 'number'
         },
         watermark: {
-            '$ref': '#/components/schemas/Watermark'
+            $ref: '#/components/schemas/Watermark'
         }
     },
-    required: ['phoneNumber', 'purePhoneNumber', 'countryCode', 'watermark']
+    required: [
+        'phoneNumber',
+        'purePhoneNumber',
+        'countryCode',
+        'watermark'
+    ]
 } as const;
 
 export const GetPhoneNumberResponseSchema = {
@@ -1137,10 +1397,13 @@ export const GetPhoneNumberResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/PhoneInfo'
+            $ref: '#/components/schemas/PhoneInfo'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const SessionInfoSchema = {
@@ -1156,7 +1419,11 @@ export const SessionInfoSchema = {
             type: 'string'
         }
     },
-    required: ['openid', 'unionid', 'session_key']
+    required: [
+        'openid',
+        'unionid',
+        'session_key'
+    ]
 } as const;
 
 export const WeixinMiniProgramCodeToSessionResponseSchema = {
@@ -1166,10 +1433,466 @@ export const WeixinMiniProgramCodeToSessionResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/SessionInfo'
+            $ref: '#/components/schemas/SessionInfo'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const SettingSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        key: {
+            type: 'string'
+        },
+        value: {
+            type: 'string'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'key',
+        'value',
+        'createDate',
+        'updateDate'
+    ]
+} as const;
+
+export const SettingGetItemsSuccessResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Setting'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const StoreItemSchema = {
+    type: 'object',
+    properties: {
+        key: {
+            type: 'string'
+        },
+        value: {
+            type: 'string'
+        }
+    },
+    required: [
+        'key',
+        'value'
+    ]
+} as const;
+
+export const SettingSetDtoSchema = {
+    type: 'object',
+    properties: {
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/StoreItem'
+            }
+        }
+    },
+    required: [
+        'data'
+    ]
+} as const;
+
+export const FileUploadDtoSchema = {
+    type: 'object',
+    properties: {
+        file: {
+            type: 'string',
+            format: 'binary'
+        }
+    },
+    required: [
+        'file'
+    ]
+} as const;
+
+export const BufferSchema = {
+    type: 'object',
+    properties: {}
+} as const;
+
+export const FileBufferSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        buffer: {
+            description: 'buffer',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/Buffer'
+                }
+            ]
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'buffer',
+        'createDate',
+        'updateDate'
+    ]
+} as const;
+
+export const FileSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        name: {
+            type: 'string',
+            description: '名称'
+        },
+        originFileName: {
+            type: 'string',
+            description: '文件原名'
+        },
+        ext: {
+            type: 'string',
+            description: '扩展名'
+        },
+        size: {
+            type: 'number',
+            description: '空间大小'
+        },
+        content: {
+            $ref: '#/components/schemas/FileBuffer'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'name',
+        'originFileName',
+        'ext',
+        'size',
+        'createDate',
+        'updateDate'
+    ]
+} as const;
+
+export const UploadFileInfoSchema = {
+    type: 'object',
+    properties: {
+        url: {
+            type: 'string'
+        },
+        fileId: {
+            type: 'string'
+        },
+        entity: {
+            $ref: '#/components/schemas/File'
+        }
+    },
+    required: [
+        'url',
+        'fileId',
+        'entity'
+    ]
+} as const;
+
+export const FileUploadResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        message: {
+            type: 'string'
+        },
+        data: {
+            $ref: '#/components/schemas/UploadFileInfo'
+        }
+    },
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
+} as const;
+
+export const FilesUploadDtoSchema = {
+    type: 'object',
+    properties: {
+        files: {
+            type: 'array',
+            items: {
+                type: 'string',
+                format: 'binary'
+            }
+        }
+    },
+    required: [
+        'files'
+    ]
+} as const;
+
+export const FileGetResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        message: {
+            type: 'string'
+        },
+        data: {
+            $ref: '#/components/schemas/File'
+        }
+    },
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
+} as const;
+
+export const CreateSuperAdminDtoSchema = {
+    type: 'object',
+    properties: {
+        username: {
+            type: 'string',
+            description: '用户名'
+        },
+        password: {
+            type: 'string',
+            description: '密码'
+        }
+    },
+    required: [
+        'username',
+        'password'
+    ]
+} as const;
+
+export const SessionGetUserResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/User'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const AccessTokenSchema = {
+    type: 'object',
+    properties: {
+        accessToken: {
+            type: 'string'
+        },
+        expireTime: {
+            type: 'number'
+        }
+    },
+    required: [
+        'accessToken',
+        'expireTime'
+    ]
+} as const;
+
+export const WeixinOfficialAccountGetAccessTokenResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/AccessToken'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const WeixinOfficialAccountGetNotifyUrlResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'string'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const GetJssdkSignatureDtoSchema = {
+    type: 'object',
+    properties: {
+        debug: {
+            type: 'boolean'
+        },
+        url: {
+            type: 'string'
+        },
+        jsApiList: {
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        }
+    },
+    required: [
+        'debug',
+        'url',
+        'jsApiList'
+    ]
+} as const;
+
+export const SendTemplateDtoSchema = {
+    type: 'object',
+    properties: {
+        templateId: {
+            type: 'string'
+        },
+        openId: {
+            type: 'string'
+        },
+        data: {
+            type: 'object'
+        }
+    },
+    required: [
+        'templateId',
+        'openId',
+        'data'
+    ]
+} as const;
+
+export const WeixinPayCenterGetPayParamsDtoSchema = {
+    type: 'object',
+    properties: {
+        out_trade_no: {
+            type: 'string'
+        },
+        body: {
+            type: 'string'
+        },
+        total_fee: {
+            type: 'number'
+        },
+        openid: {
+            type: 'string'
+        }
+    },
+    required: [
+        'out_trade_no',
+        'body',
+        'total_fee',
+        'openid'
+    ]
+} as const;
+
+export const WeixinPayCenterGetPayParamsResultSchema = {
+    type: 'object',
+    properties: {
+        appid: {
+            type: 'string'
+        },
+        time_stamp: {
+            type: 'string'
+        },
+        nonce_str: {
+            type: 'string'
+        },
+        package: {
+            type: 'string'
+        },
+        sign_type: {
+            type: 'string'
+        }
+    },
+    required: [
+        'appid',
+        'time_stamp',
+        'nonce_str',
+        'package',
+        'sign_type'
+    ]
+} as const;
+
+export const WeixinPayCenterGetPayParamsResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        message: {
+            type: 'string'
+        },
+        data: {
+            $ref: '#/components/schemas/WeixinPayCenterGetPayParamsResult'
+        }
+    },
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AddressCreateSessionDtoSchema = {
@@ -1200,7 +1923,16 @@ export const AddressCreateSessionDtoSchema = {
             type: 'boolean'
         }
     },
-    required: ['name', 'mobile', 'country', 'province', 'city', 'region', 'address', 'isDefault']
+    required: [
+        'name',
+        'mobile',
+        'country',
+        'province',
+        'city',
+        'region',
+        'address',
+        'isDefault'
+    ]
 } as const;
 
 export const AddressGetAllSessionResponseSchema = {
@@ -1212,11 +1944,14 @@ export const AddressGetAllSessionResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Address'
+                $ref: '#/components/schemas/Address'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const AddressUpdateSessionDtoSchema = {
@@ -1247,7 +1982,16 @@ export const AddressUpdateSessionDtoSchema = {
             type: 'boolean'
         }
     },
-    required: ['name', 'mobile', 'country', 'province', 'city', 'region', 'address', 'isDefault']
+    required: [
+        'name',
+        'mobile',
+        'country',
+        'province',
+        'city',
+        'region',
+        'address',
+        'isDefault'
+    ]
 } as const;
 
 export const AddressGetResponseSchema = {
@@ -1257,395 +2001,13 @@ export const AddressGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/Address'
+            $ref: '#/components/schemas/Address'
         }
     },
-    required: ['code', 'data']
-} as const;
-
-export const SmsTestDtoSchema = {
-    type: 'object',
-    properties: {
-        phone: {
-            type: 'string'
-        },
-        code: {
-            type: 'string'
-        }
-    },
-    required: ['phone', 'code']
-} as const;
-
-export const SettingSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string'
-        },
-        key: {
-            type: 'string'
-        },
-        value: {
-            type: 'string'
-        },
-        createDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '创建时间'
-        },
-        updateDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '更新时间'
-        }
-    },
-    required: ['id', 'key', 'value', 'createDate', 'updateDate']
-} as const;
-
-export const SettingGetItemsSuccessResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            type: 'array',
-            items: {
-                '$ref': '#/components/schemas/Setting'
-            }
-        }
-    },
-    required: ['code', 'data']
-} as const;
-
-export const StoreItemSchema = {
-    type: 'object',
-    properties: {
-        key: {
-            type: 'string'
-        },
-        value: {
-            type: 'string'
-        }
-    },
-    required: ['key', 'value']
-} as const;
-
-export const SettingSetDtoSchema = {
-    type: 'object',
-    properties: {
-        data: {
-            type: 'array',
-            items: {
-                '$ref': '#/components/schemas/StoreItem'
-            }
-        }
-    },
-    required: ['data']
-} as const;
-
-export const FileUploadDtoSchema = {
-    type: 'object',
-    properties: {
-        file: {
-            type: 'string',
-            format: 'binary'
-        }
-    },
-    required: ['file']
-} as const;
-
-export const BufferSchema = {
-    type: 'object',
-    properties: {}
-} as const;
-
-export const FileBufferSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string'
-        },
-        buffer: {
-            description: 'buffer',
-            allOf: [
-                {
-                    '$ref': '#/components/schemas/Buffer'
-                }
-            ]
-        },
-        createDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '创建时间'
-        },
-        updateDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '更新时间'
-        }
-    },
-    required: ['id', 'buffer', 'createDate', 'updateDate']
-} as const;
-
-export const FileSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string'
-        },
-        name: {
-            type: 'string',
-            description: '名称'
-        },
-        originFileName: {
-            type: 'string',
-            description: '文件原名'
-        },
-        ext: {
-            type: 'string',
-            description: '扩展名'
-        },
-        size: {
-            type: 'number',
-            description: '空间大小'
-        },
-        content: {
-            '$ref': '#/components/schemas/FileBuffer'
-        },
-        createDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '创建时间'
-        },
-        updateDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '更新时间'
-        }
-    },
-    required: ['id', 'name', 'originFileName', 'ext', 'size', 'createDate', 'updateDate']
-} as const;
-
-export const UploadFileInfoSchema = {
-    type: 'object',
-    properties: {
-        url: {
-            type: 'string'
-        },
-        fileId: {
-            type: 'string'
-        },
-        entity: {
-            '$ref': '#/components/schemas/File'
-        }
-    },
-    required: ['url', 'fileId', 'entity']
-} as const;
-
-export const FileUploadResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        message: {
-            type: 'string'
-        },
-        data: {
-            '$ref': '#/components/schemas/UploadFileInfo'
-        }
-    },
-    required: ['code', 'message', 'data']
-} as const;
-
-export const FilesUploadDtoSchema = {
-    type: 'object',
-    properties: {
-        files: {
-            type: 'array',
-            items: {
-                type: 'string',
-                format: 'binary'
-            }
-        }
-    },
-    required: ['files']
-} as const;
-
-export const FileGetResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        message: {
-            type: 'string'
-        },
-        data: {
-            '$ref': '#/components/schemas/File'
-        }
-    },
-    required: ['code', 'message', 'data']
-} as const;
-
-export const CreateSuperAdminDtoSchema = {
-    type: 'object',
-    properties: {
-        username: {
-            type: 'string',
-            description: '用户名'
-        },
-        password: {
-            type: 'string',
-            description: '密码'
-        }
-    },
-    required: ['username', 'password']
-} as const;
-
-export const SessionGetUserResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            '$ref': '#/components/schemas/User'
-        }
-    },
-    required: ['code', 'data']
-} as const;
-
-export const AccessTokenSchema = {
-    type: 'object',
-    properties: {
-        accessToken: {
-            type: 'string'
-        },
-        expireTime: {
-            type: 'number'
-        }
-    },
-    required: ['accessToken', 'expireTime']
-} as const;
-
-export const WeixinOfficialAccountGetAccessTokenResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            '$ref': '#/components/schemas/AccessToken'
-        }
-    },
-    required: ['code', 'data']
-} as const;
-
-export const WeixinOfficialAccountGetNotifyUrlResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            type: 'string'
-        }
-    },
-    required: ['code', 'data']
-} as const;
-
-export const GetJssdkSignatureDtoSchema = {
-    type: 'object',
-    properties: {
-        debug: {
-            type: 'boolean'
-        },
-        url: {
-            type: 'string'
-        },
-        jsApiList: {
-            type: 'array',
-            items: {
-                type: 'string'
-            }
-        }
-    },
-    required: ['debug', 'url', 'jsApiList']
-} as const;
-
-export const SendTemplateDtoSchema = {
-    type: 'object',
-    properties: {
-        templateId: {
-            type: 'string'
-        },
-        openId: {
-            type: 'string'
-        },
-        data: {
-            type: 'object'
-        }
-    },
-    required: ['templateId', 'openId', 'data']
-} as const;
-
-export const WeixinPayCenterGetPayParamsDtoSchema = {
-    type: 'object',
-    properties: {
-        out_trade_no: {
-            type: 'string'
-        },
-        body: {
-            type: 'string'
-        },
-        total_fee: {
-            type: 'number'
-        },
-        openid: {
-            type: 'string'
-        }
-    },
-    required: ['out_trade_no', 'body', 'total_fee', 'openid']
-} as const;
-
-export const WeixinPayCenterGetPayParamsResultSchema = {
-    type: 'object',
-    properties: {
-        appid: {
-            type: 'string'
-        },
-        time_stamp: {
-            type: 'string'
-        },
-        nonce_str: {
-            type: 'string'
-        },
-        package: {
-            type: 'string'
-        },
-        sign_type: {
-            type: 'string'
-        }
-    },
-    required: ['appid', 'time_stamp', 'nonce_str', 'package', 'sign_type']
-} as const;
-
-export const WeixinPayCenterGetPayParamsResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        message: {
-            type: 'string'
-        },
-        data: {
-            '$ref': '#/components/schemas/WeixinPayCenterGetPayParamsResult'
-        }
-    },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const AreaResponseSchema = {
@@ -1657,11 +2019,14 @@ export const AreaResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/Area'
+                $ref: '#/components/schemas/Area'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const TreeNodeSchema = {
@@ -1679,11 +2044,16 @@ export const TreeNodeSchema = {
         children: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/TreeNode'
+                $ref: '#/components/schemas/TreeNode'
             }
         }
     },
-    required: ['id', 'parentId', 'name', 'children']
+    required: [
+        'id',
+        'parentId',
+        'name',
+        'children'
+    ]
 } as const;
 
 export const TreeDataResponseSchema = {
@@ -1695,11 +2065,14 @@ export const TreeDataResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/TreeNode'
+                $ref: '#/components/schemas/TreeNode'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumCommentSchema = {
@@ -1718,13 +2091,13 @@ export const ForumCommentSchema = {
             }
         },
         to: {
-            '$ref': '#/components/schemas/ForumComment'
+            $ref: '#/components/schemas/ForumComment'
         },
         post: {
-            '$ref': '#/components/schemas/ForumPost'
+            $ref: '#/components/schemas/ForumPost'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -1737,7 +2110,16 @@ export const ForumCommentSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'content', 'images', 'to', 'post', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'content',
+        'images',
+        'to',
+        'post',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const ForumPostRelationSchema = {
@@ -1747,14 +2129,18 @@ export const ForumPostRelationSchema = {
             type: 'string'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         post: {
-            '$ref': '#/components/schemas/ForumPost'
+            $ref: '#/components/schemas/ForumPost'
         },
         type: {
             type: 'string',
-            enum: ['unknown', 'zan', 'collect']
+            enum: [
+                'unknown',
+                'zan',
+                'collect'
+            ]
         },
         createDate: {
             format: 'date-time',
@@ -1767,7 +2153,14 @@ export const ForumPostRelationSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'creator', 'post', 'type', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'creator',
+        'post',
+        'type',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const ForumPostSchema = {
@@ -1789,27 +2182,27 @@ export const ForumPostSchema = {
             }
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         section: {
-            '$ref': '#/components/schemas/ForumSection'
+            $ref: '#/components/schemas/ForumSection'
         },
         comments: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumComment'
+                $ref: '#/components/schemas/ForumComment'
             }
         },
         zans: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumPostRelation'
+                $ref: '#/components/schemas/ForumPostRelation'
             }
         },
         collects: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumPostRelation'
+                $ref: '#/components/schemas/ForumPostRelation'
             }
         },
         createDate: {
@@ -1823,7 +2216,19 @@ export const ForumPostSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'title', 'content', 'images', 'creator', 'section', 'comments', 'zans', 'collects', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'title',
+        'content',
+        'images',
+        'creator',
+        'section',
+        'comments',
+        'zans',
+        'collects',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const ForumSectionSchema = {
@@ -1839,12 +2244,12 @@ export const ForumSectionSchema = {
             type: 'string'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         posts: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumPost'
+                $ref: '#/components/schemas/ForumPost'
             }
         },
         createDate: {
@@ -1858,7 +2263,15 @@ export const ForumSectionSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'desc', 'creator', 'posts', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'desc',
+        'creator',
+        'posts',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const ForumSectionGetAllResponseSchema = {
@@ -1870,11 +2283,14 @@ export const ForumSectionGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumSection'
+                $ref: '#/components/schemas/ForumSection'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumSectionGetResponseSchema = {
@@ -1884,10 +2300,13 @@ export const ForumSectionGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ForumSection'
+            $ref: '#/components/schemas/ForumSection'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumSectionCreateDtoSchema = {
@@ -1900,7 +2319,10 @@ export const ForumSectionCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'desc']
+    required: [
+        'name',
+        'desc'
+    ]
 } as const;
 
 export const ForumSectionUpdateDtoSchema = {
@@ -1913,7 +2335,10 @@ export const ForumSectionUpdateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'desc']
+    required: [
+        'name',
+        'desc'
+    ]
 } as const;
 
 export const ForumSectionPaginatePageSchema = {
@@ -1922,14 +2347,17 @@ export const ForumSectionPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumSection'
+                $ref: '#/components/schemas/ForumSection'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const ForumSectionPaginateResponseSchema = {
@@ -1939,10 +2367,13 @@ export const ForumSectionPaginateResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ForumSectionPaginatePage'
+            $ref: '#/components/schemas/ForumSectionPaginatePage'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumPostCreateDtoSchema = {
@@ -1964,7 +2395,12 @@ export const ForumPostCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['title', 'content', 'images', 'sectionId']
+    required: [
+        'title',
+        'content',
+        'images',
+        'sectionId'
+    ]
 } as const;
 
 export const ForumPostUpdateDtoSchema = {
@@ -1983,7 +2419,11 @@ export const ForumPostUpdateDtoSchema = {
             }
         }
     },
-    required: ['title', 'content', 'images']
+    required: [
+        'title',
+        'content',
+        'images'
+    ]
 } as const;
 
 export const ForumPostGetAllResponseSchema = {
@@ -1993,10 +2433,13 @@ export const ForumPostGetAllResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ForumPost'
+            $ref: '#/components/schemas/ForumPost'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumPostGetResponseSchema = {
@@ -2006,10 +2449,13 @@ export const ForumPostGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ForumPost'
+            $ref: '#/components/schemas/ForumPost'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumPostPaginatePageSchema = {
@@ -2018,14 +2464,17 @@ export const ForumPostPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumPost'
+                $ref: '#/components/schemas/ForumPost'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const ForumPostPaginateResponseSchema = {
@@ -2035,10 +2484,13 @@ export const ForumPostPaginateResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ForumPostPaginatePage'
+            $ref: '#/components/schemas/ForumPostPaginatePage'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumPostGetCountResponseSchema = {
@@ -2051,7 +2503,10 @@ export const ForumPostGetCountResponseSchema = {
             type: 'number'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumCommentCreateDtoSchema = {
@@ -2073,7 +2528,11 @@ export const ForumCommentCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['content', 'postId', 'images']
+    required: [
+        'content',
+        'postId',
+        'images'
+    ]
 } as const;
 
 export const ForumCommentGetAllResponseSchema = {
@@ -2085,11 +2544,14 @@ export const ForumCommentGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumComment'
+                $ref: '#/components/schemas/ForumComment'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumCommentGetResponseSchema = {
@@ -2099,10 +2561,13 @@ export const ForumCommentGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ForumComment'
+            $ref: '#/components/schemas/ForumComment'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumCommentPaginatePageSchema = {
@@ -2111,14 +2576,17 @@ export const ForumCommentPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumComment'
+                $ref: '#/components/schemas/ForumComment'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const ForumCommentPaginateResponseSchema = {
@@ -2128,10 +2596,13 @@ export const ForumCommentPaginateResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ForumCommentPaginatePage'
+            $ref: '#/components/schemas/ForumCommentPaginatePage'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumCommentGetCountResponseSchema = {
@@ -2144,7 +2615,10 @@ export const ForumCommentGetCountResponseSchema = {
             type: 'number'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumPostRelationCreateDtoSchema = {
@@ -2152,13 +2626,20 @@ export const ForumPostRelationCreateDtoSchema = {
     properties: {
         type: {
             type: 'string',
-            enum: ['unknown', 'zan', 'collect']
+            enum: [
+                'unknown',
+                'zan',
+                'collect'
+            ]
         },
         postId: {
             type: 'string'
         }
     },
-    required: ['type', 'postId']
+    required: [
+        'type',
+        'postId'
+    ]
 } as const;
 
 export const ForumPostRelationGetAllResponseSchema = {
@@ -2170,11 +2651,14 @@ export const ForumPostRelationGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumPostRelation'
+                $ref: '#/components/schemas/ForumPostRelation'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumPostRelationPaginatePageSchema = {
@@ -2183,14 +2667,17 @@ export const ForumPostRelationPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ForumPostRelation'
+                $ref: '#/components/schemas/ForumPostRelation'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const ForumPostRelationPaginateResponseSchema = {
@@ -2200,10 +2687,13 @@ export const ForumPostRelationPaginateResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/ForumPostRelationPaginatePage'
+            $ref: '#/components/schemas/ForumPostRelationPaginatePage'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const ForumPostRelationGetCountResponseSchema = {
@@ -2216,7 +2706,10 @@ export const ForumPostRelationGetCountResponseSchema = {
             type: 'number'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const MallGoodCreateDtoSchema = {
@@ -2250,7 +2743,16 @@ export const MallGoodCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['title', 'desc', 'groupId', 'headimg', 'price', 'images', 'detail', 'shopId']
+    required: [
+        'title',
+        'desc',
+        'groupId',
+        'headimg',
+        'price',
+        'images',
+        'detail',
+        'shopId'
+    ]
 } as const;
 
 export const MallGoodUpdateDtoSchema = {
@@ -2281,7 +2783,15 @@ export const MallGoodUpdateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['title', 'desc', 'groupId', 'headimg', 'price', 'images', 'detail']
+    required: [
+        'title',
+        'desc',
+        'groupId',
+        'headimg',
+        'price',
+        'images',
+        'detail'
+    ]
 } as const;
 
 export const MallGoodGroupSchema = {
@@ -2297,16 +2807,16 @@ export const MallGoodGroupSchema = {
             type: 'string'
         },
         parent: {
-            '$ref': '#/components/schemas/MallGoodGroup'
+            $ref: '#/components/schemas/MallGoodGroup'
         },
         children: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallGoodGroup'
+                $ref: '#/components/schemas/MallGoodGroup'
             }
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -2319,7 +2829,16 @@ export const MallGoodGroupSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'headimg', 'parent', 'children', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'headimg',
+        'parent',
+        'children',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallShopSchema = {
@@ -2338,7 +2857,7 @@ export const MallShopSchema = {
             type: 'string'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -2351,7 +2870,15 @@ export const MallShopSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'headimg', 'desc', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'headimg',
+        'desc',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallGoodSchema = {
@@ -2367,7 +2894,7 @@ export const MallGoodSchema = {
             type: 'string'
         },
         group: {
-            '$ref': '#/components/schemas/MallGoodGroup'
+            $ref: '#/components/schemas/MallGoodGroup'
         },
         headimg: {
             type: 'string'
@@ -2386,10 +2913,10 @@ export const MallGoodSchema = {
             type: 'string'
         },
         shop: {
-            '$ref': '#/components/schemas/MallShop'
+            $ref: '#/components/schemas/MallShop'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -2402,7 +2929,20 @@ export const MallGoodSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'title', 'desc', 'group', 'headimg', 'price', 'images', 'detail', 'shop', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'title',
+        'desc',
+        'group',
+        'headimg',
+        'price',
+        'images',
+        'detail',
+        'shop',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallGoodPaginatePageSchema = {
@@ -2414,11 +2954,14 @@ export const MallGoodPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallGood'
+                $ref: '#/components/schemas/MallGood'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const MallGoodPaginateResponseSchema = {
@@ -2431,10 +2974,14 @@ export const MallGoodPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallGoodPaginatePage'
+            $ref: '#/components/schemas/MallGoodPaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodGetResponseSchema = {
@@ -2447,10 +2994,14 @@ export const MallGoodGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallGood'
+            $ref: '#/components/schemas/MallGood'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodGetAllResponseSchema = {
@@ -2468,7 +3019,10 @@ export const MallCartCreateDtoSchema = {
             type: 'number'
         }
     },
-    required: ['goodId', 'count']
+    required: [
+        'goodId',
+        'count'
+    ]
 } as const;
 
 export const MallCartBatchUpdateDtoSchema = {
@@ -2484,7 +3038,9 @@ export const MallCartBatchUpdateDtoSchema = {
             type: 'boolean'
         }
     },
-    required: ['ids']
+    required: [
+        'ids'
+    ]
 } as const;
 
 export const MallCartUpdateDtoSchema = {
@@ -2506,10 +3062,10 @@ export const MallCartSchema = {
             type: 'string'
         },
         user: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         good: {
-            '$ref': '#/components/schemas/MallGood'
+            $ref: '#/components/schemas/MallGood'
         },
         count: {
             type: 'number'
@@ -2528,7 +3084,15 @@ export const MallCartSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'user', 'good', 'count', 'checked', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'user',
+        'good',
+        'count',
+        'checked',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallCartGetAllResponseSchema = {
@@ -2543,11 +3107,15 @@ export const MallCartGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallCart'
+                $ref: '#/components/schemas/MallCart'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const GoodInfoSchema = {
@@ -2560,7 +3128,10 @@ export const GoodInfoSchema = {
             type: 'number'
         }
     },
-    required: ['goodId', 'count']
+    required: [
+        'goodId',
+        'count'
+    ]
 } as const;
 
 export const MallOrderCreateDtoSchema = {
@@ -2572,11 +3143,14 @@ export const MallOrderCreateDtoSchema = {
         goods: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/GoodInfo'
+                $ref: '#/components/schemas/GoodInfo'
             }
         }
     },
-    required: ['addressId', 'goods']
+    required: [
+        'addressId',
+        'goods'
+    ]
 } as const;
 
 export const MallOrderGoodSchema = {
@@ -2586,10 +3160,10 @@ export const MallOrderGoodSchema = {
             type: 'string'
         },
         order: {
-            '$ref': '#/components/schemas/MallOrder'
+            $ref: '#/components/schemas/MallOrder'
         },
         good: {
-            '$ref': '#/components/schemas/MallGood'
+            $ref: '#/components/schemas/MallGood'
         },
         count: {
             type: 'number'
@@ -2608,7 +3182,15 @@ export const MallOrderGoodSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'order', 'good', 'count', 'price', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'order',
+        'good',
+        'count',
+        'price',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallOrderSchema = {
@@ -2618,15 +3200,15 @@ export const MallOrderSchema = {
             type: 'string'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         address: {
-            '$ref': '#/components/schemas/Address'
+            $ref: '#/components/schemas/Address'
         },
         goods: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallOrderGood'
+                $ref: '#/components/schemas/MallOrderGood'
             }
         },
         status: {
@@ -2646,7 +3228,16 @@ export const MallOrderSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'creator', 'address', 'goods', 'status', 'price', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'creator',
+        'address',
+        'goods',
+        'status',
+        'price',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallOrderPageWidthCursorPageInfoSchema = {
@@ -2655,14 +3246,17 @@ export const MallOrderPageWidthCursorPageInfoSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallOrder'
+                $ref: '#/components/schemas/MallOrder'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const MallOrderPageWidthCursorResponseSchema = {
@@ -2675,10 +3269,14 @@ export const MallOrderPageWidthCursorResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallOrderPageWidthCursorPageInfo'
+            $ref: '#/components/schemas/MallOrderPageWidthCursorPageInfo'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallOrderPaginatePageInfoSchema = {
@@ -2687,14 +3285,17 @@ export const MallOrderPaginatePageInfoSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallOrder'
+                $ref: '#/components/schemas/MallOrder'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const MallOrderPaginateResponseSchema = {
@@ -2707,10 +3308,14 @@ export const MallOrderPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallOrderPaginatePageInfo'
+            $ref: '#/components/schemas/MallOrderPaginatePageInfo'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallOrderGetResponseSchema = {
@@ -2723,10 +3328,14 @@ export const MallOrderGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallOrder'
+            $ref: '#/components/schemas/MallOrder'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodCommentCreateDtoSchema = {
@@ -2745,7 +3354,11 @@ export const MallGoodCommentCreateDtoSchema = {
             }
         }
     },
-    required: ['goodId', 'content', 'images']
+    required: [
+        'goodId',
+        'content',
+        'images'
+    ]
 } as const;
 
 export const MallGoodCommentSchema = {
@@ -2755,10 +3368,10 @@ export const MallGoodCommentSchema = {
             type: 'string'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         good: {
-            '$ref': '#/components/schemas/MallGood'
+            $ref: '#/components/schemas/MallGood'
         },
         content: {
             type: 'string'
@@ -2780,7 +3393,15 @@ export const MallGoodCommentSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'creator', 'good', 'content', 'images', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'creator',
+        'good',
+        'content',
+        'images',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallGoodCommentPaginateWidthCursorPageInfoSchema = {
@@ -2789,14 +3410,17 @@ export const MallGoodCommentPaginateWidthCursorPageInfoSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallGoodComment'
+                $ref: '#/components/schemas/MallGoodComment'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const MallGoodCommentPaginateWidthCursorResponseSchema = {
@@ -2809,10 +3433,14 @@ export const MallGoodCommentPaginateWidthCursorResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallGoodCommentPaginateWidthCursorPageInfo'
+            $ref: '#/components/schemas/MallGoodCommentPaginateWidthCursorPageInfo'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodCommentPaginatePageInfoSchema = {
@@ -2821,14 +3449,17 @@ export const MallGoodCommentPaginatePageInfoSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallGoodComment'
+                $ref: '#/components/schemas/MallGoodComment'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const MallGoodCommentPaginateResponseSchema = {
@@ -2841,10 +3472,14 @@ export const MallGoodCommentPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallGoodCommentPaginatePageInfo'
+            $ref: '#/components/schemas/MallGoodCommentPaginatePageInfo'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodRelationCreateDtoSchema = {
@@ -2855,10 +3490,24 @@ export const MallGoodRelationCreateDtoSchema = {
         },
         type: {
             type: 'string',
-            enum: ['unknown', 'collect']
+            enum: [
+                'unknown',
+                'collect'
+            ]
         }
     },
-    required: ['goodId', 'type']
+    required: [
+        'goodId',
+        'type'
+    ]
+} as const;
+
+export const MallGoodRelationTypeEnumSchema = {
+    type: 'string',
+    enum: [
+        'unknown',
+        'collect'
+    ]
 } as const;
 
 export const MallGoodRelationSchema = {
@@ -2868,14 +3517,17 @@ export const MallGoodRelationSchema = {
             type: 'string'
         },
         user: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         good: {
-            '$ref': '#/components/schemas/MallGood'
+            $ref: '#/components/schemas/MallGood'
         },
         type: {
             type: 'string',
-            enum: ['unknown', 'collect']
+            enum: [
+                'unknown',
+                'collect'
+            ]
         },
         createDate: {
             format: 'date-time',
@@ -2888,7 +3540,14 @@ export const MallGoodRelationSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'user', 'good', 'type', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'user',
+        'good',
+        'type',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallGoodRelationGetResponseSchema = {
@@ -2901,10 +3560,14 @@ export const MallGoodRelationGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallGoodRelation'
+            $ref: '#/components/schemas/MallGoodRelation'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodTagCreateDtoSchema = {
@@ -2917,7 +3580,10 @@ export const MallGoodTagCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'desc']
+    required: [
+        'name',
+        'desc'
+    ]
 } as const;
 
 export const MallGoodTagUpdateDtoSchema = {
@@ -2927,7 +3593,9 @@ export const MallGoodTagUpdateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['desc']
+    required: [
+        'desc'
+    ]
 } as const;
 
 export const MallGoodTagSchema = {
@@ -2953,7 +3621,13 @@ export const MallGoodTagSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'desc', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'desc',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const MallGoodTagPaginatePageInfoSchema = {
@@ -2962,14 +3636,17 @@ export const MallGoodTagPaginatePageInfoSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallGoodTag'
+                $ref: '#/components/schemas/MallGoodTag'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const MallGoodTagPaginateResponseSchema = {
@@ -2982,10 +3659,14 @@ export const MallGoodTagPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallGoodTagPaginatePageInfo'
+            $ref: '#/components/schemas/MallGoodTagPaginatePageInfo'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodTagGetResponseSchema = {
@@ -2998,10 +3679,14 @@ export const MallGoodTagGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallGoodTag'
+            $ref: '#/components/schemas/MallGoodTag'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodTabGetAllResponseSchema = {
@@ -3016,11 +3701,15 @@ export const MallGoodTabGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallGoodTag'
+                $ref: '#/components/schemas/MallGoodTag'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallShopCreateDtoSchema = {
@@ -3036,7 +3725,11 @@ export const MallShopCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'desc', 'headimg']
+    required: [
+        'name',
+        'desc',
+        'headimg'
+    ]
 } as const;
 
 export const MallShopUpdateDtoSchema = {
@@ -3052,7 +3745,11 @@ export const MallShopUpdateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'desc', 'headimg']
+    required: [
+        'name',
+        'desc',
+        'headimg'
+    ]
 } as const;
 
 export const MallShopPaginatePageSchema = {
@@ -3064,11 +3761,14 @@ export const MallShopPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallShop'
+                $ref: '#/components/schemas/MallShop'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const MallShopPaginateResponseSchema = {
@@ -3081,10 +3781,14 @@ export const MallShopPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallShopPaginatePage'
+            $ref: '#/components/schemas/MallShopPaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallShopGetResponseSchema = {
@@ -3097,10 +3801,14 @@ export const MallShopGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallShop'
+            $ref: '#/components/schemas/MallShop'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallShopGetAllResponseSchema = {
@@ -3115,11 +3823,15 @@ export const MallShopGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallShop'
+                $ref: '#/components/schemas/MallShop'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodGroupCreateDtoSchema = {
@@ -3135,7 +3847,10 @@ export const MallGoodGroupCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'headimg']
+    required: [
+        'name',
+        'headimg'
+    ]
 } as const;
 
 export const MallGoodGroupUpdateDtoSchema = {
@@ -3148,7 +3863,10 @@ export const MallGoodGroupUpdateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'headimg']
+    required: [
+        'name',
+        'headimg'
+    ]
 } as const;
 
 export const MallGoodGroupGetTreeResponseSchema = {
@@ -3163,11 +3881,15 @@ export const MallGoodGroupGetTreeResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallGoodGroup'
+                $ref: '#/components/schemas/MallGoodGroup'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodGroupGetResponseSchema = {
@@ -3180,10 +3902,14 @@ export const MallGoodGroupGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/MallGoodGroup'
+            $ref: '#/components/schemas/MallGoodGroup'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const MallGoodGroupGetAllResponseSchema = {
@@ -3198,16 +3924,23 @@ export const MallGoodGroupGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/MallGoodGroup'
+                $ref: '#/components/schemas/MallGoodGroup'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const ChatMessageTypeEnumSchema = {
     type: 'string',
-    enum: ['unknown', 'text']
+    enum: [
+        'unknown',
+        'text'
+    ]
 } as const;
 
 export const ChatMessageCreateDtoSchema = {
@@ -3217,7 +3950,11 @@ export const ChatMessageCreateDtoSchema = {
             type: 'string'
         },
         type: {
-            '$ref': '#/components/schemas/ChatMessageTypeEnum'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ChatMessageTypeEnum'
+                }
+            ]
         },
         content: {
             type: 'string'
@@ -3226,12 +3963,24 @@ export const ChatMessageCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['id', 'type', 'content', 'contactsId']
+    required: [
+        'id',
+        'type',
+        'content',
+        'contactsId'
+    ]
 } as const;
 
 export const ChatContactsTypeEnumSchema = {
     type: 'string',
-    enum: ['unknown', 'waiting_verification', 'can_pass', 'passed', 'refuse', 'refused']
+    enum: [
+        'unknown',
+        'waiting_verification',
+        'can_pass',
+        'passed',
+        'refuse',
+        'refused'
+    ]
 } as const;
 
 export const ChatContactsSchema = {
@@ -3241,13 +3990,17 @@ export const ChatContactsSchema = {
             type: 'string'
         },
         contacts: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         status: {
-            '$ref': '#/components/schemas/ChatContactsTypeEnum'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ChatContactsTypeEnum'
+                }
+            ]
         },
         createDate: {
             format: 'date-time',
@@ -3260,7 +4013,14 @@ export const ChatContactsSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'contacts', 'creator', 'status', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'contacts',
+        'creator',
+        'status',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const ChatMessageSchema = {
@@ -3270,16 +4030,20 @@ export const ChatMessageSchema = {
             type: 'string'
         },
         contacts: {
-            '$ref': '#/components/schemas/ChatContacts'
+            $ref: '#/components/schemas/ChatContacts'
         },
         type: {
-            '$ref': '#/components/schemas/ChatMessageTypeEnum'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ChatMessageTypeEnum'
+                }
+            ]
         },
         content: {
             type: 'string'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -3292,7 +4056,15 @@ export const ChatMessageSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'contacts', 'type', 'content', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'contacts',
+        'type',
+        'content',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const ChatMessageGetResponseSchema = {
@@ -3307,11 +4079,15 @@ export const ChatMessageGetResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ChatMessage'
+                $ref: '#/components/schemas/ChatMessage'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const ChatSessionCreateDtoSchema = {
@@ -3321,7 +4097,9 @@ export const ChatSessionCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['contactsId']
+    required: [
+        'contactsId'
+    ]
 } as const;
 
 export const ChatSessionSchema = {
@@ -3331,10 +4109,10 @@ export const ChatSessionSchema = {
             type: 'string'
         },
         contacts: {
-            '$ref': '#/components/schemas/ChatContacts'
+            $ref: '#/components/schemas/ChatContacts'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -3347,7 +4125,13 @@ export const ChatSessionSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'contacts', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'contacts',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const ChatSessionCreateResponseSchema = {
@@ -3360,10 +4144,14 @@ export const ChatSessionCreateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/ChatSession'
+            $ref: '#/components/schemas/ChatSession'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const ChatSessionGetResponseSchema = {
@@ -3378,11 +4166,15 @@ export const ChatSessionGetResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ChatSession'
+                $ref: '#/components/schemas/ChatSession'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const ChatContactsCreateDtoSchema = {
@@ -3392,7 +4184,9 @@ export const ChatContactsCreateDtoSchema = {
             type: 'string'
         }
     },
-    required: ['contactsId']
+    required: [
+        'contactsId'
+    ]
 } as const;
 
 export const ChatContactsUpdateDtoSchema = {
@@ -3400,10 +4194,19 @@ export const ChatContactsUpdateDtoSchema = {
     properties: {
         status: {
             type: 'string',
-            enum: ['unknown', 'waiting_verification', 'can_pass', 'passed', 'refuse', 'refused']
+            enum: [
+                'unknown',
+                'waiting_verification',
+                'can_pass',
+                'passed',
+                'refuse',
+                'refused'
+            ]
         }
     },
-    required: ['status']
+    required: [
+        'status'
+    ]
 } as const;
 
 export const ChatContactsGetResponseSchema = {
@@ -3418,11 +4221,15 @@ export const ChatContactsGetResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/ChatContacts'
+                $ref: '#/components/schemas/ChatContacts'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const CreateAiBaiduAccountDtoSchema = {
@@ -3441,7 +4248,11 @@ export const CreateAiBaiduAccountDtoSchema = {
             description: 'Secret Key'
         }
     },
-    required: ['name', 'accessKey', 'secretKey']
+    required: [
+        'name',
+        'accessKey',
+        'secretKey'
+    ]
 } as const;
 
 export const AiBaiduAccountSchema = {
@@ -3463,7 +4274,7 @@ export const AiBaiduAccountSchema = {
             description: 'Secret Key'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -3476,7 +4287,15 @@ export const AiBaiduAccountSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'accessKey', 'name', 'secretKey', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'accessKey',
+        'name',
+        'secretKey',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiBaiduAccountGetAllResponseSchema = {
@@ -3491,11 +4310,15 @@ export const AiBaiduAccountGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduAccount'
+                $ref: '#/components/schemas/AiBaiduAccount'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiBaiduAccountPaginatePageSchema = {
@@ -3507,11 +4330,14 @@ export const AiBaiduAccountPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduAccount'
+                $ref: '#/components/schemas/AiBaiduAccount'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const AiBaiduAccountPaginateResponseSchema = {
@@ -3524,10 +4350,14 @@ export const AiBaiduAccountPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiBaiduAccountPaginatePage'
+            $ref: '#/components/schemas/AiBaiduAccountPaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiBaiduAccountGetResponseSchema = {
@@ -3540,10 +4370,14 @@ export const AiBaiduAccountGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiBaiduAccount'
+            $ref: '#/components/schemas/AiBaiduAccount'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const UpdateAiBaiduAccountDtoSchema = {
@@ -3584,7 +4418,10 @@ export const CreateAiBaiduServiceDtoSchema = {
             description: '服务类型'
         }
     },
-    required: ['name', 'typeId']
+    required: [
+        'name',
+        'typeId'
+    ]
 } as const;
 
 export const AiServiceTypeSchema = {
@@ -3612,7 +4449,13 @@ export const AiServiceTypeSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'value', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'value',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiBaiduServiceSchema = {
@@ -3634,10 +4477,10 @@ export const AiBaiduServiceSchema = {
             description: '接口path'
         },
         type: {
-            '$ref': '#/components/schemas/AiServiceType'
+            $ref: '#/components/schemas/AiServiceType'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -3650,7 +4493,16 @@ export const AiBaiduServiceSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'endpoint', 'path', 'type', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'endpoint',
+        'path',
+        'type',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiBaiduServiceGetAllResponseSchema = {
@@ -3665,11 +4517,15 @@ export const AiBaiduServiceGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduService'
+                $ref: '#/components/schemas/AiBaiduService'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiBaiduServicePaginatePageSchema = {
@@ -3681,11 +4537,14 @@ export const AiBaiduServicePaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduService'
+                $ref: '#/components/schemas/AiBaiduService'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const AiBaiduServicePaginateResponseSchema = {
@@ -3698,10 +4557,14 @@ export const AiBaiduServicePaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiBaiduServicePaginatePage'
+            $ref: '#/components/schemas/AiBaiduServicePaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiBaiduServiceGetResponseSchema = {
@@ -3714,10 +4577,14 @@ export const AiBaiduServiceGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiBaiduService'
+            $ref: '#/components/schemas/AiBaiduService'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const UpdateAiBaiduServiceDtoSchema = {
@@ -3758,7 +4625,11 @@ export const CreateAiBaiduSessionDtoSchema = {
             description: '服务'
         }
     },
-    required: ['name', 'accountId', 'serviceId']
+    required: [
+        'name',
+        'accountId',
+        'serviceId'
+    ]
 } as const;
 
 export const AiBaiduSessionSchema = {
@@ -3772,13 +4643,13 @@ export const AiBaiduSessionSchema = {
             description: '会话名称'
         },
         account: {
-            '$ref': '#/components/schemas/AiBaiduAccount'
+            $ref: '#/components/schemas/AiBaiduAccount'
         },
         service: {
-            '$ref': '#/components/schemas/AiBaiduService'
+            $ref: '#/components/schemas/AiBaiduService'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -3791,7 +4662,15 @@ export const AiBaiduSessionSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'account', 'service', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'account',
+        'service',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiBaiduSessionGetAllResponseSchema = {
@@ -3806,11 +4685,15 @@ export const AiBaiduSessionGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduSession'
+                $ref: '#/components/schemas/AiBaiduSession'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiBaiduSessionPaginatePageSchema = {
@@ -3822,11 +4705,14 @@ export const AiBaiduSessionPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduSession'
+                $ref: '#/components/schemas/AiBaiduSession'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const AiBaiduSessionPaginateResponseSchema = {
@@ -3839,10 +4725,14 @@ export const AiBaiduSessionPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiBaiduSessionPaginatePage'
+            $ref: '#/components/schemas/AiBaiduSessionPaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiBaiduSessionGetResponseSchema = {
@@ -3855,10 +4745,14 @@ export const AiBaiduSessionGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiBaiduSession'
+            $ref: '#/components/schemas/AiBaiduSession'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const UpdateAiBaiduSessionDtoSchema = {
@@ -3891,7 +4785,10 @@ export const CreateAiBaiduMessageDtoSchema = {
             description: '会话Id'
         }
     },
-    required: ['content', 'sessionId']
+    required: [
+        'content',
+        'sessionId'
+    ]
 } as const;
 
 export const AiBaiduMessageSchema = {
@@ -3917,7 +4814,7 @@ export const AiBaiduMessageSchema = {
             description: '状态'
         },
         session: {
-            '$ref': '#/components/schemas/AiBaiduSession'
+            $ref: '#/components/schemas/AiBaiduSession'
         },
         createDate: {
             format: 'date-time',
@@ -3930,7 +4827,16 @@ export const AiBaiduMessageSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'role', 'content', 'qid', 'status', 'session', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'role',
+        'content',
+        'qid',
+        'status',
+        'session',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiBaiduAccountGetHistoryResponseSchema = {
@@ -3945,21 +4851,31 @@ export const AiBaiduAccountGetHistoryResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduMessage'
+                $ref: '#/components/schemas/AiBaiduMessage'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const BaiduOcrOperatesSchema = {
     type: 'string',
-    enum: ['GeneralScenarios']
+    enum: [
+        'GeneralScenarios'
+    ],
+    description: '操作方法'
 } as const;
 
 export const BaiduGeneralScenariosTypeSchema = {
     type: 'string',
-    enum: ['GeneralBasic']
+    enum: [
+        'GeneralBasic'
+    ],
+    description: '识别类型'
 } as const;
 
 export const GeneralScenariosSchema = {
@@ -3967,7 +4883,11 @@ export const GeneralScenariosSchema = {
     properties: {
         type: {
             description: '识别类型',
-            '$ref': '#/components/schemas/BaiduGeneralScenariosType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BaiduGeneralScenariosType'
+                }
+            ]
         },
         fileId: {
             type: 'string',
@@ -3978,7 +4898,11 @@ export const GeneralScenariosSchema = {
             description: '识别文件页码'
         }
     },
-    required: ['type', 'fileId', 'fileNumber']
+    required: [
+        'type',
+        'fileId',
+        'fileNumber'
+    ]
 } as const;
 
 export const CreateAiBaiduOcrDtoSchema = {
@@ -3994,13 +4918,22 @@ export const CreateAiBaiduOcrDtoSchema = {
         },
         type: {
             description: '操作方法',
-            '$ref': '#/components/schemas/BaiduOcrOperates'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BaiduOcrOperates'
+                }
+            ]
         },
         generalScenarios: {
-            '$ref': '#/components/schemas/GeneralScenarios'
+            $ref: '#/components/schemas/GeneralScenarios'
         }
     },
-    required: ['name', 'accountId', 'type', 'generalScenarios']
+    required: [
+        'name',
+        'accountId',
+        'type',
+        'generalScenarios'
+    ]
 } as const;
 
 export const AiBaiduOrcGeneralScenariosSchema = {
@@ -4010,7 +4943,7 @@ export const AiBaiduOrcGeneralScenariosSchema = {
             type: 'string'
         },
         file: {
-            '$ref': '#/components/schemas/File'
+            $ref: '#/components/schemas/File'
         },
         fileNumber: {
             type: 'number',
@@ -4035,7 +4968,15 @@ export const AiBaiduOrcGeneralScenariosSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'file', 'fileNumber', 'type', 'result', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'file',
+        'fileNumber',
+        'type',
+        'result',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiBaiduOcrSchema = {
@@ -4049,17 +4990,17 @@ export const AiBaiduOcrSchema = {
             description: 'ocr任务名称'
         },
         account: {
-            '$ref': '#/components/schemas/AiBaiduAccount'
+            $ref: '#/components/schemas/AiBaiduAccount'
         },
         type: {
             type: 'string',
             description: '操作类型'
         },
         generalScenarios: {
-            '$ref': '#/components/schemas/AiBaiduOrcGeneralScenarios'
+            $ref: '#/components/schemas/AiBaiduOrcGeneralScenarios'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -4072,7 +5013,16 @@ export const AiBaiduOcrSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'account', 'type', 'generalScenarios', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'account',
+        'type',
+        'generalScenarios',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiBaiduOcrGetAllResponseSchema = {
@@ -4087,11 +5037,15 @@ export const AiBaiduOcrGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduOcr'
+                $ref: '#/components/schemas/AiBaiduOcr'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiBaiduOcrPaginatePageSchema = {
@@ -4103,11 +5057,14 @@ export const AiBaiduOcrPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiBaiduOcr'
+                $ref: '#/components/schemas/AiBaiduOcr'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const AiBaiduOcrPaginateResponseSchema = {
@@ -4120,10 +5077,14 @@ export const AiBaiduOcrPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiBaiduOcrPaginatePage'
+            $ref: '#/components/schemas/AiBaiduOcrPaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiBaiduOcrGetResponseSchema = {
@@ -4136,10 +5097,14 @@ export const AiBaiduOcrGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiBaiduOcr'
+            $ref: '#/components/schemas/AiBaiduOcr'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const CreateAiServiceTypeDtoSchema = {
@@ -4154,7 +5119,10 @@ export const CreateAiServiceTypeDtoSchema = {
             description: '服务类型值'
         }
     },
-    required: ['name', 'value']
+    required: [
+        'name',
+        'value'
+    ]
 } as const;
 
 export const AiServiceTypeGetAllResponseSchema = {
@@ -4169,11 +5137,15 @@ export const AiServiceTypeGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiServiceType'
+                $ref: '#/components/schemas/AiServiceType'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiServiceTypeGetResponseSchema = {
@@ -4186,10 +5158,14 @@ export const AiServiceTypeGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiServiceType'
+            $ref: '#/components/schemas/AiServiceType'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const UpdateAiServiceTypeDtoSchema = {
@@ -4236,7 +5212,11 @@ export const CreateAiAliyunAccountDtoSchema = {
             description: 'Secret Key'
         }
     },
-    required: ['name', 'accessKey', 'secretKey']
+    required: [
+        'name',
+        'accessKey',
+        'secretKey'
+    ]
 } as const;
 
 export const AiAliyunAccountSchema = {
@@ -4262,7 +5242,7 @@ export const AiAliyunAccountSchema = {
             description: 'Dashscope Api Key'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -4275,7 +5255,16 @@ export const AiAliyunAccountSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'accessKey', 'name', 'secretKey', 'dashscopeApiKey', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'accessKey',
+        'name',
+        'secretKey',
+        'dashscopeApiKey',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiAliyunAccountGetAllResponseSchema = {
@@ -4290,11 +5279,15 @@ export const AiAliyunAccountGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunAccount'
+                $ref: '#/components/schemas/AiAliyunAccount'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiAliyunAccountPaginatePageSchema = {
@@ -4306,11 +5299,14 @@ export const AiAliyunAccountPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunAccount'
+                $ref: '#/components/schemas/AiAliyunAccount'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const AiAliyunAccountPaginateResponseSchema = {
@@ -4323,10 +5319,14 @@ export const AiAliyunAccountPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiAliyunAccountPaginatePage'
+            $ref: '#/components/schemas/AiAliyunAccountPaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiAliyunAccountGetResponseSchema = {
@@ -4339,10 +5339,14 @@ export const AiAliyunAccountGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiAliyunAccount'
+            $ref: '#/components/schemas/AiAliyunAccount'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const UpdateAiAliyunAccountDtoSchema = {
@@ -4369,12 +5373,76 @@ export const UpdateAiAliyunAccountDtoSchema = {
 
 export const AliyunOcrOperatesSchema = {
     type: 'string',
-    enum: ['RecognizeAllText']
+    enum: [
+        'RecognizeAllText'
+    ],
+    description: '操作方法'
 } as const;
 
 export const AliyunOcrRecognizeAllTextTypeSchema = {
     type: 'string',
-    enum: ['Advanced', 'General', 'Commerce', 'HandWriting', 'MultiLang', 'Table', 'IdCard', 'BankCard', 'InternationalPassport', 'ChinesePassport', 'SocialSecurityCard', 'PermitToHK_MO_TW', 'PermitToMainland', 'HouseholdHead', 'HouseholdResident', 'EstateCertification', 'BirthCertification', 'HKIdCard', 'InternationalIdCard', 'Stamp', 'MixedInvoice', 'Invoice', 'CarInvoice', 'QuotaInvoice', 'AirItinerary', 'TrainTicket', 'TollInvoice', 'RollTicket', 'BankAcceptance', 'BusShipTicket', 'NonTaxInvoice', 'CommonPrintedInvoice', 'HotelConsume', 'PaymentRecord', 'PurchaseRecord', 'RideHailingItinerary', 'ShoppingReceipt', 'TaxClearanceCertificate', 'UsedCarInvoice', 'VehicleLicense', 'DrivingLicense', 'VehicleRegistration', 'VehicleCertification', 'LicensePlateNumber', 'CarVinCode', 'BusinessLicense', 'InternationalBusinessLicense', 'MedicalDeviceManageLicense', 'MedicalDeviceProduceLicense', 'CosmeticProduceLicense', 'QrCode', 'BarCode', 'TaxiInvoice', 'TrademarkCertificate', 'FoodProduceLicense', 'FoodManagementLicense', 'ClassIIMedicalDeviceManageLicense', 'WayBill', 'BankAccountPermit']
+    enum: [
+        'Advanced',
+        'General',
+        'Commerce',
+        'HandWriting',
+        'MultiLang',
+        'Table',
+        'IdCard',
+        'BankCard',
+        'InternationalPassport',
+        'ChinesePassport',
+        'SocialSecurityCard',
+        'PermitToHK_MO_TW',
+        'PermitToMainland',
+        'HouseholdHead',
+        'HouseholdResident',
+        'EstateCertification',
+        'BirthCertification',
+        'HKIdCard',
+        'InternationalIdCard',
+        'Stamp',
+        'MixedInvoice',
+        'Invoice',
+        'CarInvoice',
+        'QuotaInvoice',
+        'AirItinerary',
+        'TrainTicket',
+        'TollInvoice',
+        'RollTicket',
+        'BankAcceptance',
+        'BusShipTicket',
+        'NonTaxInvoice',
+        'CommonPrintedInvoice',
+        'HotelConsume',
+        'PaymentRecord',
+        'PurchaseRecord',
+        'RideHailingItinerary',
+        'ShoppingReceipt',
+        'TaxClearanceCertificate',
+        'UsedCarInvoice',
+        'VehicleLicense',
+        'DrivingLicense',
+        'VehicleRegistration',
+        'VehicleCertification',
+        'LicensePlateNumber',
+        'CarVinCode',
+        'BusinessLicense',
+        'InternationalBusinessLicense',
+        'MedicalDeviceManageLicense',
+        'MedicalDeviceProduceLicense',
+        'CosmeticProduceLicense',
+        'QrCode',
+        'BarCode',
+        'TaxiInvoice',
+        'TrademarkCertificate',
+        'FoodProduceLicense',
+        'FoodManagementLicense',
+        'ClassIIMedicalDeviceManageLicense',
+        'WayBill',
+        'BankAccountPermit'
+    ],
+    description: '识别类型'
 } as const;
 
 export const RecognizeAllTextSchema = {
@@ -4382,14 +5450,21 @@ export const RecognizeAllTextSchema = {
     properties: {
         type: {
             description: '识别类型',
-            '$ref': '#/components/schemas/AliyunOcrRecognizeAllTextType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/AliyunOcrRecognizeAllTextType'
+                }
+            ]
         },
         fileId: {
             type: 'string',
             description: '文件'
         }
     },
-    required: ['type', 'fileId']
+    required: [
+        'type',
+        'fileId'
+    ]
 } as const;
 
 export const CreateAiAliyunOcrDtoSchema = {
@@ -4405,13 +5480,22 @@ export const CreateAiAliyunOcrDtoSchema = {
         },
         type: {
             description: '操作方法',
-            '$ref': '#/components/schemas/AliyunOcrOperates'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/AliyunOcrOperates'
+                }
+            ]
         },
         recognizeAllText: {
-            '$ref': '#/components/schemas/RecognizeAllText'
+            $ref: '#/components/schemas/RecognizeAllText'
         }
     },
-    required: ['name', 'accountId', 'type', 'recognizeAllText']
+    required: [
+        'name',
+        'accountId',
+        'type',
+        'recognizeAllText'
+    ]
 } as const;
 
 export const AiAliyunOcrRecognizeAllTextSchema = {
@@ -4421,7 +5505,7 @@ export const AiAliyunOcrRecognizeAllTextSchema = {
             type: 'string'
         },
         file: {
-            '$ref': '#/components/schemas/File'
+            $ref: '#/components/schemas/File'
         },
         type: {
             type: 'string',
@@ -4442,7 +5526,14 @@ export const AiAliyunOcrRecognizeAllTextSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'file', 'type', 'result', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'file',
+        'type',
+        'result',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiAliyunOcrSchema = {
@@ -4456,17 +5547,17 @@ export const AiAliyunOcrSchema = {
             description: 'ocr任务名称'
         },
         account: {
-            '$ref': '#/components/schemas/AiAliyunAccount'
+            $ref: '#/components/schemas/AiAliyunAccount'
         },
         type: {
             type: 'string',
             description: '操作类型'
         },
         recognizeAllText: {
-            '$ref': '#/components/schemas/AiAliyunOcrRecognizeAllText'
+            $ref: '#/components/schemas/AiAliyunOcrRecognizeAllText'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -4479,7 +5570,16 @@ export const AiAliyunOcrSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'account', 'type', 'recognizeAllText', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'account',
+        'type',
+        'recognizeAllText',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiAliyunOcrGetAllResponseSchema = {
@@ -4494,11 +5594,15 @@ export const AiAliyunOcrGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunOcr'
+                $ref: '#/components/schemas/AiAliyunOcr'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiAliyunOcrPaginatePageSchema = {
@@ -4510,11 +5614,14 @@ export const AiAliyunOcrPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunOcr'
+                $ref: '#/components/schemas/AiAliyunOcr'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const AiAliyunOcrPaginateResponseSchema = {
@@ -4527,10 +5634,14 @@ export const AiAliyunOcrPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiAliyunOcrPaginatePage'
+            $ref: '#/components/schemas/AiAliyunOcrPaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiAliyunOcrGetResponseSchema = {
@@ -4543,10 +5654,14 @@ export const AiAliyunOcrGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiAliyunOcr'
+            $ref: '#/components/schemas/AiAliyunOcr'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const CreateAiAliyunServiceDtoSchema = {
@@ -4573,7 +5688,10 @@ export const CreateAiAliyunServiceDtoSchema = {
             description: '服务类型'
         }
     },
-    required: ['name', 'typeId']
+    required: [
+        'name',
+        'typeId'
+    ]
 } as const;
 
 export const AiAliyunServiceSchema = {
@@ -4599,10 +5717,10 @@ export const AiAliyunServiceSchema = {
             description: 'model'
         },
         type: {
-            '$ref': '#/components/schemas/AiServiceType'
+            $ref: '#/components/schemas/AiServiceType'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -4615,7 +5733,17 @@ export const AiAliyunServiceSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'endpoint', 'path', 'model', 'type', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'endpoint',
+        'path',
+        'model',
+        'type',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiAliyunServiceGetAllResponseSchema = {
@@ -4630,11 +5758,15 @@ export const AiAliyunServiceGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunService'
+                $ref: '#/components/schemas/AiAliyunService'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiAliyunServicePaginatePageSchema = {
@@ -4646,11 +5778,14 @@ export const AiAliyunServicePaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunService'
+                $ref: '#/components/schemas/AiAliyunService'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const AiAliyunServicePaginateResponseSchema = {
@@ -4663,10 +5798,14 @@ export const AiAliyunServicePaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiAliyunServicePaginatePage'
+            $ref: '#/components/schemas/AiAliyunServicePaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiAliyunServiceGetResponseSchema = {
@@ -4679,10 +5818,14 @@ export const AiAliyunServiceGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiAliyunService'
+            $ref: '#/components/schemas/AiAliyunService'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const UpdateAiAliyunServiceDtoSchema = {
@@ -4727,7 +5870,11 @@ export const CreateAiAliyunSessionDtoSchema = {
             description: '服务'
         }
     },
-    required: ['name', 'accountId', 'serviceId']
+    required: [
+        'name',
+        'accountId',
+        'serviceId'
+    ]
 } as const;
 
 export const AiAliyunSessionSchema = {
@@ -4741,13 +5888,13 @@ export const AiAliyunSessionSchema = {
             description: '会话名称'
         },
         account: {
-            '$ref': '#/components/schemas/AiAliyunAccount'
+            $ref: '#/components/schemas/AiAliyunAccount'
         },
         service: {
-            '$ref': '#/components/schemas/AiAliyunService'
+            $ref: '#/components/schemas/AiAliyunService'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -4760,7 +5907,15 @@ export const AiAliyunSessionSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'account', 'service', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'account',
+        'service',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiAliyunSessionGetAllResponseSchema = {
@@ -4775,11 +5930,15 @@ export const AiAliyunSessionGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunSession'
+                $ref: '#/components/schemas/AiAliyunSession'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiAliyunSessionPaginatePageSchema = {
@@ -4791,11 +5950,14 @@ export const AiAliyunSessionPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunSession'
+                $ref: '#/components/schemas/AiAliyunSession'
             }
         }
     },
-    required: ['count', 'list']
+    required: [
+        'count',
+        'list'
+    ]
 } as const;
 
 export const AiAliyunSessionPaginateResponseSchema = {
@@ -4808,10 +5970,14 @@ export const AiAliyunSessionPaginateResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiAliyunSessionPaginatePage'
+            $ref: '#/components/schemas/AiAliyunSessionPaginatePage'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const AiAliyunSessionGetResponseSchema = {
@@ -4824,10 +5990,14 @@ export const AiAliyunSessionGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/AiAliyunSession'
+            $ref: '#/components/schemas/AiAliyunSession'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const UpdateAiAliyunSessionDtoSchema = {
@@ -4860,7 +6030,10 @@ export const CreateAiAliyunMessageDtoSchema = {
             description: '会话Id'
         }
     },
-    required: ['content', 'sessionId']
+    required: [
+        'content',
+        'sessionId'
+    ]
 } as const;
 
 export const AiAliyunMessageSchema = {
@@ -4886,7 +6059,7 @@ export const AiAliyunMessageSchema = {
             description: '状态'
         },
         session: {
-            '$ref': '#/components/schemas/AiAliyunSession'
+            $ref: '#/components/schemas/AiAliyunSession'
         },
         createDate: {
             format: 'date-time',
@@ -4899,7 +6072,16 @@ export const AiAliyunMessageSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'role', 'content', 'qid', 'status', 'session', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'role',
+        'content',
+        'qid',
+        'status',
+        'session',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const AiAliyunAccountGetHistoryResponseSchema = {
@@ -4914,16 +6096,25 @@ export const AiAliyunAccountGetHistoryResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/AiAliyunMessage'
+                $ref: '#/components/schemas/AiAliyunMessage'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const PathTypeSchema = {
     type: 'string',
-    enum: ['unknown', 'file', 'dir']
+    enum: [
+        'unknown',
+        'file',
+        'dir'
+    ],
+    description: '路径类型'
 } as const;
 
 export const FileDetailDtoSchema = {
@@ -4933,7 +6124,9 @@ export const FileDetailDtoSchema = {
             type: 'string'
         }
     },
-    required: ['fileId']
+    required: [
+        'fileId'
+    ]
 } as const;
 
 export const CreateFDtoSchema = {
@@ -4950,13 +6143,21 @@ export const CreateFDtoSchema = {
         },
         pathType: {
             description: '路径类型',
-            '$ref': '#/components/schemas/PathType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/PathType'
+                }
+            ]
         },
         fileDetail: {
-            '$ref': '#/components/schemas/FileDetailDto'
+            $ref: '#/components/schemas/FileDetailDto'
         }
     },
-    required: ['name', 'parentId', 'pathType']
+    required: [
+        'name',
+        'parentId',
+        'pathType'
+    ]
 } as const;
 
 export const FileDetailSchema = {
@@ -4966,7 +6167,7 @@ export const FileDetailSchema = {
             type: 'string'
         },
         file: {
-            '$ref': '#/components/schemas/File'
+            $ref: '#/components/schemas/File'
         },
         createDate: {
             format: 'date-time',
@@ -4979,7 +6180,11 @@ export const FileDetailSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const FSchema = {
@@ -4996,22 +6201,26 @@ export const FSchema = {
         },
         pathType: {
             description: '路径类型',
-            '$ref': '#/components/schemas/PathType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/PathType'
+                }
+            ]
         },
         parent: {
-            '$ref': '#/components/schemas/F'
+            $ref: '#/components/schemas/F'
         },
         children: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/F'
+                $ref: '#/components/schemas/F'
             }
         },
         fileDetail: {
-            '$ref': '#/components/schemas/FileDetail'
+            $ref: '#/components/schemas/FileDetail'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -5024,7 +6233,16 @@ export const FSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'favorite', 'pathType', 'parent', 'children', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'favorite',
+        'pathType',
+        'parent',
+        'children',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const FGetAllResponseSchema = {
@@ -5039,11 +6257,15 @@ export const FGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/F'
+                $ref: '#/components/schemas/F'
             }
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const FGetResponseSchema = {
@@ -5056,10 +6278,14 @@ export const FGetResponseSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/F'
+            $ref: '#/components/schemas/F'
         }
     },
-    required: ['code', 'message', 'data']
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
 } as const;
 
 export const UpdateFDtoSchema = {
@@ -5076,17 +6302,33 @@ export const UpdateFDtoSchema = {
         },
         pathType: {
             description: '路径类型',
-            '$ref': '#/components/schemas/PathType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/PathType'
+                }
+            ]
         },
         fileDetail: {
-            '$ref': '#/components/schemas/FileDetailDto'
+            $ref: '#/components/schemas/FileDetailDto'
         }
     }
 } as const;
 
 export const BiDataStructTypeSchema = {
     type: 'string',
-    enum: ['TEXT', 'NUMBER', 'DATE', 'TIME', 'DATETIME', 'BOOLEAN', 'OBJECT', 'ARRAY', 'NULL', 'UNKNOWN']
+    enum: [
+        'TEXT',
+        'NUMBER',
+        'DATE',
+        'TIME',
+        'DATETIME',
+        'BOOLEAN',
+        'OBJECT',
+        'ARRAY',
+        'NULL',
+        'UNKNOWN'
+    ],
+    description: '操作类型'
 } as const;
 
 export const BiDataStructSchema = {
@@ -5097,7 +6339,11 @@ export const BiDataStructSchema = {
         },
         type: {
             description: '操作类型',
-            '$ref': '#/components/schemas/BiDataStructType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BiDataStructType'
+                }
+            ]
         },
         name: {
             type: 'string',
@@ -5112,7 +6358,7 @@ export const BiDataStructSchema = {
             description: '字段说明'
         },
         meta: {
-            '$ref': '#/components/schemas/BiDataMeta'
+            $ref: '#/components/schemas/BiDataMeta'
         },
         createDate: {
             format: 'date-time',
@@ -5125,12 +6371,26 @@ export const BiDataStructSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'type', 'name', 'group', 'desc', 'meta', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'type',
+        'name',
+        'group',
+        'desc',
+        'meta',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const BiDataRuleTypeSchema = {
     type: 'string',
-    enum: ['EXCEL', 'SQL', 'API']
+    enum: [
+        'EXCEL',
+        'SQL',
+        'API'
+    ],
+    description: '类型'
 } as const;
 
 export const BiDataRuleSchema = {
@@ -5141,17 +6401,21 @@ export const BiDataRuleSchema = {
         },
         type: {
             description: '类型',
-            '$ref': '#/components/schemas/BiDataRuleType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BiDataRuleType'
+                }
+            ]
         },
         excelFile: {
-            '$ref': '#/components/schemas/File'
+            $ref: '#/components/schemas/File'
         },
         sql: {
             type: 'string',
             description: 'sql'
         },
         meta: {
-            '$ref': '#/components/schemas/BiDataMeta'
+            $ref: '#/components/schemas/BiDataMeta'
         },
         createDate: {
             format: 'date-time',
@@ -5164,7 +6428,15 @@ export const BiDataRuleSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'type', 'excelFile', 'sql', 'meta', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'type',
+        'excelFile',
+        'sql',
+        'meta',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const BiDataMetaSchema = {
@@ -5184,14 +6456,14 @@ export const BiDataMetaSchema = {
         structs: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiDataStruct'
+                $ref: '#/components/schemas/BiDataStruct'
             }
         },
         rule: {
-            '$ref': '#/components/schemas/BiDataRule'
+            $ref: '#/components/schemas/BiDataRule'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -5204,7 +6476,16 @@ export const BiDataMetaSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'desc', 'structs', 'rule', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'desc',
+        'structs',
+        'rule',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const BiDataMetaGetAllResponseSchema = {
@@ -5216,11 +6497,14 @@ export const BiDataMetaGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiDataMeta'
+                $ref: '#/components/schemas/BiDataMeta'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const BiDataMetaGetResponseSchema = {
@@ -5230,10 +6514,13 @@ export const BiDataMetaGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiDataMeta'
+            $ref: '#/components/schemas/BiDataMeta'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateBiDataMetaDtoSchema = {
@@ -5246,7 +6533,10 @@ export const CreateBiDataMetaDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'desc']
+    required: [
+        'name',
+        'desc'
+    ]
 } as const;
 
 export const UpdateBiDataMetaDtoSchema = {
@@ -5267,14 +6557,17 @@ export const BiDataMetaPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiDataMeta'
+                $ref: '#/components/schemas/BiDataMeta'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const BiDataMetaPaginateResponseSchema = {
@@ -5284,10 +6577,13 @@ export const BiDataMetaPaginateResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiDataMetaPaginatePage'
+            $ref: '#/components/schemas/BiDataMetaPaginatePage'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const BiDataStructGetAllResponseSchema = {
@@ -5299,11 +6595,14 @@ export const BiDataStructGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiDataStruct'
+                $ref: '#/components/schemas/BiDataStruct'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const BiDataStructGetResponseSchema = {
@@ -5313,17 +6612,24 @@ export const BiDataStructGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiDataStruct'
+            $ref: '#/components/schemas/BiDataStruct'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateBiDataStructDtoSchema = {
     type: 'object',
     properties: {
         type: {
-            '$ref': '#/components/schemas/BiDataStructType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BiDataStructType'
+                }
+            ]
         },
         name: {
             type: 'string'
@@ -5335,14 +6641,23 @@ export const CreateBiDataStructDtoSchema = {
             type: 'string'
         }
     },
-    required: ['type', 'name', 'group', 'desc']
+    required: [
+        'type',
+        'name',
+        'group',
+        'desc'
+    ]
 } as const;
 
 export const UpdateBiDataStructDtoSchema = {
     type: 'object',
     properties: {
         type: {
-            '$ref': '#/components/schemas/BiDataStructType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BiDataStructType'
+                }
+            ]
         },
         name: {
             type: 'string'
@@ -5363,36 +6678,51 @@ export const BiDataRuleGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiDataRule'
+            $ref: '#/components/schemas/BiDataRule'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateBiDataRuleDtoSchema = {
     type: 'object',
     properties: {
         type: {
-            '$ref': '#/components/schemas/BiDataRuleType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BiDataRuleType'
+                }
+            ]
         },
         excelFile: {
-            '$ref': '#/components/schemas/File'
+            $ref: '#/components/schemas/File'
         },
         sql: {
             type: 'string'
         }
     },
-    required: ['type', 'excelFile', 'sql']
+    required: [
+        'type',
+        'excelFile',
+        'sql'
+    ]
 } as const;
 
 export const UpdateBiDataRuleDtoSchema = {
     type: 'object',
     properties: {
         type: {
-            '$ref': '#/components/schemas/BiDataRuleType'
+            allOf: [
+                {
+                    $ref: '#/components/schemas/BiDataRuleType'
+                }
+            ]
         },
         excelFile: {
-            '$ref': '#/components/schemas/File'
+            $ref: '#/components/schemas/File'
         },
         sql: {
             type: 'string'
@@ -5410,10 +6740,14 @@ export const BiDataViewColumnSchema = {
             type: 'string'
         },
         struct: {
-            '$ref': '#/components/schemas/BiDataStruct'
+            $ref: '#/components/schemas/BiDataStruct'
         }
     },
-    required: ['field', 'headerName', 'struct']
+    required: [
+        'field',
+        'headerName',
+        'struct'
+    ]
 } as const;
 
 export const DataViewSchema = {
@@ -5422,7 +6756,7 @@ export const DataViewSchema = {
         columns: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiDataViewColumn'
+                $ref: '#/components/schemas/BiDataViewColumn'
             }
         },
         data: {
@@ -5432,7 +6766,10 @@ export const DataViewSchema = {
             }
         }
     },
-    required: ['columns', 'data']
+    required: [
+        'columns',
+        'data'
+    ]
 } as const;
 
 export const BiDataViewGetResponseSchema = {
@@ -5442,10 +6779,13 @@ export const BiDataViewGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/DataView'
+            $ref: '#/components/schemas/DataView'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const BiChartSettingSchema = {
@@ -5459,7 +6799,7 @@ export const BiChartSettingSchema = {
             description: '配置'
         },
         chartMeta: {
-            '$ref': '#/components/schemas/BiChartMeta'
+            $ref: '#/components/schemas/BiChartMeta'
         },
         createDate: {
             format: 'date-time',
@@ -5472,7 +6812,13 @@ export const BiChartSettingSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'config', 'chartMeta', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'config',
+        'chartMeta',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const BiChartMetaSchema = {
@@ -5490,13 +6836,13 @@ export const BiChartMetaSchema = {
             description: '描述'
         },
         data: {
-            '$ref': '#/components/schemas/BiDataMeta'
+            $ref: '#/components/schemas/BiDataMeta'
         },
         chartSetting: {
-            '$ref': '#/components/schemas/BiChartSetting'
+            $ref: '#/components/schemas/BiChartSetting'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -5509,7 +6855,16 @@ export const BiChartMetaSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'desc', 'data', 'chartSetting', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'desc',
+        'data',
+        'chartSetting',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const BiChartMetaGetAllResponseSchema = {
@@ -5521,11 +6876,14 @@ export const BiChartMetaGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiChartMeta'
+                $ref: '#/components/schemas/BiChartMeta'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const BiChartMetaGetResponseSchema = {
@@ -5535,10 +6893,13 @@ export const BiChartMetaGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiChartMeta'
+            $ref: '#/components/schemas/BiChartMeta'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const DataMetaSchema = {
@@ -5548,7 +6909,9 @@ export const DataMetaSchema = {
             type: 'string'
         }
     },
-    required: ['id']
+    required: [
+        'id'
+    ]
 } as const;
 
 export const CreateBiChartMetaDtoSchema = {
@@ -5561,10 +6924,14 @@ export const CreateBiChartMetaDtoSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/DataMeta'
+            $ref: '#/components/schemas/DataMeta'
         }
     },
-    required: ['name', 'desc', 'data']
+    required: [
+        'name',
+        'desc',
+        'data'
+    ]
 } as const;
 
 export const UpdateBiChartMetaDtoSchema = {
@@ -5577,7 +6944,7 @@ export const UpdateBiChartMetaDtoSchema = {
             type: 'string'
         },
         data: {
-            '$ref': '#/components/schemas/DataMeta'
+            $ref: '#/components/schemas/DataMeta'
         }
     }
 } as const;
@@ -5588,14 +6955,17 @@ export const BiChartMetaPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiChartMeta'
+                $ref: '#/components/schemas/BiChartMeta'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const BiChartMetaPaginateResponseSchema = {
@@ -5605,10 +6975,13 @@ export const BiChartMetaPaginateResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiChartMetaPaginatePage'
+            $ref: '#/components/schemas/BiChartMetaPaginatePage'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const BiChartSettingGetResponseSchema = {
@@ -5618,10 +6991,13 @@ export const BiChartSettingGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiChartSetting'
+            $ref: '#/components/schemas/BiChartSetting'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateBiChartSettingDtoSchema = {
@@ -5631,7 +7007,9 @@ export const CreateBiChartSettingDtoSchema = {
             type: 'string'
         }
     },
-    required: ['config']
+    required: [
+        'config'
+    ]
 } as const;
 
 export const UpdateBiChartSettingDtoSchema = {
@@ -5654,7 +7032,7 @@ export const BiViewSettingSchema = {
             description: '配置'
         },
         viewMeta: {
-            '$ref': '#/components/schemas/BiViewMeta'
+            $ref: '#/components/schemas/BiViewMeta'
         },
         createDate: {
             format: 'date-time',
@@ -5667,7 +7045,13 @@ export const BiViewSettingSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'config', 'viewMeta', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'config',
+        'viewMeta',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const BiViewMetaSchema = {
@@ -5685,10 +7069,10 @@ export const BiViewMetaSchema = {
             description: '描述'
         },
         viewSetting: {
-            '$ref': '#/components/schemas/BiViewSetting'
+            $ref: '#/components/schemas/BiViewSetting'
         },
         creator: {
-            '$ref': '#/components/schemas/User'
+            $ref: '#/components/schemas/User'
         },
         createDate: {
             format: 'date-time',
@@ -5701,7 +7085,15 @@ export const BiViewMetaSchema = {
             description: '更新时间'
         }
     },
-    required: ['id', 'name', 'desc', 'viewSetting', 'creator', 'createDate', 'updateDate']
+    required: [
+        'id',
+        'name',
+        'desc',
+        'viewSetting',
+        'creator',
+        'createDate',
+        'updateDate'
+    ]
 } as const;
 
 export const BiViewMetaGetAllResponseSchema = {
@@ -5713,11 +7105,14 @@ export const BiViewMetaGetAllResponseSchema = {
         data: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiViewMeta'
+                $ref: '#/components/schemas/BiViewMeta'
             }
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const BiViewMetaGetResponseSchema = {
@@ -5727,10 +7122,13 @@ export const BiViewMetaGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiViewMeta'
+            $ref: '#/components/schemas/BiViewMeta'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateBiViewMetaDtoSchema = {
@@ -5743,7 +7141,10 @@ export const CreateBiViewMetaDtoSchema = {
             type: 'string'
         }
     },
-    required: ['name', 'desc']
+    required: [
+        'name',
+        'desc'
+    ]
 } as const;
 
 export const UpdateBiViewMetaDtoSchema = {
@@ -5764,14 +7165,17 @@ export const BiViewMetaPaginatePageSchema = {
         list: {
             type: 'array',
             items: {
-                '$ref': '#/components/schemas/BiViewMeta'
+                $ref: '#/components/schemas/BiViewMeta'
             }
         },
         count: {
             type: 'number'
         }
     },
-    required: ['list', 'count']
+    required: [
+        'list',
+        'count'
+    ]
 } as const;
 
 export const BiViewMetaPaginateResponseSchema = {
@@ -5781,10 +7185,13 @@ export const BiViewMetaPaginateResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiViewMetaPaginatePage'
+            $ref: '#/components/schemas/BiViewMetaPaginatePage'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const BiViewSettingGetResponseSchema = {
@@ -5794,10 +7201,13 @@ export const BiViewSettingGetResponseSchema = {
             type: 'number'
         },
         data: {
-            '$ref': '#/components/schemas/BiViewSetting'
+            $ref: '#/components/schemas/BiViewSetting'
         }
     },
-    required: ['code', 'data']
+    required: [
+        'code',
+        'data'
+    ]
 } as const;
 
 export const CreateBiViewSettingDtoSchema = {
@@ -5807,7 +7217,9 @@ export const CreateBiViewSettingDtoSchema = {
             type: 'string'
         }
     },
-    required: ['config']
+    required: [
+        'config'
+    ]
 } as const;
 
 export const UpdateBiViewSettingDtoSchema = {

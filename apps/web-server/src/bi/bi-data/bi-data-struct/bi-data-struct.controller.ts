@@ -20,6 +20,7 @@ export class BiDataStructController {
     summary: '获取所有信息' 
   })
   @ApiOkResponse({ type: BiDataStructGetAllResponse })
+  @ApiParam({ name: 'metaId' })
   @Get('meta/:metaId/struct')
   getAll(@Param('metaId') metaId) {
     return this.biDataStructService.findAll(metaId);
