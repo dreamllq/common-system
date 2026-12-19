@@ -11,7 +11,7 @@ export class MallGoodRelationGetWidthFilter {
   @IsOptional()
   @IsString()
     goodId: string;
-  @ApiProperty({ type: MallGoodRelationTypeEnum })
+  @ApiProperty({ enum: MallGoodRelationTypeEnum, enumName: 'MallGoodRelationTypeEnum' })
   @IsOptional()
   @IsEnum(MallGoodRelationTypeEnum)
     type: MallGoodRelationTypeEnum;

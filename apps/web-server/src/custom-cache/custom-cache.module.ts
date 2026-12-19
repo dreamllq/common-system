@@ -1,6 +1,7 @@
 import { CustomCacheService } from './custom-cache.service';
 import { redisStore } from 'cache-manager-redis-store';
-import { CacheModule, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
+import { CacheModule } from '@nestjs/cache-manager';
 
 @Module({
   imports: [

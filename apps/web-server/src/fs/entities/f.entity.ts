@@ -24,8 +24,7 @@ export class F {
 
   @ApiProperty({
     description: '路径类型',
-    type: 'enum',
-    enum: PathType,
+        enum: PathType,
     enumName: 'PathType' 
   })
   @Column({

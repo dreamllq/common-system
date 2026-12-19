@@ -31,8 +31,7 @@ export class CreateAiAliyunOcrDto {
 
   @ApiProperty({
     description: '操作方法',
-    type: 'enum',
-    enum: OcrOperates,
+        enum: OcrOperates,
     enumName: 'AliyunOcrOperates'
   })
   @IsNotEmpty()
