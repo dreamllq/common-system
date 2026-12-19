@@ -27,3 +27,4 @@ npm-debug.log*
 
 # local tooling indexes
 .codegraph/
+apps/web-e2e/.auth/

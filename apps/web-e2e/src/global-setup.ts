@@ -1,5 +1,9 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { request } from '@playwright/test';
 import { e2eEnv } from './config/env';
+
+const authStateFile = path.resolve(import.meta.dirname, '../.auth/admin.json');
 
 export default async function globalSetup() {
   const api = await request.newContext({ baseURL: e2eEnv.apiUrl });
@@ -31,5 +35,18 @@ export default async function globalSetup() {
     throw new Error(`seed: unable to name the admin user (${update.status()} ${await update.text()})`);
   }
 
+  mkdirSync(path.dirname(authStateFile), { recursive: true });
+  writeFileSync(authStateFile, JSON.stringify({
+    cookies: [],
+    origins: [
+      {
+        origin: e2eEnv.webUrl,
+        localStorage: [{ name: 'token', value: token }]
+      }
+    ]
+  }));
+
   await api.dispose();
 }
+
+export { authStateFile };
