@@ -1,9 +1,42 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { request } from '@playwright/test';
-import { e2eEnv } from './config/env';
+import { request, type APIRequestContext } from '@playwright/test';
+import { e2eEnv, wechatAccount } from './config/env';
 
 const authStateFile = path.resolve(import.meta.dirname, '../.auth/admin.json');
+
+async function ensureWechatOfficialAccount(api: APIRequestContext, headers: Record<string, string>) {
+  const listApps = async () => ((await (await api.get('/api/weixin', { headers })).json()).data as { id: string; appid: string }[]);
+
+  let app = (await listApps()).find(item => item.appid === wechatAccount.appid);
+  if (!app) {
+    const created = await api.post('/api/weixin', {
+      headers,
+      data: { name: wechatAccount.name, appid: wechatAccount.appid, appSecret: wechatAccount.appSecret, appType: 'official_account' }
+    });
+    if (!created.ok()) {
+      throw new Error(`seed: unable to create the wechat app (${created.status()} ${await created.text()})`);
+    }
+    app = (await listApps()).find(item => item.appid === wechatAccount.appid);
+  }
+  if (!app) {
+    throw new Error(`seed: the wechat app ${wechatAccount.appid} is missing after creation`);
+  }
+
+  const loaded = await api.get(`/api/weixin/official-account-config/weixin/${app.id}`, { headers });
+  if (!loaded.ok()) {
+    throw new Error(`seed: unable to load the official account config (${loaded.status()} ${await loaded.text()})`);
+  }
+  const config = (await loaded.json()).data as { id: string };
+
+  const updated = await api.put(`/api/weixin/official-account-config/${config.id}`, {
+    headers,
+    data: { token: wechatAccount.notifyToken, encodingAesKey: wechatAccount.encodingAesKey, checkSignature: true }
+  });
+  if (!updated.ok()) {
+    throw new Error(`seed: unable to configure the official account (${updated.status()} ${await updated.text()})`);
+  }
+}
 
 export default async function globalSetup() {
   const api = await request.newContext({ baseURL: e2eEnv.apiUrl });
@@ -34,6 +67,8 @@ export default async function globalSetup() {
   if (!update.ok()) {
     throw new Error(`seed: unable to name the admin user (${update.status()} ${await update.text()})`);
   }
+
+  await ensureWechatOfficialAccount(api, headers);
 
   mkdirSync(path.dirname(authStateFile), { recursive: true });
   writeFileSync(authStateFile, JSON.stringify({

@@ -7,6 +7,14 @@ export const e2eEnv = {
   adminNickName: 'E2E Admin'
 };
 
+export const wechatAccount = {
+  name: 'E2E 公众号',
+  appid: 'wx-e2e-official-account',
+  appSecret: 'e2e-only-app-secret',
+  notifyToken: 'e2e-only-notify-token',
+  encodingAesKey: Buffer.alloc(32, 1).toString('base64').slice(0, 43)
+};
+
 export const serverEnv: Record<string, string> = {
   NODE_ENV: 'test',
   LWS_MYSQL_HOST: '127.0.0.1',

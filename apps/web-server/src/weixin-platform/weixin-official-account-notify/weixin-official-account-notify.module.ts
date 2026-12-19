@@ -4,7 +4,7 @@ import { WeixinOfficialAccountNotifyController } from './weixin-official-account
 import { WeixinModule } from 'src/weixin/weixin.module';
 import { CustomCacheModule } from 'src/custom-cache/custom-cache.module';
 import { WeixinOfficialAccountModule } from '../weixin-official-account/weixin-official-account.module';
-import { WeixinOfficialAccountNotifyMiddleware } from './weixin-official-account-notify.middleware';
+import { WECHAT_NOTIFY_BODY_PARSER, WeixinOfficialAccountNotifyMiddleware } from './weixin-official-account-notify.middleware';
 
 @Module({
   imports: [
@@ -18,7 +18,7 @@ import { WeixinOfficialAccountNotifyMiddleware } from './weixin-official-account
 export class WeixinOfficialAccountNotifyModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply(WeixinOfficialAccountNotifyMiddleware)
+      .apply(WECHAT_NOTIFY_BODY_PARSER, WeixinOfficialAccountNotifyMiddleware)
       .forRoutes(WeixinOfficialAccountNotifyController);
   }
 }

@@ -20,9 +20,7 @@ export class WeixinOfficialAccountConfigService {
   async getAndCreateByWeixin(weixinId) {
     const res = await this.weixinOfficialAccountConfigRepository.findOne({ where: { weixin: { id: weixinId } } });
     if (res === null) {
-      const config = new WeixinOfficialAccountConfig();
-      await this.weixinOfficialAccountConfigRepository.insert({ weixin: { id: weixinId } });
-      return config;
+      return this.weixinOfficialAccountConfigRepository.save(this.weixinOfficialAccountConfigRepository.create({ weixin: { id: weixinId } }));
     } else {
       return res;
     }

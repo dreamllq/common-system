@@ -1,40 +1,22 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { CustomCacheService } from 'src/custom-cache/custom-cache.service';
-import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinService } from 'src/weixin/weixin.service';
-import OAuth from 'co-wechat-oauth';
+import { WECHAT_TOKEN_TTL_IN_SECONDS, WechatOAuthCacheStore } from '../wechat-open-api/wechat-cache.store';
+import { WechatOpenApiClient } from '../wechat-open-api/wechat-open-api.client';
 
 @Injectable()
 export class WeixinOfficialAccountOauthService {
   private readonly logger = new Logger('WeixinOfficialAccountOauthService');
   constructor(
     private readonly weixinService: WeixinService,
-    private readonly weixinOfficialAccountConfigService: WeixinOfficialAccountConfigService,
     private readonly cacheService: CustomCacheService
   ) {}
 
-  async set(key, value, ttl?: number) {
-    return await this.cacheService.set(key, JSON.stringify(value), ttl);
-  }
-
-  async get(key) {
-    const value = await this.cacheService.get(key);
-    try {
-      return JSON.parse(value);
-    } catch (e) {
-      return undefined;
-    }
-  }
-
   async getClientByAppid(appid) {
     const weixin = await this.weixinService.findByAppid(appid);
-    const client = new OAuth(
-      weixin.appid, 
-      weixin.appSecret, 
-      (openid) => this.get(`weixin:${appid}:oauth_openid:${openid}:official_account:access_token`), 
-      (openid, token) => this.set(`weixin:${appid}:oauth_openid:${openid}:official_account:access_token`, token, 60 * 60 * 2)
-    );
-    return client;
+    return new WechatOpenApiClient(weixin.appid, weixin.appSecret, {
+      oauthTokenStore: new WechatOAuthCacheStore(this.cacheService, `weixin:${appid}:oauth_openid`, WECHAT_TOKEN_TTL_IN_SECONDS)
+    });
   }
 
   async snsUserInfoUrl(appid, redirectUrl) {
@@ -49,17 +31,17 @@ export class WeixinOfficialAccountOauthService {
 
   async getOpenidAndUnionidByCode(appid, code) {
     const client = await this.getClientByAppid(appid);
-    const token = await client.getAccessToken(code);
-    this.logger.log(`[getOpenidAndUnionidByCode] ${JSON.stringify(token)}`);
+    const token = await client.getOAuthAccessToken(code);
+    this.logger.log(`[getOpenidAndUnionidByCode] appid=${appid} openid=${token.data.openid} unionid=${token.data.unionid ? 'present' : 'absent'}`);
     const { unionid, openid } = token.data;
     return {
       unionid,
-      openid 
+      openid
     };
   }
 
   async getUserInfoByOpenId(appid, openid) {
     const client = await this.getClientByAppid(appid);
-    return client.getUser(openid);
+    return client.getSnsUserInfo(openid);
   }
 }

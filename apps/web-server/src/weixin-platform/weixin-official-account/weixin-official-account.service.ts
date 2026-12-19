@@ -1,40 +1,22 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CustomCacheService } from 'src/custom-cache/custom-cache.service';
-import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinService } from 'src/weixin/weixin.service';
-import WechatAPI from 'co-wechat-api';
+import { WECHAT_TOKEN_TTL_IN_SECONDS, WechatCacheStore } from '../wechat-open-api/wechat-cache.store';
+import { WechatOpenApiClient } from '../wechat-open-api/wechat-open-api.client';
 
 @Injectable()
 export class WeixinOfficialAccountService {
-  private readonly logger = new Logger('WeixinOfficialAccountService');
   constructor(
     private readonly weixinService: WeixinService,
-    private readonly weixinOfficialAccountConfigService: WeixinOfficialAccountConfigService,
     private readonly cacheService: CustomCacheService
   ) {}
 
-  async set(key, value, ttl?: number) {
-    return await this.cacheService.set(key, JSON.stringify(value), ttl);
-  }
-
-  async get(key) {
-    const value = await this.cacheService.get(key);
-    try {
-      return JSON.parse(value);
-    } catch (e) {
-      return undefined;
-    }
-  }
-
   async getClientByAppid(appid) {
     const weixin = await this.weixinService.findByAppid(appid);
-    const client = new WechatAPI(
-      weixin.appid,
-      weixin.appSecret, 
-      () => this.get(`weixin:${appid}:official_account:access_token`), 
-      (token) => this.set(`weixin:${appid}:official_account:access_token`, token, 60 * 60 * 2)
-    );
-    return client;
+    return new WechatOpenApiClient(weixin.appid, weixin.appSecret, {
+      tokenStore: new WechatCacheStore(this.cacheService, `weixin:${appid}:official_account:access_token`, WECHAT_TOKEN_TTL_IN_SECONDS),
+      ticketStore: new WechatCacheStore(this.cacheService, `weixin:${appid}:official_account:jsapi_ticket`, WECHAT_TOKEN_TTL_IN_SECONDS)
+    });
   }
 
   async getAccessToken(appid) {
@@ -47,7 +29,7 @@ export class WeixinOfficialAccountService {
     return client.getJsConfig({
       debug,
       url,
-      jsApiList 
+      jsApiList
     });
   }
 

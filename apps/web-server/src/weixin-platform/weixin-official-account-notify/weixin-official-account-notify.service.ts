@@ -3,7 +3,7 @@ import { EventTypeEventEnum, MsgTypeEnum, SubscribeNotify, UnsubscribeNotify } f
 import { WeixinService } from 'src/weixin/weixin.service';
 import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinOfficialAccountService } from '../weixin-official-account/weixin-official-account.service';
-import wechat from 'wechat';
+import { attachReply, readWechatMessage, WechatReplyResponse } from './wechat-message';
 
 @Injectable()
 export class WeixinOfficialAccountNotifyService {
@@ -16,27 +16,28 @@ export class WeixinOfficialAccountNotifyService {
     private readonly weixinService : WeixinService
   ) {}
 
-  async notifyHandle(appid, req, res) {
+  async notifyHandle(appid, req, res: WechatReplyResponse) {
     const weixin = await this.weixinService.findByAppid(appid);
     const weixinOfficialAccountConfig = await this.weixinOfficialAccountConfigService.getByWeixinId(weixin.id);
-    return new Promise(resolve => {
-      wechat({
-        token: weixinOfficialAccountConfig.token,
-        appid: weixin.appid,
-        encodingAESKey: weixinOfficialAccountConfig.encodingAesKey,
-        checkSignature: weixinOfficialAccountConfig.checkSignature // 可选，默认为true。由于微信公众平台接口调试工具在明文模式下不发送签名，所以如要使用该测试工具，请将其设置为false
-      }, async (req, res) => {
-        this.logger.log(`notifyHandle weixin data: ${JSON.stringify(req.weixin)}`);
-        const msgType:MsgTypeEnum = req.weixin.MsgType;
-        if (msgType === MsgTypeEnum.Event) {
-          const result = await this.eventMessageHandle(appid, req.weixin);
-          res.reply(result);
-        } else {
-          res.reply('aa');
-        }
-        resolve(null);
-      })(req, res);
-    });
+    const context = await readWechatMessage({
+      token: weixinOfficialAccountConfig.token,
+      appid: weixin.appid,
+      encodingAESKey: weixinOfficialAccountConfig.encodingAesKey,
+      // 由于微信公众平台接口调试工具在明文模式下不发送签名，所以如要使用该测试工具，请将其设置为false
+      checkSignature: weixinOfficialAccountConfig.checkSignature
+    }, req, res);
+    if (!context) {
+      return;
+    }
+    const data = context.message;
+    this.logger.log(`notifyHandle weixin data: ${JSON.stringify(data)}`);
+    attachReply(res, context);
+    const msgType:MsgTypeEnum = data.MsgType as MsgTypeEnum;
+    if (msgType === MsgTypeEnum.Event) {
+      res.reply((await this.eventMessageHandle(appid, data)) as string);
+    } else {
+      res.reply('aa');
+    }
   }
 
   private textMessageHandle(appid, data) {}
@@ -53,16 +54,16 @@ export class WeixinOfficialAccountNotifyService {
 
   private linkMessageHandle(appid, data) {}
 
-  private async eventMessageHandle(appid, data: SubscribeNotify | UnsubscribeNotify) {
+  private async eventMessageHandle(appid, data): Promise<string | void> {
     const event = data.Event;
     if (event === EventTypeEventEnum.Subscribe) {
-      return await this.eventSubscribeMessageHandle(appid, data);
+      return this.eventSubscribeMessageHandle(appid, data as SubscribeNotify);
     } else if (event === EventTypeEventEnum.Unsubscribe) {
-      return await this.eventUnsubscribeMessageHandle(appid, data);
+      return this.eventUnsubscribeMessageHandle(appid, data as UnsubscribeNotify);
     }
   }
 
-  private async eventSubscribeMessageHandle(appid, data: SubscribeNotify) {
+  private async eventSubscribeMessageHandle(appid, data: SubscribeNotify): Promise<string | undefined> {
     const client = await this.weixinOfficialAccountService.getClientByAppid(appid);
     const userInfo = await client.getUser(data.FromUserName);
     this.logger.log(`eventSubscribeMessageHandle user data: ${JSON.stringify(userInfo)}`);
@@ -70,9 +71,7 @@ export class WeixinOfficialAccountNotifyService {
     return 'hello';
   }
 
-  private async eventUnsubscribeMessageHandle(appid, data: UnsubscribeNotify) {
-    // await this.wechatUserService.removeByOpenid(data.FromUserName);
-  }
+  private eventUnsubscribeMessageHandle(appid, data: UnsubscribeNotify) {}
 
   private eventScanMessageHandle(data) {}
 

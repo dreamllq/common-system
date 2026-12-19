@@ -1,45 +1,26 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { CustomCacheService } from 'src/custom-cache/custom-cache.service';
-import { WeixinOfficialAccountConfigService } from 'src/weixin/weixin-official-account-config/weixin-official-account-config.service';
 import { WeixinService } from 'src/weixin/weixin.service';
-import WechatAPI from 'co-wechat-api';
-import { postJSON, handleRes } from './util';
-import * as CryptoJS from 'crypto-js';
+import { createHmac } from 'crypto';
+import { WECHAT_TOKEN_TTL_IN_SECONDS, WechatCacheStore } from '../wechat-open-api/wechat-cache.store';
+import { WechatOpenApiClient } from '../wechat-open-api/wechat-open-api.client';
 
 @Injectable()
 export class WeixinMiniProgramService {
   private readonly logger = new Logger('WeixinMiniProgramService');
   constructor(
     private readonly weixinService: WeixinService,
-    private readonly weixinOfficialAccountConfigService: WeixinOfficialAccountConfigService,
     private readonly cacheService: CustomCacheService
   ) {}
 
-  async set(key, value, ttl?: number) {
-    return await this.cacheService.set(key, JSON.stringify(value), ttl);
-  }
-
-  async get(key) {
-    const value = await this.cacheService.get(key);
-    try {
-      return JSON.parse(value);
-    } catch (e) {
-      return undefined;
-    }
-  }
-
   async getClientByAppid(appid) {
     const weixin = await this.weixinService.findByAppid(appid);
-    const client = new WechatAPI(
-      weixin.appid,
-      weixin.appSecret, 
-      () => this.get(`weixin:${appid}:mp:access_token`), 
-      (token) => this.set(`weixin:${appid}:mp:access_token`, token, 60 * 60 * 2)
-    );
-    return client;
+    return new WechatOpenApiClient(weixin.appid, weixin.appSecret, {
+      tokenStore: new WechatCacheStore(this.cacheService, `weixin:${appid}:mp:access_token`, WECHAT_TOKEN_TTL_IN_SECONDS)
+    });
   }
 
-  async code2Session(appid, code): Promise<{openid: string, unionid: string, session_key: string}> {
+  async code2Session(appid, code): Promise<{openid: string, unionid?: string, session_key?: string}> {
     const client = await this.getClientByAppid(appid);
     const res = await client.code2Session(code);
     this.logger.log(`[code2Session] appid=${appid} openid=${res.openid} unionid=${res.unionid ? 'present' : 'absent'} session_key=${res.session_key ? 'present' : 'absent'}`);
@@ -53,26 +34,20 @@ export class WeixinMiniProgramService {
 
   async getPhoneNumber(appid, code) : Promise<{phoneNumber:string}> {
     const client = await this.getClientByAppid(appid);
-    const { accessToken } = await client.ensureAccessToken();
-    const url = `https://api.weixin.qq.com/wxa/business/getuserphonenumber?access_token=${accessToken}`;
-    const res = await client.request(url, postJSON({ code }));
-    handleRes(res);
+    const res = await client.post('/wxa/business/getuserphonenumber', { code });
     return res.phone_info;
   }
 
   async getUserEncryptKey(appid, openid, sessionKey) {
     const client = await this.getClientByAppid(appid);
-    const { accessToken } = await client.ensureAccessToken();
-    const url = `https://api.weixin.qq.com/wxa/business/getuserencryptkey?access_token=${accessToken}`;
     const opts = {
       openid: openid,
-      signature: CryptoJS.HmacSHA256('', sessionKey).toString(),
+      signature: createHmac('sha256', sessionKey).update('').digest('hex'),
       sig_method: 'hmac_sha256'
     };
     this.logger.log(`[getUserEncryptKey] openid=${openid}`);
     this.logger.log(`[getUserEncryptKey] opts=${JSON.stringify({ ...opts, signature: 'present' })}`);
-    const res = await client.request(url, postJSON(opts));
-    handleRes(res);
+    const res = await client.post('/wxa/business/getuserencryptkey', opts);
     return res.key_info_list;
   }
 
@@ -86,25 +61,17 @@ export class WeixinMiniProgramService {
     line_color = {
       'r': 0,
       'g': 0,
-      'b': 0 
+      'b': 0
     },
     is_hyaline = false
   }) {
     const client = await this.getClientByAppid(appid);
-    const { accessToken } = await client.ensureAccessToken();
-    const url = `https://api.weixin.qq.com/wxa/getwxacode?access_token=${accessToken}`;
-    const opts = {
+    return client.post('/wxa/getwxacode', {
       path,
       width,
       auto_color,
       line_color,
       is_hyaline
-    };
-    const res = await client.request(url, postJSON(opts));
-    handleRes(res);
-    return {
-      'contentType': res.contentType,
-      'buffer': res.buffer
-    };
+    });
   }
 }
