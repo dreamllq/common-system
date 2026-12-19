@@ -16,12 +16,12 @@
     ],
     "skipLibCheck": true,
     "noEmit": true,
-    "baseUrl": ".",
+    "noUncheckedSideEffectImports": false,
     "paths": {
       "@/*": [
-        "src/*",
-        "src/*.vue",
-        "src/*/index.vue"
+        "./src/*",
+        "./src/*.vue",
+        "./src/*/index.vue"
       ]
     },
   },
