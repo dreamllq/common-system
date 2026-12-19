@@ -1,28 +1,41 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 import { User } from 'src/users/user.entity';
-import { UsersService } from 'src/users/users.service';
-import { CreateSuperAdminDto } from './dtos/create-cuper-admin.dto';
+import { Password } from 'src/users/password.entity';
+import { hashPassword } from 'src/common/password-hash';
+
+export type CreateSuperAdminOptions = {
+  username: string;
+  password: string;
+};
 
 @Injectable()
 export class InitializationService {
-  constructor(private readonly userService: UsersService) {}
+  constructor(private readonly dataSource: DataSource) {}
 
-  async createSuperAdmin(user: CreateSuperAdminDto): Promise<void> {
-    const superAdmin: User = await this.userService.findSuperAdmin();
-    if (superAdmin === null) {
-      await this.userService.create({
-        username: user.username,
-        password: user.password,
-        isSuper: true,
-        nickname: '超级管理员'
+  async createSuperAdmin(user: CreateSuperAdminOptions): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const existing = await manager.getRepository(User).findOne({
+        where: { isSuper: true },
+        lock: { mode: 'pessimistic_write' }
       });
-    } else {
-      throw new HttpException({
-        message: '超级管理员已存在，无法再次添加',
-        code: 10001 
-      }, HttpStatus.BAD_REQUEST);
-    }
+      if (existing) {
+        throw new HttpException({
+          message: '超级管理员已存在，无法再次添加',
+          code: 10001
+        }, HttpStatus.BAD_REQUEST);
+      }
 
-    return;
+      const password = new Password();
+      password.password = await hashPassword(user.password);
+      await manager.getRepository(Password).save(password);
+
+      const superAdmin = new User();
+      superAdmin.username = user.username;
+      superAdmin.nickName = '超级管理员';
+      superAdmin.password = password;
+      superAdmin.isSuper = true;
+      await manager.getRepository(User).save(superAdmin);
+    });
   }
 }

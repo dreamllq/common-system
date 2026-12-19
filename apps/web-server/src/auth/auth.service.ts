@@ -6,24 +6,35 @@ import { CustomCacheService } from 'src/custom-cache/custom-cache.service';
 import { v4 as uuidv4 } from 'uuid';
 import { SmsTypeEnum } from 'src/sms/types';
 import { WeixinMiniProgramService } from 'src/weixin-platform/weixin-mini-program/weixin-mini-program.service';
+import { needsRehash, verifyPassword } from 'src/common/password-hash';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly usersService: UsersService, 
+    private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly smsService: SmsService,
     private readonly cacheService: CustomCacheService,
     private readonly weixinMiniProgramService: WeixinMiniProgramService
   ) {}
 
-  async validateUser(username: string, pass: string): Promise<any> {
+  async validateUser(username: string, presented: string): Promise<any> {
     const user = await this.usersService.findUserByName(username, { password: true });
-    if (user && user.password.password === pass) {
-      const { password, ...result } = user;
-      return result;
+    if (!user?.password?.password) {
+      return null;
     }
-    return null;
+
+    const matched = await verifyPassword(user.password.password, presented);
+    if (!matched) {
+      return null;
+    }
+
+    if (needsRehash(user.password.password)) {
+      await this.usersService.rehashPassword(user.id, user.password.id, presented);
+    }
+
+    const { password, ...result } = user;
+    return result;
   }
 
   verify(token) {
@@ -66,7 +77,7 @@ export class AuthService {
     const userId = await this.cacheService.get(`auth:${code}`);
     await this.cacheService.del(`auth:${code}`);
     return userId;
-  } 
+  }
 
   async loginByCode(code) {
     const userId = await this.getAndCheckAuthCode(code);

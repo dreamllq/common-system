@@ -5,7 +5,6 @@ import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
 import { Password } from './password.entity';
 import { RolesModule } from 'src/roles/roles.module';
-import { AddressModule } from 'src/address/address.module';
 import { SmsModule } from 'src/sms/sms.module';
 import { WeixinMiniProgramModule } from 'src/weixin-platform/weixin-mini-program/weixin-mini-program.module';
 import { WeixinPlatformUserModule } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.module';
@@ -15,7 +14,6 @@ import { WeixinPlatformUserModule } from 'src/weixin-platform/weixin-platform-us
     TypeOrmModule.forFeature([User, Password]),
     RolesModule,
     WeixinPlatformUserModule,
-    AddressModule,
     SmsModule,
     WeixinMiniProgramModule
   ],

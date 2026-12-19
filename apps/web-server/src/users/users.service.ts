@@ -1,15 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { IPaginationOptions, IPaginationResult } from 'src/types';
 import { FindOptionsRelations, Like, Repository } from 'typeorm';
 import { Password } from './password.entity';
 import { User } from './user.entity';
 import { RolesService } from 'src/roles/roles.service';
-import { AddressService } from 'src/address/address.service';
 import { SmsService } from 'src/sms/sms.service';
 import { SmsTypeEnum } from 'src/sms/types';
 import { WeixinMiniProgramService } from 'src/weixin-platform/weixin-mini-program/weixin-mini-program.service';
 import { WeixinPlatformUserService } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.service';
+import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.entity';
+import { Address } from 'src/address/address.entity';
+import { hashPassword } from 'src/common/password-hash';
 
 @Injectable()
 export class UsersService {
@@ -20,9 +23,9 @@ export class UsersService {
     private passwordRepository: Repository<Password>,
     private readonly rolesService: RolesService,
     private readonly weixinPlatformUserService: WeixinPlatformUserService,
-    private readonly addressService: AddressService,
     private readonly smsService: SmsService,
-    private readonly weixinMiniProgramService: WeixinMiniProgramService
+    private readonly weixinMiniProgramService: WeixinMiniProgramService,
+    private readonly dataSource: DataSource
   ) {}
 
   findAll(): Promise<User[]> {
@@ -36,67 +39,93 @@ export class UsersService {
     });
   }
 
+  isSuper(userId: string): Promise<boolean> {
+    return this.usersRepository.findOneBy({ id: userId, isSuper: true }).then(user => user !== null);
+  }
+
+  async rehashPassword(userId: string, passwordId: string, plain: string) {
+    await this.passwordRepository.update(passwordId, { password: await hashPassword(plain) });
+  }
+
   async remove(id) {
-    const user = await this.usersRepository.findOne({
-      where: { id },
-      relations: {
-        addresses: true,
-        weixinPlatformUsers: true,
-        password: true
+    await this.dataSource.transaction(async (manager) => {
+      const userRepository = manager.getRepository(User);
+      const user = await userRepository.findOne({
+        where: { id },
+        relations: {
+          addresses: true,
+          weixinPlatformUsers: true,
+          password: true
+        }
+      });
+      if (!user) {
+        throw new HttpException({ message: '用户不存在' }, HttpStatus.BAD_REQUEST);
+      }
+      if (user.isSuper) {
+        throw new HttpException({ message: '不能删除超级管理员账号' }, HttpStatus.FORBIDDEN);
+      }
+
+      const addressIds = user.addresses.map(item => item.id);
+      if (addressIds.length > 0) {
+        await manager.getRepository(Address).delete(addressIds);
+      }
+
+      const weixinPlatformUserIds = user.weixinPlatformUsers.map(item => item.id);
+      if (weixinPlatformUserIds.length > 0) {
+        await manager.getRepository(WeixinPlatformUser).delete(weixinPlatformUserIds);
+      }
+
+      await userRepository.delete({
+        id: id,
+        isSuper: false
+      });
+
+      if (user.password) {
+        await manager.getRepository(Password).delete(user.password.id);
       }
     });
-    const addressIds = user.addresses.map(item => item.id);
-    if (addressIds.length > 0) {
-      await this.addressService.remove(addressIds);
-    }
-    
-    const weixinPlatformUserIds = user.weixinPlatformUsers.map(item => item.id);
-    if (weixinPlatformUserIds.length > 0) {
-      await this.weixinPlatformUserService.remove(weixinPlatformUserIds);
-    }
-
-    await this.usersRepository.delete({
-      id: id,
-      isSuper: false 
-    });
-    if (user.password) {
-      await this.passwordRepository.delete(user.password.id);
-    }
   }
 
   async create(userOption) {
     const roles = await this.rolesService.findByIds(userOption.roleIds);
     const password = new Password();
-    password.password = userOption.password ?? null;
-    this.passwordRepository.save(password);
+    password.password = userOption.password ? await hashPassword(userOption.password) : null;
+    await this.passwordRepository.save(password);
 
     const user = new User();
     user.username = userOption.username ?? null;
     user.nickName = userOption.nickName ?? null;
     user.password = password;
-    user.isSuper = userOption.isSuper === true;
+    user.isSuper = false;
     user.roles = roles;
     user.mobile = userOption.mobile ?? null;
     user.headimg = userOption.headimg;
-    return this.usersRepository.save(user);
+    const saved = await this.usersRepository.save(user);
+    delete saved.password;
+    return saved;
   }
 
   async update(id, userOption) {
     const user = await this.usersRepository.findOne({
       where: { id },
-      relations: { roles: true } 
+      relations: { roles: true }
     });
+    if (!user) {
+      throw new HttpException({ message: '用户不存在' }, HttpStatus.BAD_REQUEST);
+    }
     const roles = await this.rolesService.findByIds(userOption.roleIds);
     user.roles = roles;
     user.mobile = userOption.mobile ?? null;
     user.username = userOption.username ?? null;
     user.nickName = userOption.nickName ?? null;
     user.headimg = userOption.headimg;
-    return this.usersRepository.save(user);
+    const saved = await this.usersRepository.save(user);
+    delete saved.password;
+    return saved;
   }
 
   findUserByName(username: string, relations?:FindOptionsRelations<User>): Promise<User | undefined> {
-    return this.usersRepository.findOne({ 
+    return this.usersRepository.findOne({
       where: { username },
       relations: relations
     });
@@ -116,7 +145,7 @@ export class UsersService {
     });
     return {
       list,
-      count 
+      count
     };
   }
 
@@ -170,11 +199,16 @@ export class UsersService {
 
   async bindUsername(id, username, password) {
     const user = await this.usersRepository.findOneBy({ id });
+    if (!user) {
+      throw new HttpException({ message: '用户不存在' }, HttpStatus.BAD_REQUEST);
+    }
     const pw = new Password();
-    pw.password = password;
+    pw.password = await hashPassword(password);
     await this.passwordRepository.save(pw);
     user.username = username;
     user.password = pw;
-    return this.usersRepository.save(user);
+    const saved = await this.usersRepository.save(user);
+    delete saved.password;
+    return saved;
   }
 }
