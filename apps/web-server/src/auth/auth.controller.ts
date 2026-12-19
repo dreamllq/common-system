@@ -9,6 +9,7 @@ import { LoginByWeixinDto } from './dtos/login-by-weixin.dto';
 import { LoginDto } from './dtos/login.dto';
 import { AuthLoginSuccessResponse } from './responses/login.res';
 import { AuthVerifyResponse } from './responses/verify.res';
+import { Public } from 'src/common/decorators/public.decorator';
 import { SuccessResult } from 'src/common-model';
 
 
@@ -24,6 +25,7 @@ export class AuthController {
     operationId: 'verify' 
   })
   @ApiOkResponse({ type: AuthVerifyResponse })
+  @Public()
   @Get('verify')
   verify(@Req() req: Request) {
     const authorization = req.headers['authorization'];
@@ -41,7 +43,6 @@ export class AuthController {
     operationId: 'cancellation' 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete('cancellation')
   cancellation(@Req() req) {
     return this.authService.cancellation(req.user.id);
@@ -55,6 +56,7 @@ export class AuthController {
   @ApiBody({ type: LoginDto })
   @ApiOkResponse({ type: AuthLoginSuccessResponse })
   @UseGuards(AuthGuard('local'))
+  @Public()
   @Post('login')
   async login(@Request() req) {
     return this.authService.login(req.user);
@@ -65,6 +67,7 @@ export class AuthController {
     operationId: 'loginBySmsCode' 
   })
   @ApiOkResponse({ type: AuthLoginSuccessResponse })
+  @Public()
   @Post('loginBySmsCode')
   async loginBySmsCode(@Body() loginDto: LoginBySmsCodeDto) {
     return this.authService.loginBySmsCode(loginDto.mobile, loginDto.code);
@@ -75,6 +78,7 @@ export class AuthController {
     operationId: 'loginByWeixin' 
   })
   @ApiOkResponse({ type: AuthLoginSuccessResponse })
+  @Public()
   @Post('loginByWeixin')
   async loginByWeixin(@Body() loginDto: LoginByWeixinDto) {
     return this.authService.loginByWeixin(loginDto);
@@ -85,6 +89,7 @@ export class AuthController {
     operationId: 'loginByWeixinMobile' 
   })
   @ApiOkResponse({ type: AuthLoginSuccessResponse })
+  @Public()
   @Post('loginByWeixinMobile')
   async loginByWeixinMobile(@Body() loginDto: LoginByWeixinDto) {
     return this.authService.loginByWeixinMobile(loginDto);
@@ -94,6 +99,7 @@ export class AuthController {
     summary: '类似oauth2的code登录',
     operationId: 'loginByCode' 
   })
+  @Public()
   @Post('loginByCode')
   loginByCode(@Body() loginDto: LoginByCodeDto) {
     return this.authService.loginByCode(loginDto.code);
@@ -103,7 +109,6 @@ export class AuthController {
     summary: '生成登录code',
     operationId: 'generateLoginCode' 
   })
-  @UseGuards(AuthGuard('jwt'))
   @Get('authenticate')
   generateLoginCode(@Request() req) {
     return this.authService.generateAuthCode(req.user.id);

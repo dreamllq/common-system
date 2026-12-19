@@ -1,24 +1,24 @@
-import { Injectable, NestInterceptor, CallHandler, ExecutionContext, Logger } from '@nestjs/common';
+import { CallHandler, ExecutionContext, Injectable, Logger, NestInterceptor } from '@nestjs/common';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
 @Injectable()
 export class TransformInterceptor implements NestInterceptor {
   private readonly logger = new Logger('TransformInterceptor');
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
 
+  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const ctx = context.switchToHttp();
     const request = ctx.getRequest<Request>();
-    this.logger.log(`[req]url: ${request.url} body:${JSON.stringify(request.body)}`);
+    const start = Date.now();
+    this.logger.log(`[req] ${request.method} ${request.url}`);
     return next.handle().pipe(
       map((data) => {
-        const returnData = {
+        this.logger.log(`[res] ${request.method} ${request.url} ${Date.now() - start}ms`);
+        return {
           data,
           code: 200,
           message: '请求成功'
         };
-        this.logger.log(`[res]url: ${request.url} data:${JSON.stringify(data)}`);
-        return returnData;
       }),
     );
   }

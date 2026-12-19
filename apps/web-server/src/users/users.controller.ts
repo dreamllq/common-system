@@ -1,5 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Session, UseGuards, UseInterceptors, Request, Req } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Session, UseInterceptors, Request, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { DeleteSuccessResult, InsertSuccessResult, SuccessResult, UpdateSuccessResult } from 'src/common-model';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
@@ -14,6 +13,7 @@ import { User } from './user.entity';
 import { UsersService } from './users.service';
 import { UsersBindWeixinDto } from './dtos/bind-weixin.dto';
 import { UsersBindMobileDto } from './dtos/bind-mobile.dto';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { UsersBindUsernameDto } from './dtos/bind-username.dto';
 
 @ApiTags('users')
@@ -27,7 +27,7 @@ export class UsersController {
     operationId: 'getAll' 
   })
   @ApiOkResponse({ type: UserGetAllSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('users_read')
   @Get()
   async findAll() {
     return await this.userService.findAll(); 
@@ -38,7 +38,7 @@ export class UsersController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: UsersPaginateSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('users_read')
   @Get('page')
   async paginate(@Query() usersPaginateDto: UsersPaginateDto): Promise<IPaginationResult<User>> {
     return this.userService.paginate({
@@ -52,7 +52,7 @@ export class UsersController {
     operationId: 'create' 
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('users_create')
   @Post()
   create(@Body() createUsersDto: CreateUsersDto) {
     return this.userService.create(createUsersDto);
@@ -64,7 +64,7 @@ export class UsersController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('users_delete')
   @Delete(':id')
   async remove(@Param('id') id) {
     return this.userService.remove(id);
@@ -76,7 +76,7 @@ export class UsersController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UserGetSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('users_read')
   @Get(':id')
   get(@Param('id') id):Promise<User> {
     return this.userService.findOne(id);
@@ -89,7 +89,7 @@ export class UsersController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('users_update')
   @Put(':id')
   async update(@Param('id') id, @Body() userUpdateDto:UserUpdateDto) {
     return this.userService.update(id, userUpdateDto);
@@ -100,7 +100,6 @@ export class UsersController {
     operationId: 'removeSession'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete('session')
   async removeSession(@Req() req) {
     return this.userService.remove(req.user.id);
@@ -111,7 +110,6 @@ export class UsersController {
     operationId: 'bindWeixinSession'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post('bindWeixinSession')
   bindWeixinSession(@Body() dto: UsersBindWeixinDto, @Req() req) {
     return this.userService.bindWeixin(req.user.id, dto.appid, dto.code);
@@ -122,7 +120,6 @@ export class UsersController {
     operationId: 'bindMobileSession'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post('bindMobileSession')
   bindMobileSession(@Body() dto: UsersBindMobileDto, @Req() req) {
     return this.userService.bindMobile(req.user.id, dto.mobile, dto.code);
@@ -133,7 +130,6 @@ export class UsersController {
     operationId: 'bindMpMobileSession'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post('bindMpMobileSession')
   bindMpMobileSession(@Body() dto: UsersBindWeixinDto, @Req() req) {
     return this.userService.bindMpMobile(req.user.id, dto.appid, dto.code);
@@ -145,7 +141,6 @@ export class UsersController {
     operationId: 'bindUsernameSession'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post('bindUsernameSession')
   bindUsernameSession(@Body() dto: UsersBindUsernameDto, @Req() req) {
     return this.userService.bindUsername(req.user.id, dto.username, dto.password);

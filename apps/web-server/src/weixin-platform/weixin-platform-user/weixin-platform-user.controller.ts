@@ -1,9 +1,9 @@
-import { Controller, Get, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, Query, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { WeixinPlatformUserService } from './weixin-platform-user.service';
 import { WeixinPlatformUserPaginateDto } from './dtos/paginate.dto';
-import { AuthGuard } from '@nestjs/passport';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { WeixinPlatformUserPaginateResponse } from './responses/paginate.res';
 
 @ApiTags('weixin-platform-user')
@@ -16,7 +16,7 @@ export class WeixinPlatformUserController {
 
   @ApiOperation({ operationId: 'paginate' })
   @ApiOkResponse({ type: WeixinPlatformUserPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_read')
   @Get('paginate')
   paginate(@Query() dto: WeixinPlatformUserPaginateDto) {
     return this.weixinPlatformUserService.paginate(dto);

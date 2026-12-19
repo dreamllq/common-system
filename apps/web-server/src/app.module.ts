@@ -37,20 +37,21 @@ import { WsMessageModule } from './ws/ws-message/ws-message.module';
 import { SmsMessageChannelQueueModule } from './message-channel/sms-message-channel-queue/sms-message-channel-queue.module';
 import { WxMessageChannelQueueModule } from './message-channel/wx-message-channel-queue/wx-message-channel-queue.module';
 import { DepartmentModule } from './department/department.module';
-import { LogModule } from './log/log.module';
+import { AuditModule } from './audit/audit.module';
 import { AiModule } from './ai/ai.module';
 import { FsModule } from './fs/fs.module';
 import { BiModule } from './bi/bi.module';
-import { envValidationSchema } from './config/env.validation';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from './auth/guards/permissions.guard';
+import { AuditInterceptor } from './audit/audit.interceptor';
 
 @Module({
   imports: [
     EventEmitterModule.forRoot(),
-    ConfigModule.forRoot({
-      isGlobal: true,
-      validationSchema: envValidationSchema,
-      validationOptions: { abortEarly: false }
-    }),
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
       useFactory: () => ({
         type: 'mysql',
@@ -65,9 +66,6 @@ import { envValidationSchema } from './config/env.validation';
         logging: ['error', 'warn'],
         maxQueryExecutionTime: 1000,
         logger: 'simple-console'
-        // type: 'sqljs',
-        // autoSave: true,
-        // location: resolve('sqljs/a') 
       })
     }),
     BullModule.forRoot({
@@ -77,6 +75,13 @@ import { envValidationSchema } from './config/env.validation';
         db: Number(process.env.LWS_REDIS_DB)
       }
     }),
+    ThrottlerModule.forRoot([
+      {
+        name: 'default',
+        ttl: 60_000,
+        limit: 300
+      }
+    ]),
     ScheduleModule.forRoot(),
     AuthModule,
     UsersModule,
@@ -109,12 +114,30 @@ import { envValidationSchema } from './config/env.validation';
     WxMessageChannelModule,
     WxMessageChannelQueueModule,
     DepartmentModule,
-    LogModule,
+    AuditModule,
     AiModule,
     FsModule,
     BiModule
   ],
   controllers: [AppController],
-  providers: [AppService]
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionsGuard
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: AuditInterceptor
+    }
+  ]
 })
 export class AppModule {}

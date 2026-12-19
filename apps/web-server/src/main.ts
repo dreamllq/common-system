@@ -1,47 +1,49 @@
-import 'dotenv/config';
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import helmet from 'helmet';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import * as session from 'express-session';
-import { HttpExceptionFilter } from './filters/http-exception.filter';
-// import { TransformInterceptor } from './interceptors/transform.interceptor';
-import { ValidationPipe } from './pipes/validate.pipe';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import RedisStore from 'connect-redis';
-import { createClient } from 'redis';
+import { AllExceptionsFilter } from './filters/all-exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // console.log(`redis://${process.env.LWS_REDIS_HOST}:${process.env.LWS_REDIS_PORT}`);
-  const redisClient = createClient({ url: `redis://${process.env.LWS_REDIS_HOST}:${process.env.LWS_REDIS_PORT}` });
-  redisClient.connect().catch(console.error);
-  const redisStore = new RedisStore({
-    client: redisClient,
-    prefix: 'session:',
-    ttl: 60 * 60 * 2
-  });
-  app.use(
-    session({
-      secret: 'my-secret',
-      resave: false,
-      saveUninitialized: false,
-      store: redisStore
-    }),
-  );
-  app.setGlobalPrefix('/api'); 
-  // 全局注册错误的过滤器
-  app.useGlobalFilters(new HttpExceptionFilter());
-  // 全局注册拦截器
-  // app.useGlobalInterceptors(new TransformInterceptor());
-  app.useGlobalPipes(new ValidationPipe());
 
-  const config = new DocumentBuilder()
-    .setTitle('server')
-    .setDescription('The server API description')
-    .setVersion('1.0')
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('swagger', app, document);
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+  const corsOrigins = (process.env.LWS_CORS_ORIGINS || '')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean);
+  if (corsOrigins.length > 0) {
+    app.enableCors({ origin: corsOrigins, credentials: true });
+  }
+
+  app.setGlobalPrefix('/api');
+  app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+
+  if (swaggerEnabled()) {
+    const config = new DocumentBuilder()
+      .setTitle('server')
+      .setDescription('The server API description')
+      .setVersion('1.0')
+      .build();
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('swagger', app, document);
+  }
 
   await app.listen(parseInt(process.env.LWS_PORT, 10) || 3000);
 }
+
+function swaggerEnabled() {
+  const flag = process.env.LWS_SWAGGER_ENABLED;
+  if (flag === '1') {
+    return true;
+  }
+  if (flag === '0') {
+    return false;
+  }
+  return process.env.NODE_ENV !== 'production';
+}
+
 bootstrap();

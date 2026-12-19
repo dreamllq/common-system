@@ -1,5 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SuccessResult } from 'src/common-model';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
@@ -10,6 +9,7 @@ import { WeixinGetSuccessResponse } from './responses/get.res';
 import { WeixinPaginateSuccessResponse } from './responses/paginate.res';
 import { WeixinService } from './weixin.service';
 import { WeixinGetAllResponse } from './responses/get-all.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { WeixinAppTypeEnum } from './weixin.type';
 
 @ApiTags('weixin')
@@ -29,7 +29,7 @@ export class WeixinController {
     enum: WeixinAppTypeEnum
   })
   @ApiOkResponse({ type: WeixinGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_read')
   @Get()
   getAll(@Query('type') type: WeixinAppTypeEnum) {
     return this.weixinService.find(type);
@@ -40,7 +40,7 @@ export class WeixinController {
     operationId: 'paginate' 
   })
   @ApiOkResponse({ type: WeixinPaginateSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_read')
   @Get('page')
   paginate(@Query() paginateDto: WeixinPaginateDto) {
     return this.weixinService.paginate({
@@ -54,7 +54,7 @@ export class WeixinController {
     operationId: 'create' 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_write')
   @Post()
   create(@Body() createDto: WeixinCreateDto) {
     return this.weixinService.create(createDto);
@@ -69,7 +69,7 @@ export class WeixinController {
     type: String 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_delete')
   @Delete(':id')
   remove(@Param('id') id) {
     return this.weixinService.remove(id);
@@ -84,7 +84,7 @@ export class WeixinController {
     type: String 
   })
   @ApiOkResponse({ type: WeixinGetSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_read')
   @Get(':id')
   get(@Param('id') id) {
     return this.weixinService.findOne(id);
@@ -99,7 +99,7 @@ export class WeixinController {
     type: String 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_write')
   @Put(':id')
   update(@Param('id') id, @Body() updateDto: WeixinUpdateDto) {
     return this.weixinService.update(id, updateDto);

@@ -1,5 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { DeleteSuccessResult, InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
@@ -11,6 +10,7 @@ import { RoleGetAllSuccessResponse } from './responses/get-all.res';
 import { RoleGetSuccessResponse } from './responses/get.res';
 import { RolesPaginateSuccessResponse } from './responses/paginate.res';
 import { Role } from './role.entity';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { RolesService } from './roles.service';
 
 @ApiTags('roles')
@@ -24,7 +24,7 @@ export class RolesController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: RoleGetAllSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('roles_read')
   @Get()
   getAll(): Promise<Role[]> {
     return this.rolesService.findAll();
@@ -35,6 +35,7 @@ export class RolesController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: RolesPaginateSuccessResponse })
+  @RequirePermissions('roles_read')
   @Get('page')
   paginate(@Query() rolePaginateDto:RolePaginateDto): Promise<IPaginationResult<Role>> {
     return this.rolesService.paginate({
@@ -48,7 +49,7 @@ export class RolesController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('roles_create')
   @Post()
   create(@Body() createRolesDto: CreateRolesDto, @Req() req) {
     return this.rolesService.create(createRolesDto, req.user.id);
@@ -60,7 +61,7 @@ export class RolesController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('roles_delete')
   @Delete(':id')
   remove(@Param('id') id) {
     return this.rolesService.remove(id);
@@ -72,7 +73,7 @@ export class RolesController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: RoleGetSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('roles_read')
   @Get(':id')
   get(@Param('id') id): Promise<Role> {
     return this.rolesService.findOne(id);
@@ -84,7 +85,7 @@ export class RolesController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('roles_update')
   @Put(':id')
   update(@Param('id') id, @Body() updateRoleDto: UpdateRoleDto) {
     return this.rolesService.update(id, updateRoleDto);

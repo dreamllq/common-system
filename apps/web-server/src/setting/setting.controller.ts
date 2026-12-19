@@ -1,11 +1,11 @@
-import { Body, Controller, Get, Param, ParseArrayPipe, Post, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Get, Param, ParseArrayPipe, Post, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { SuccessResult } from 'src/common-model';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { SettingGetDto } from './dtos/get.dto';
 import { SettingSetDto } from './dtos/set.dto';
 import { SettingGetItemsSuccessResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { SettingService } from './setting.service';
 
 
@@ -24,7 +24,7 @@ export class SettingController {
     type: [String] 
   })
   @ApiOkResponse({ type: SettingGetItemsSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('setting_read')
   @Get(':keys')
   getItems(@Param('keys', ParseArrayPipe) keys: string[]) {
     return this.settingService.getItems(keys);
@@ -35,7 +35,7 @@ export class SettingController {
     operationId: 'setItems' 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('setting_write')
   @Post()
   setItems(@Body() setDto: SettingSetDto) {
     return this.settingService.setItems(setDto.data);

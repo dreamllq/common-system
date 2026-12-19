@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, UseInterceptors } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiProduces, ApiProperty, ApiQuery, ApiResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 import { IPaginationResult } from 'src/types';
 import { CreateResourceDto } from './dtos/create-resource.dto';
@@ -10,8 +10,8 @@ import { DeleteResult, InsertResult, UpdateResult } from 'typeorm';
 import { ResourcePaginateSuccessResult } from './responses/paginate.res';
 import { DeleteSuccessResult, InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
 import { ResourceGetSuccessResult } from './responses/get.res';
-import { AuthGuard } from '@nestjs/passport';
 import { ResourcesPaginateDto } from './dtos/paginate.dto';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 
 
@@ -26,7 +26,7 @@ export class ResourcesController {
     operationId: 'getAll' 
   })
   @ApiOkResponse({ type: ResourceGetAllSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('resources_read')
   @Get()
   getAll(): Promise<Resource[]> {
     return this.resourcesService.findAll();
@@ -37,7 +37,7 @@ export class ResourcesController {
     operationId: 'paginate' 
   })
   @ApiOkResponse({ type: ResourcePaginateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('resources_read')
   @Get('page')
   paginate(@Query() resourcesPaginateDto: ResourcesPaginateDto): Promise<IPaginationResult<Resource>> {
     return this.resourcesService.paginate({
@@ -51,7 +51,7 @@ export class ResourcesController {
     operationId: 'create' 
   })
   @ApiBody({ type: CreateResourceDto })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('resources_create')
   @Post()
   @ApiOkResponse({ type: InsertSuccessResult })
   create(@Body() createResourceDto: CreateResourceDto): Promise<InsertResult> {
@@ -67,7 +67,7 @@ export class ResourcesController {
     name: 'id',
     description: '资源id' 
   })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('resources_read')
   @Get(':id')
   get(@Param('id') id): Promise<Resource> {
     return this.resourcesService.findOne(id);
@@ -82,7 +82,7 @@ export class ResourcesController {
     description: '资源id' 
   })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('resources_delete')
   @Delete(':id')
   remove(@Param('id') id): Promise<DeleteResult> {
     return this.resourcesService.remove(id);
@@ -97,7 +97,7 @@ export class ResourcesController {
     description: '资源id' 
   })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('resources_update')
   @Put(':id')
   update(@Body() updateResourceDto: UpdateResourceDto, @Param('id') id): Promise<UpdateResult> {
     return this.resourcesService.update(id, updateResourceDto);

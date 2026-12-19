@@ -1,10 +1,10 @@
-import { Body, Controller, Get, Param, Put, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Get, Param, Put, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { SuccessResult } from 'src/common-model';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { WeixinOfficialAccountConfigUpdateDto } from './dtos/update.dto';
 import { WeixinOfficialAccountConfigGetByWeixinSuccessResponse } from './responses/get-by-weixin.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { WeixinOfficialAccountConfigService } from './weixin-official-account-config.service';
 
 @ApiTags('weixinOfficialAccountConfig')
@@ -22,7 +22,7 @@ export class WeixinOfficialAccountConfigController {
     type: String 
   })
   @ApiOkResponse({ type: WeixinOfficialAccountConfigGetByWeixinSuccessResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_read')
   @Get('/weixin/:weixinId')
   getAndCreateByWeixin(@Param('weixinId') weixinId) {
     return this.weixinOfficialAccountConfigService.getAndCreateByWeixin(weixinId);
@@ -37,7 +37,7 @@ export class WeixinOfficialAccountConfigController {
     type: String 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_write')
   @Put(':id')
   update(@Param('id') id, @Body() dto: WeixinOfficialAccountConfigUpdateDto) {
     return this.weixinOfficialAccountConfigService.update(id, dto);
