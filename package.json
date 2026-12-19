@@ -15,7 +15,6 @@
     "test": "turbo run test",
     "test:cov": "turbo run test:cov",
     "format": "turbo run format",
-    "format:check": "turbo run format:check",
     "e2e": "turbo run build --filter=web-client --filter=web-server && pnpm --filter web-e2e e2e",
     "e2e:ui": "pnpm --filter web-e2e e2e:ui"
   },
@@ -25,6 +24,12 @@
   "pnpm": {
     "overrides": {
       "typeorm>glob": "7.2.0"
-    }
+    },
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "msgpackr-extract",
+      "puppeteer",
+      "vue-demi"
+    ]
   }
 }

@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+apps/web-client/src/services/api
+apps/web-e2e/playwright-report
+apps/web-e2e/test-results
