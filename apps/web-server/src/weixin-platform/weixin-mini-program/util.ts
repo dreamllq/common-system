@@ -21,7 +21,7 @@ export const getData = function () {
 
 const JSONCtlCharsMap = {
   '"': '\\"', // \u0022
-  '\\': '\\', // \u005c
+  '\\': '\\\\', // \u005c
   '\b': '\\b', // \u0008
   '\f': '\\f', // \u000c
   '\n': '\\n', // \u000a

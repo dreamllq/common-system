@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors } from '@nestjs/common';
 import { AiServiceTypeService } from './ai-service-type.service';
 import { CreateAiServiceTypeDto } from './dto/create-ai-service-type.dto';
 import { UpdateAiServiceTypeDto } from './dto/update-ai-service-type.dto';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { AiServiceTypeGetAllResponse } from './responses/get-all.res';
-import { AuthGuard } from '@nestjs/passport';
 import { DeleteSuccessResult, InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
 import { AiServiceTypeGetResponse } from './responses/get.res';
 
@@ -20,7 +19,6 @@ export class AiServiceTypeController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() createAiServiceTypeDto: CreateAiServiceTypeDto) {
     return this.aiServiceTypeService.create(createAiServiceTypeDto);
@@ -31,7 +29,6 @@ export class AiServiceTypeController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: AiServiceTypeGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   findAll() {
     return this.aiServiceTypeService.findAll();
@@ -43,7 +40,6 @@ export class AiServiceTypeController {
   })
   @ApiOkResponse({ type: AiServiceTypeGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.aiServiceTypeService.findOne(id);
@@ -55,7 +51,6 @@ export class AiServiceTypeController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateAiServiceTypeDto: UpdateAiServiceTypeDto) {
     return this.aiServiceTypeService.update(id, updateAiServiceTypeDto);
@@ -67,7 +62,6 @@ export class AiServiceTypeController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.aiServiceTypeService.remove(id);

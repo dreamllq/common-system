@@ -1,8 +1,10 @@
 import { Controller, Get, Logger, Param, Post, Req, Res } from '@nestjs/common';
 import { WeixinOfficialAccountNotifyService } from './weixin-official-account-notify.service';
+import { Public } from 'src/common/decorators/public.decorator';
 import { ApiParam, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('weixin-official-account-notify')
+@Public()
 @Controller('weixin-platform/official-account/notify')
 export class WeixinOfficialAccountNotifyController {
   

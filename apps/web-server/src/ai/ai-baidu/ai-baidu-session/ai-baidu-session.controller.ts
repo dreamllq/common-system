@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UseGuards, Query, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, Query, Req } from '@nestjs/common';
 import { AiBaiduSessionService } from './ai-baidu-session.service';
 import { CreateAiBaiduSessionDto } from './dto/create-ai-baidu-session.dto';
 import { UpdateAiBaiduSessionDto } from './dto/update-ai-baidu-session.dto';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { DeleteSuccessResult, InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
-import { AuthGuard } from '@nestjs/passport';
 import { AiBaiduSessionGetAllResponse } from './responses/get-all.res';
 import { AiBaiduSessionPaginateResponse } from './responses/paginate.res';
 import { AiBaiduSessionPaginateDto } from './dto/paginate.dto';
@@ -22,7 +21,6 @@ export class AiBaiduSessionController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() createAiBaiduSessionDto: CreateAiBaiduSessionDto, @Req() req) {
     return this.aiBaiduSessionService.create(createAiBaiduSessionDto, { creator: req.user.id });
@@ -33,7 +31,6 @@ export class AiBaiduSessionController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: AiBaiduSessionGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   findAll() {
     return this.aiBaiduSessionService.findAll();
@@ -44,7 +41,6 @@ export class AiBaiduSessionController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: AiBaiduSessionPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('paginate')
   paginate(@Query() dto: AiBaiduSessionPaginateDto) {
     return this.aiBaiduSessionService.paginate({
@@ -59,7 +55,6 @@ export class AiBaiduSessionController {
   })
   @ApiOkResponse({ type: AiBaiduSessionGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.aiBaiduSessionService.findOne(id);
@@ -71,7 +66,6 @@ export class AiBaiduSessionController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateAiBaiduSessionDto: UpdateAiBaiduSessionDto) {
     return this.aiBaiduSessionService.update(id, updateAiBaiduSessionDto);
@@ -83,7 +77,6 @@ export class AiBaiduSessionController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.aiBaiduSessionService.remove(id);

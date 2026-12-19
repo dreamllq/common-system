@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UseGuards, Req, Query, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, Req, Query, Put } from '@nestjs/common';
 import { AiAliyunOcrService } from './ai-aliyun-ocr.service';
 import { CreateAiAliyunOcrDto } from './dto/create-ai-aliyun-ocr.dto';
 import { UpdateAiAliyunOcrDto } from './dto/update-ai-aliyun-ocr.dto';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
-import { AuthGuard } from '@nestjs/passport';
 import { AiAliyunOcrGetAllResponse } from './responses/get-all.res';
 import { AiAliyunOcrPaginateDto } from './dto/paginate.dto';
 import { AiAliyunOcrPaginateResponse } from './responses/paginate.res';
@@ -26,7 +25,6 @@ export class AiAliyunOcrController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() createAiAliyunOcrDto: CreateAiAliyunOcrDto, @Req() req) {
     return this.aiAliyunOcrService.create(createAiAliyunOcrDto, { creator: req.user.id });
@@ -37,7 +35,6 @@ export class AiAliyunOcrController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: AiAliyunOcrGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   findAll() {
     return this.aiAliyunOcrService.findAll();
@@ -48,7 +45,6 @@ export class AiAliyunOcrController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: AiAliyunOcrPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('paginate')
   paginate(@Query() dto: AiAliyunOcrPaginateDto) {
     return this.aiAliyunOcrService.paginate({
@@ -63,7 +59,6 @@ export class AiAliyunOcrController {
   })
   @ApiOkResponse({ type: AiAliyunOcrGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.aiAliyunOcrService.findOne(id);
@@ -75,7 +70,6 @@ export class AiAliyunOcrController {
   })
   @ApiOkResponse({ type: UpdateSuccessResult })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   operate(@Param('id') id: string) {
     return this.aiAliyunOcrSdkService.ocrOperate({ ocrId: id });

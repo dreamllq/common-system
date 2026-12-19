@@ -1,5 +1,4 @@
-import { Controller, Get, UseGuards, Request, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Controller, Get, Request, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { SessionService } from './session.service';
@@ -16,7 +15,6 @@ export class SessionController {
     operationId: 'getUser'
   })
   @ApiOkResponse({ type: SessionGetUserResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('user')
   user(@Request() req) {
     return this.sessionService.getLoginUser(req.user.id);
@@ -26,7 +24,6 @@ export class SessionController {
     summary: '获取当前登录人有权限的资源',
     operationId: 'getResources'
   })
-  @UseGuards(AuthGuard('jwt'))
   @Get('resources')
   resources(@Request() req) {
     return this.sessionService.getResources(req.user.id);

@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, Req, Query } from '@nestjs/common';
 import { AiBaiduOcrService } from './ai-baidu-ocr.service';
 import { CreateAiBaiduOcrDto } from './dto/create-ai-baidu-ocr.dto';
 import { UpdateAiBaiduOcrDto } from './dto/update-ai-baidu-ocr.dto';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { InsertSuccessResult } from 'src/common-model';
-import { AuthGuard } from '@nestjs/passport';
 import { AiBaiduOcrGetAllResponse } from './responses/get-all.res';
 import { AiBaiduOcrPaginateResponse } from './responses/paginate.res';
 import { AiBaiduOcrPaginateDto } from './dto/paginate.dto';
@@ -22,7 +21,6 @@ export class AiBaiduOcrController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() createAiBaiduOcrDto: CreateAiBaiduOcrDto, @Req() req) {
     return this.aiBaiduOcrService.create(createAiBaiduOcrDto, { creator: req.user.id });
@@ -33,7 +31,6 @@ export class AiBaiduOcrController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: AiBaiduOcrGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   findAll() {
     return this.aiBaiduOcrService.findAll();
@@ -44,7 +41,6 @@ export class AiBaiduOcrController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: AiBaiduOcrPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('paginate')
   paginate(@Query() dto: AiBaiduOcrPaginateDto) {
     return this.aiBaiduOcrService.paginate({
@@ -59,7 +55,6 @@ export class AiBaiduOcrController {
   })
   @ApiOkResponse({ type: AiBaiduOcrGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.aiBaiduOcrService.findOne(id);

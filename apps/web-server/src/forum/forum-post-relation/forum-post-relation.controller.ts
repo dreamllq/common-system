@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { ForumPostRelationService } from './forum-post-relation.service';
 import { ForumPostRelationCreateDto } from './dtos/create.dto';
@@ -23,7 +22,6 @@ export class ForumPostRelationController {
     summary: '创建用户和帖子的关系' 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: ForumPostRelationCreateDto, @Req() req) {
     return this.forumPostRelationService.create({
@@ -39,7 +37,6 @@ export class ForumPostRelationController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.forumPostRelationService.remove(id);
@@ -50,7 +47,6 @@ export class ForumPostRelationController {
     summary: '获取所有用户和帖子的关系' 
   })
   @ApiOkResponse({ type: ForumPostRelationGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll(@Query() dto: ForumPostRelationGetAllDto) {
     return this.forumPostRelationService.findAll({
@@ -64,7 +60,6 @@ export class ForumPostRelationController {
     summary: '获取登录用户的所有用户和帖子的关系' 
   })
   @ApiOkResponse({ type: ForumPostRelationGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('session/info')
   getAllSession(@Query() dto: ForumPostRelationGetAllDto, @Req() req) {
     return this.forumPostRelationService.findAll({
@@ -80,7 +75,6 @@ export class ForumPostRelationController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   get(@Param('id') id) {
     return this.forumPostRelationService.findOne(id);
@@ -91,7 +85,6 @@ export class ForumPostRelationController {
     summary: '获取用户和帖子的关系的分页数据' 
   })
   @ApiOkResponse({ type: ForumPostRelationPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page/all')
   paginate(@Query() dto: ForumPostRelationPaginateDto) {
     return this.forumPostRelationService.paginate({
@@ -108,7 +101,6 @@ export class ForumPostRelationController {
     summary: '获取登录用户的用户和帖子的关系的分页数据' 
   })
   @ApiOkResponse({ type: ForumPostRelationPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page/session')
   paginateSession(@Query() dto: ForumPostRelationPaginateDto) {
     return this.forumPostRelationService.paginate({
@@ -125,7 +117,6 @@ export class ForumPostRelationController {
     summary: '获取用户和帖子的关系的数量' 
   })
   @ApiOkResponse({ type: ForumPostRelationGetCountResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('count/all')
   getCount(@Query() dto: ForumPostRelationGetCountDto) {
     return this.forumPostRelationService.getCount({
@@ -139,7 +130,6 @@ export class ForumPostRelationController {
     summary: '获取登录用户的用户和帖子的关系的数量' 
   })
   @ApiOkResponse({ type: ForumPostRelationGetCountResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('count/session')
   getCountSession(@Query() dto: ForumPostRelationGetCountDto, @Req() req) {
     return this.forumPostRelationService.getCount({

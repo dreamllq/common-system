@@ -35,9 +35,8 @@ module.exports = {
     './src/weixin-platform/weixin-platform-user/weixin-platform-user.service.ts': { lines: 90 },
     './src/weixin-platform/weixin-mini-program/weixin-mini-program.service.ts': { lines: 75 },
     './src/weixin-platform/weixin-mini-program/util.ts': { lines: 90 },
-    './src/filters/http-exception.filter.ts': { lines: 90 },
+    './src/filters/all-exceptions.filter.ts': { lines: 90 },
     './src/interceptors/transform.interceptor.ts': { lines: 90 },
-    './src/pipes/validate.pipe.ts': { lines: 90 },
     './src/ws/ws-message/ws-message.service.ts': { lines: 90 },
     './src/ws/ws-message/ws-message.gateway.ts': { lines: 90 },
     './src/fs/fs.service.ts': { lines: 50 }

@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, Req, Query } from '@nestjs/common';
 import { AiAliyunSessionService } from './ai-aliyun-session.service';
 import { CreateAiAliyunSessionDto } from './dto/create-ai-aliyun-session.dto';
 import { UpdateAiAliyunSessionDto } from './dto/update-ai-aliyun-session.dto';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { DeleteSuccessResult, InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
-import { AuthGuard } from '@nestjs/passport';
 import { AiAliyunSessionGetAllResponse } from './responses/get-all.res';
 import { AiAliyunSessionPaginateResponse } from './responses/paginate.res';
 import { AiAliyunSessionPaginateDto } from './dto/paginate.dto';
@@ -22,7 +21,6 @@ export class AiAliyunSessionController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() createAiAliyunSessionDto: CreateAiAliyunSessionDto, @Req() req) {
     return this.aiAliyunSessionService.create(createAiAliyunSessionDto, { creator: req.user.id });
@@ -33,7 +31,6 @@ export class AiAliyunSessionController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: AiAliyunSessionGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   findAll() {
     return this.aiAliyunSessionService.findAll();
@@ -44,7 +41,6 @@ export class AiAliyunSessionController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: AiAliyunSessionPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('paginate')
   paginate(@Query() dto: AiAliyunSessionPaginateDto) {
     return this.aiAliyunSessionService.paginate({
@@ -59,7 +55,6 @@ export class AiAliyunSessionController {
   })
   @ApiOkResponse({ type: AiAliyunSessionGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.aiAliyunSessionService.findOne(id);
@@ -71,7 +66,6 @@ export class AiAliyunSessionController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateAiAliyunSessionDto: UpdateAiAliyunSessionDto) {
     return this.aiAliyunSessionService.update(id, updateAiAliyunSessionDto);
@@ -83,7 +77,6 @@ export class AiAliyunSessionController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.aiAliyunSessionService.remove(id);

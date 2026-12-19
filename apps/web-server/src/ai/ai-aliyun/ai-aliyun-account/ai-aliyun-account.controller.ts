@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, Req, Query } from '@nestjs/common';
 import { AiAliyunAccountService } from './ai-aliyun-account.service';
 import { CreateAiAliyunAccountDto } from './dto/create-ai-aliyun-account.dto';
 import { UpdateAiAliyunAccountDto } from './dto/update-ai-aliyun-account.dto';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { DeleteSuccessResult, InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
-import { AuthGuard } from '@nestjs/passport';
 import { AiAliyunAccountGetAllResponse } from './responses/get-all.res';
 import { AiAliyunAccountPaginateResponse } from './responses/paginate.res';
 import { AiAliyunAccountGetResponse } from './responses/get.res';
@@ -22,7 +21,6 @@ export class AiAliyunAccountController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() createAiAliyunAccountDto: CreateAiAliyunAccountDto, @Req() req) {
     return this.aiAliyunAccountService.create(createAiAliyunAccountDto, { creator: req.user.id });
@@ -33,7 +31,6 @@ export class AiAliyunAccountController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: AiAliyunAccountGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   findAll() {
     return this.aiAliyunAccountService.findAll();
@@ -44,7 +41,6 @@ export class AiAliyunAccountController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: AiAliyunAccountPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('paginate')
   paginate(@Query() dto: AiAliyunAccountPaginateDto) {
     return this.aiAliyunAccountService.paginate({
@@ -59,7 +55,6 @@ export class AiAliyunAccountController {
   })
   @ApiOkResponse({ type: AiAliyunAccountGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.aiAliyunAccountService.findOne(id);
@@ -71,7 +66,6 @@ export class AiAliyunAccountController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateAiAliyunAccountDto: UpdateAiAliyunAccountDto) {
     return this.aiAliyunAccountService.update(id, updateAiAliyunAccountDto);
@@ -83,7 +77,6 @@ export class AiAliyunAccountController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.aiAliyunAccountService.remove(id);

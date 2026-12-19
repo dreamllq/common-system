@@ -1,5 +1,7 @@
+import { Public } from 'src/common/decorators/public.decorator';
 import { Controller, Logger, Post, Req } from '@nestjs/common';
 
+@Public()
 @Controller('weixin-platform/pay-center/notify')
 export class WeixinPayCenterNotifyController {
   private readonly logger = new Logger('WeixinPayCenterNotifyController');

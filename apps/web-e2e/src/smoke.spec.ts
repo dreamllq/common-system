@@ -45,12 +45,12 @@ test.describe('@smoke', () => {
     expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull();
   });
 
-  test.skip('[known defect] tells the user why the login failed', async ({ page }) => {
+  test('tells the user why the login failed', async ({ page }) => {
     await page.goto(`${e2eEnv.webBasePath}/login`);
 
     await submitCredentials(page, 'not-the-password');
 
-    await expect(page.getByText(/用户名或密码|密码错误|登录失败/)).toBeVisible();
+    await expect(page.getByText('用户名或密码错误')).toBeVisible();
   });
 
   test('sends anonymous visitors of a protected page to the login page', async ({ page }) => {

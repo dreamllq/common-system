@@ -1,9 +1,11 @@
 import { Controller, Get, Param, Res, StreamableFile } from '@nestjs/common';
 import { FileService } from '../file.service';
+import { Public } from 'src/common/decorators/public.decorator';
 import { ApiOperation, ApiParam, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
 const mime = require('mime');
 
 @ApiTags('file-static')
+@Public()
 @Controller('file/static')
 export class StaticController {
   constructor(private readonly fileService: FileService) {}

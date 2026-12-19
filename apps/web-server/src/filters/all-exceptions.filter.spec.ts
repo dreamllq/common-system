@@ -1,0 +1,79 @@
+import { ArgumentsHost, HttpException, HttpStatus, UnauthorizedException } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
+import { AllExceptionsFilter } from './all-exceptions.filter';
+
+const createHost = (url: string) => {
+  const json = jest.fn();
+  const status = jest.fn(() => ({ json }));
+  const res = { status };
+  const host = {
+    switchToHttp: () => ({ getResponse: () => res, getRequest: () => ({ url }) })
+  };
+  return { host: host as any, status, json };
+};
+
+describe('AllExceptionsFilter', () => {
+  let filter: AllExceptionsFilter;
+  let errorLogger: jest.SpyInstance;
+
+  beforeEach(() => {
+    filter = new AllExceptionsFilter();
+    errorLogger = jest.spyOn((filter as any).logger, 'error').mockImplementation(() => undefined);
+  });
+
+  it('responds with status, message and validation details of a bad request', () => {
+    const { host, status, json } = createHost('/api/users');
+
+    filter.catch(new HttpException({ message: 'Validation failed', details: [{ property: 'name' }] }, HttpStatus.BAD_REQUEST), host);
+
+    expect(status).toHaveBeenCalledWith(400);
+    expect(json).toHaveBeenCalledWith({
+      code: 400,
+      timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      path: '/api/users',
+      error: 'Bad Request',
+      details: [{ property: 'name' }],
+      message: 'Validation failed'
+    });
+  });
+
+  it('propagates the business code of the exception body', () => {
+    const { host, status, json } = createHost('/api/auth/loginBySmsCode');
+
+    filter.catch(new HttpException({ message: '登录失败', code: 11002 }, HttpStatus.BAD_REQUEST), host);
+
+    expect(status).toHaveBeenCalledWith(400);
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({ code: 11002, message: '登录失败' }));
+  });
+
+  it('labels the error with the reason phrase of its status', () => {
+    const { host, status, json } = createHost('/api/users/u1');
+
+    filter.catch(new UnauthorizedException('login required'), host);
+
+    expect(status).toHaveBeenCalledWith(401);
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({ code: 401, error: 'Unauthorized', message: 'login required' }));
+  });
+
+  it('reports duplicate records as a conflict', () => {
+    const { host, status, json } = createHost('/api/users');
+
+    const duplicate = new QueryFailedError('insert', [], new Error('Duplicate entry') as any);
+    (duplicate as any).code = 'ER_DUP_ENTRY';
+
+    filter.catch(duplicate, host);
+
+    expect(status).toHaveBeenCalledWith(409);
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({ code: 409, message: '数据已存在' }));
+  });
+
+  it('hides internals of unexpected errors behind a generic 500', () => {
+    const { host, status, json } = createHost('/api/users');
+
+    filter.catch(new TypeError('secret stack details'), host);
+
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({ code: 500, message: 'Internal Server Error' }));
+    expect(errorLogger).toHaveBeenCalled();
+  });
+});

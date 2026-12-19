@@ -19,12 +19,12 @@ describe('weixin mini program util', () => {
   });
 
   it('escapes control characters for json', () => {
-    expect(replaceJSONCtlChars('a"b\\c\bd\fe\nf\rg\th')).toBe('a"b\\c\\bd\\fe\\nf\\rg\\th');
+    expect(replaceJSONCtlChars('a"b\\c\bd\fe\nf\rg\th')).toBe('a"b\\\\c\\bd\\fe\\nf\\rg\\th');
     expect(replaceJSONCtlChars('x\u0001y')).toBe('x\\u0001y');
     expect(replaceJSONCtlChars('中文 ok')).toBe('中文 ok');
   });
 
-  it.skip('[known defect] escapes a backslash so the result stays valid json', () => {
+  it('escapes a backslash so the result stays valid json', () => {
     expect(replaceJSONCtlChars('a\\b')).toBe('a\\\\b');
   });
 

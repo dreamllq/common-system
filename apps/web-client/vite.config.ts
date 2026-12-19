@@ -11,7 +11,7 @@ export default ({ mode }) => {
 
   const env = loadEnv(mode, process.cwd());
   const apiTarget = env.VITE_PROXY_API_TARGET || 'http://127.0.0.1:3000';
-  const wsTarget = env.VITE_PROXY_WS_TARGET || 'http://127.0.0.1:3001';
+  const wsTarget = env.VITE_PROXY_WS_TARGET || apiTarget;
 
   return defineConfig({
     plugins: [

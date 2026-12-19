@@ -171,7 +171,7 @@ describe('FsService', () => {
       expect(fRepository.findOne.mock.calls.filter(([query]) => query.where.name === 'dir')).toHaveLength(3);
     });
 
-    it.skip('[known defect] keeps the file name of an entry located in the archive root', async () => {
+    it('keeps the file name of an entry located in the archive root', async () => {
       installZip(['c.txt']);
       fileService.create.mockImplementation(async file => `file-${file.originalname}`);
 

@@ -1,14 +1,15 @@
-import { Controller, Get, Param, Post, Query, UseGuards, UseInterceptors, Request } from '@nestjs/common';
+import { Controller, Get, Param, Post, Query, UseInterceptors, Request } from '@nestjs/common';
 import { WeixinMiniProgramService } from './weixin-mini-program.service';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { GetPhoneNumberResponse } from './responses/getPhoneNumber.res';
-import { AuthGuard } from '@nestjs/passport';
 import { getUserEncryptKeyResponse } from './responses/getUserEncryptKey.res';
+import { Public } from 'src/common/decorators/public.decorator';
 import { WeixinMiniProgramCodeToSessionResponse } from './responses/code-to-session.res';
 
 @ApiTags('weixin-mini-program')
 @UseInterceptors(new TransformInterceptor())
+@Public()
 @Controller('weixin-platform/mini-program')
 export class WeixinMiniProgramController {
   constructor(

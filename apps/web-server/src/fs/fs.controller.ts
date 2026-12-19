@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, Res, StreamableFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, Res, StreamableFile, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { DeleteSuccessResult, InsertSuccessResult, SuccessResult, UpdateSuccessResult } from 'src/common-model';
 import { FsService } from './fs.service';
 import { CreateFDto } from './dto/create-f.dto';
@@ -21,7 +20,6 @@ export class FsController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() createFDto: CreateFDto, @Req() req) {
     return this.fsService.create(createFDto, { creator: req.user.id });
@@ -32,7 +30,6 @@ export class FsController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: FGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   findAll(@Query() query: GetAllFDto) {
     return this.fsService.findAll(query);
@@ -43,7 +40,6 @@ export class FsController {
     operationId: 'getChildren'
   })
   @ApiOkResponse({ type: FGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('children/:id')
   findChildren(@Param('id') id: string) {
     return this.fsService.findChildren(id);
@@ -55,7 +51,6 @@ export class FsController {
   })
   @ApiOkResponse({ type: FGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.fsService.findOne(id);
@@ -67,7 +62,6 @@ export class FsController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateFDto: UpdateFDto) {
     return this.fsService.update(id, updateFDto);
@@ -79,7 +73,6 @@ export class FsController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.fsService.remove(id);
@@ -91,7 +84,6 @@ export class FsController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post('unzip/:id')
   unzip(@Param('id') id: string, @Req() req) {
     return this.fsService.unzipFile(id, { creator: req.user.id });
@@ -103,7 +95,6 @@ export class FsController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: FGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id/parents')
   parents(@Param('id') id: string) {
     return this.fsService.getParentPath(id);
@@ -114,7 +105,6 @@ export class FsController {
     operationId: 'exportImage'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Get('export/image')
   exportImage(@Query('url') url: string) {
     return this.fsService.exportImage(url);

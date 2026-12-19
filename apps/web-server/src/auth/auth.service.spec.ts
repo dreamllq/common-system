@@ -1,6 +1,15 @@
 import { HttpStatus } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SmsTypeEnum } from 'src/sms/types';
+import { needsRehash, verifyPassword } from 'src/common/password-hash';
+
+jest.mock('src/common/password-hash', () => ({
+  hashPassword: jest.fn(async (plain: string) => `hashed(${plain})`),
+  verifyPassword: jest.fn(),
+  needsRehash: jest.fn(),
+  isArgon2Hash: jest.fn(),
+  sha256Hex: jest.fn()
+}));
 
 describe('AuthService', () => {
   let usersService: Record<string, jest.Mock>;
@@ -16,7 +25,8 @@ describe('AuthService', () => {
       getAndCreateByMobile: jest.fn(),
       findOne: jest.fn(),
       getUserWithAppidAndCodeOfWeixin: jest.fn(),
-      remove: jest.fn()
+      remove: jest.fn(),
+      rehashPassword: jest.fn()
     };
     jwtService = { sign: jest.fn(() => 'signed-token'), verify: jest.fn() };
     smsService = { checkValidCode: jest.fn() };
@@ -29,35 +39,57 @@ describe('AuthService', () => {
       cacheService as any,
       weixinMiniProgramService as any
     );
+    (verifyPassword as jest.Mock).mockReset();
+    (needsRehash as jest.Mock).mockReset();
   });
 
   describe('validateUser', () => {
-    it('returns the user without the password when the password matches', async () => {
-      usersService.findUserByName.mockResolvedValue({
-        id: 'u1',
-        username: 'admin',
-        mobile: '13800000000',
-        password: { password: 'hash' }
-      });
+    const storedUser = {
+      id: 'u1',
+      username: 'admin',
+      mobile: '13800000000',
+      password: { id: 'p1', password: 'stored-hash' }
+    };
 
-      await expect(service.validateUser('admin', 'hash')).resolves.toEqual({
+    it('returns the user without the password when the password matches', async () => {
+      usersService.findUserByName.mockResolvedValue(storedUser);
+      (verifyPassword as jest.Mock).mockResolvedValue(true);
+      (needsRehash as jest.Mock).mockReturnValue(false);
+
+      await expect(service.validateUser('admin', 'plain')).resolves.toEqual({
         id: 'u1',
         username: 'admin',
         mobile: '13800000000'
       });
       expect(usersService.findUserByName).toHaveBeenCalledWith('admin', { password: true });
+      expect(verifyPassword).toHaveBeenCalledWith('stored-hash', 'plain');
+      expect(usersService.rehashPassword).not.toHaveBeenCalled();
+    });
+
+    it('rehashes a legacy hash after a successful login', async () => {
+      usersService.findUserByName.mockResolvedValue(storedUser);
+      (verifyPassword as jest.Mock).mockResolvedValue(true);
+      (needsRehash as jest.Mock).mockReturnValue(true);
+
+      await service.validateUser('admin', 'plain');
+
+      expect(usersService.rehashPassword).toHaveBeenCalledWith('u1', 'p1', 'plain');
     });
 
     it('returns null when the password does not match', async () => {
-      usersService.findUserByName.mockResolvedValue({ id: 'u1', password: { password: 'hash' } });
+      usersService.findUserByName.mockResolvedValue(storedUser);
+      (verifyPassword as jest.Mock).mockResolvedValue(false);
 
       await expect(service.validateUser('admin', 'other')).resolves.toBeNull();
+      expect(usersService.rehashPassword).not.toHaveBeenCalled();
     });
 
-    it('returns null when the user does not exist', async () => {
+    it('returns null when the user or the password record is missing', async () => {
       usersService.findUserByName.mockResolvedValue(undefined);
+      await expect(service.validateUser('nobody', 'plain')).resolves.toBeNull();
 
-      await expect(service.validateUser('nobody', 'hash')).resolves.toBeNull();
+      usersService.findUserByName.mockResolvedValue({ id: 'u2', password: null });
+      await expect(service.validateUser('nobody', 'plain')).resolves.toBeNull();
     });
   });
 

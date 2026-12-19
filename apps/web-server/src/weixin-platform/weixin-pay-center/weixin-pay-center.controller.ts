@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { WeixinPayCenterService } from './weixin-pay-center.service';
 import { WeixinPayCenterGetPayParamsDto } from './dtos/get-pay-params.dto';
 import { SuccessResult } from 'src/common-model';
@@ -22,7 +21,6 @@ export class WeixinPayCenterController {
   @ApiParam({ name: 'appid' })
   @ApiParam({ name: 'mchid' })
   @ApiOkResponse({ type: WeixinPayCenterGetPayParamsResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Post('payParams/:appid/:mchid')
   getPayParams(@Param('appid') appid, @Param('mchid') mchid, @Body() dto:WeixinPayCenterGetPayParamsDto) {
     return this.weixinPayCenterService.getPayParams(appid, mchid, dto);

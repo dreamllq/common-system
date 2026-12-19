@@ -1,16 +1,16 @@
-import { createHash } from 'node:crypto';
 import { request } from '@playwright/test';
 import { e2eEnv } from './config/env';
-
-const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
 export default async function globalSetup() {
   const api = await request.newContext({ baseURL: e2eEnv.apiUrl });
 
-  const password = sha256(e2eEnv.adminPassword);
-  await api.post('/api/initialization/create-super-admin', { data: { username: e2eEnv.adminUsername, password } });
+  await api.post('/api/initialization/create-super-admin', {
+    data: { username: e2eEnv.adminUsername, password: e2eEnv.adminPassword }
+  });
 
-  const login = await api.post('/api/auth/login', { data: { username: e2eEnv.adminUsername, password } });
+  const login = await api.post('/api/auth/login', {
+    data: { username: e2eEnv.adminUsername, password: e2eEnv.adminPassword }
+  });
   if (!login.ok()) {
     throw new Error(`seed: unable to log in as ${e2eEnv.adminUsername} (${login.status()} ${await login.text()})`);
   }

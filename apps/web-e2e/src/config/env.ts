@@ -18,11 +18,10 @@ export const serverEnv: Record<string, string> = {
   LWS_REDIS_PORT: '6380',
   LWS_REDIS_DB: '0',
   LWS_DB_SYNCHRONIZE: '1',
-  LWS_PORT: '3100',
-  LWS_WS_PORT: '3101'
+  LWS_JWT_SECRET: 'e2e-only-secret-0123456789abcdef0123456789abcdef',
+  LWS_PORT: '3100'
 };
 
 export const webServerEnv: Record<string, string> = {
-  VITE_PROXY_API_TARGET: e2eEnv.apiUrl,
-  VITE_PROXY_WS_TARGET: 'http://127.0.0.1:3101'
+  VITE_PROXY_API_TARGET: e2eEnv.apiUrl
 };

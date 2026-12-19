@@ -3,10 +3,12 @@ import { AreaService } from './area.service';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { AreaResponse } from './responses/area.res';
+import { Public } from 'src/common/decorators/public.decorator';
 import { TreeDataResponse } from './responses/tree-data.res';
 
 @ApiTags('area')
 @UseInterceptors(new TransformInterceptor())
+@Public()
 @Controller('area')
 export class AreaController {
   constructor(

@@ -103,7 +103,7 @@ describe('WeixinPlatformUserService', () => {
       expect(result.user).toEqual({ id: 'user-1' });
     });
 
-    it.skip('[known defect] does not look up a user by an absent unionid', async () => {
+    it('does not look up a user by an absent unionid', async () => {
       weixinService.findByAppid.mockResolvedValue(MINI_PROGRAM);
       miniProgramService.code2Session.mockResolvedValue({ openid: 'o2', unionid: undefined });
       repository.findOne.mockResolvedValue({ id: 'p2', openid: 'o2', user: null });

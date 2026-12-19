@@ -1,5 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 
@@ -21,7 +20,6 @@ export class BiDataStructController {
     summary: '获取所有信息' 
   })
   @ApiOkResponse({ type: BiDataStructGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('meta/:metaId/struct')
   getAll(@Param('metaId') metaId) {
     return this.biDataStructService.findAll(metaId);
@@ -33,7 +31,6 @@ export class BiDataStructController {
   })
   @ApiOkResponse({ type: BiDataStructGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get('struct/:id')
   get(@Param('id') id) {
     return this.biDataStructService.findOne(id);
@@ -44,7 +41,6 @@ export class BiDataStructController {
     summary: '创建' 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post('meta/:metaId/struct')
   create(@Body() dto: CreateBiDataStructDto, @Req() req, @Param('metaId') metaId: string) {
     return this.biDataStructService.create(metaId, dto);
@@ -56,7 +52,6 @@ export class BiDataStructController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Delete('struct/:id')
   remove(@Param('id') id) {
     return this.biDataStructService.remove(id);
@@ -68,7 +63,6 @@ export class BiDataStructController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Put('struct/:id')
   update(@Param('id') id, @Body() dto: UpdateBiDataStructDto) {
     return this.biDataStructService.update(id, dto);

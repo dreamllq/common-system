@@ -1,23 +1,41 @@
 import { FindOperator } from 'typeorm';
-import { AddressService } from 'src/address/address.service';
 import { SmsService } from 'src/sms/sms.service';
 import { SmsTypeEnum } from 'src/sms/types';
 import { WeixinMiniProgramService } from 'src/weixin-platform/weixin-mini-program/weixin-mini-program.service';
 import { WeixinPlatformUserService } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.service';
 import { RolesService } from 'src/roles/roles.service';
+import { Address } from 'src/address/address.entity';
+import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.entity';
 import { Password } from './password.entity';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
 
+jest.mock('src/common/password-hash', () => ({
+  hashPassword: jest.fn(async (plain: string) => `hashed(${plain})`),
+  verifyPassword: jest.fn(),
+  needsRehash: jest.fn(),
+  isArgon2Hash: jest.fn(),
+  sha256Hex: jest.fn()
+}));
+
+import { hashPassword } from 'src/common/password-hash';
+
 describe('UsersService', () => {
   let usersRepository: { find: jest.Mock; findOne: jest.Mock; findOneBy: jest.Mock; findAndCount: jest.Mock; save: jest.Mock; delete: jest.Mock };
-  let passwordRepository: { save: jest.Mock; delete: jest.Mock };
+  let passwordRepository: { save: jest.Mock; delete: jest.Mock; update: jest.Mock };
   let rolesService: { findByIds: jest.Mock };
   let weixinPlatformUserService: { remove: jest.Mock; getByAppidAndCode: jest.Mock; bindUser: jest.Mock };
-  let addressService: { remove: jest.Mock };
   let smsService: { checkValidCode: jest.Mock };
   let weixinMiniProgramService: { getPhoneNumber: jest.Mock };
+  let manager: Record<string, jest.Mock>;
   let service: UsersService;
+
+  const entityTable = new Map<any, string>([
+    [User, 'user'],
+    [Password, 'password'],
+    [Address, 'address'],
+    [WeixinPlatformUser, 'weixinPlatformUser']
+  ]);
 
   beforeEach(() => {
     usersRepository = {
@@ -28,21 +46,36 @@ describe('UsersService', () => {
       save: jest.fn(arg => arg),
       delete: jest.fn()
     };
-    passwordRepository = { save: jest.fn(arg => arg), delete: jest.fn() };
+    passwordRepository = { save: jest.fn(arg => arg), delete: jest.fn(), update: jest.fn() };
     rolesService = { findByIds: jest.fn() };
     weixinPlatformUserService = { remove: jest.fn(), getByAppidAndCode: jest.fn(), bindUser: jest.fn() };
-    addressService = { remove: jest.fn() };
     smsService = { checkValidCode: jest.fn() };
     weixinMiniProgramService = { getPhoneNumber: jest.fn() };
+
+    const managerRepos: Record<string, Record<string, jest.Mock>> = {
+      user: { findOne: jest.fn(), delete: jest.fn() },
+      password: { delete: jest.fn() },
+      address: { delete: jest.fn() },
+      weixinPlatformUser: { delete: jest.fn() }
+    };
+    manager = {
+      getRepository: jest.fn((entity: any) => managerRepos[entityTable.get(entity) || entity])
+    };
+    const dataSource = {
+      transaction: jest.fn(async (cb: (mgr: any) => Promise<any>) => cb(manager))
+    };
+
     service = new UsersService(
       usersRepository as any,
       passwordRepository as any,
       rolesService as any,
       weixinPlatformUserService as any,
-      addressService as any,
       smsService as any,
-      weixinMiniProgramService as any
+      weixinMiniProgramService as any,
+      dataSource as any
     );
+    (hashPassword as jest.Mock).mockClear();
+    (hashPassword as jest.Mock).mockImplementation(async (plain: string) => `hashed(${plain})`);
   });
 
   describe('findOne', () => {
@@ -66,8 +99,19 @@ describe('UsersService', () => {
     });
   });
 
+  describe('isSuper', () => {
+    it('is true only for super administrators', async () => {
+      usersRepository.findOneBy.mockResolvedValueOnce({ id: 'u1', isSuper: true });
+      usersRepository.findOneBy.mockResolvedValueOnce(null);
+
+      await expect(service.isSuper('u1')).resolves.toBe(true);
+      await expect(service.isSuper('u2')).resolves.toBe(false);
+      expect(usersRepository.findOneBy).toHaveBeenLastCalledWith({ id: 'u2', isSuper: true });
+    });
+  });
+
   describe('create', () => {
-    it('stores the password and the profile on a new user', async () => {
+    it('stores an argon2 hash of the password and a clean profile', async () => {
       rolesService.findByIds.mockResolvedValue([{ id: 'r1' }]);
 
       const user = await service.create({
@@ -79,7 +123,8 @@ describe('UsersService', () => {
         roleIds: ['r1']
       });
 
-      expect(passwordRepository.save).toHaveBeenCalledWith(expect.objectContaining({ password: 'secret' }));
+      expect(hashPassword).toHaveBeenCalledWith('secret');
+      expect(passwordRepository.save).toHaveBeenCalledWith(expect.objectContaining({ password: 'hashed(secret)' }));
       expect(user).toBeInstanceOf(User);
       expect(user).toMatchObject({
         username: 'alice',
@@ -88,8 +133,20 @@ describe('UsersService', () => {
         headimg: 'a.png',
         isSuper: false
       });
-      expect(user.password).toBeInstanceOf(Password);
       expect(user.roles).toEqual([{ id: 'r1' }]);
+    });
+
+    it('never exposes the password record to the caller', async () => {
+      rolesService.findByIds.mockResolvedValue([]);
+      usersRepository.save.mockImplementation(async (entity: User) => ({
+        ...entity,
+        id: 'new-1',
+        password: entity.password
+      }));
+
+      const user = await service.create({ username: 'alice', password: 'secret' });
+
+      expect(user).not.toHaveProperty('password');
     });
 
     it('falls back to null for optional fields', async () => {
@@ -101,18 +158,17 @@ describe('UsersService', () => {
       expect(user).toMatchObject({ username: null, nickName: null, mobile: null, isSuper: false });
     });
 
-    it('only grants isSuper when it is exactly true', async () => {
+    it('never grants isSuper from the payload', async () => {
       rolesService.findByIds.mockResolvedValue([]);
 
-      await expect(service.create({ isSuper: true })).resolves.toMatchObject({ isSuper: true });
+      await expect(service.create({ isSuper: true })).resolves.toMatchObject({ isSuper: false });
       await expect(service.create({ isSuper: 'yes' })).resolves.toMatchObject({ isSuper: false });
-      await expect(service.create({ isSuper: 1 })).resolves.toMatchObject({ isSuper: false });
     });
   });
 
   describe('remove', () => {
-    it('removes the addresses, weixin identities, user and password of a regular user', async () => {
-      usersRepository.findOne.mockResolvedValue({
+    it('removes the addresses, weixin identities, user and password in one transaction', async () => {
+      manager.getRepository('user').findOne.mockResolvedValue({
         id: 'u1',
         addresses: [{ id: 'a1' }, { id: 'a2' }],
         weixinPlatformUsers: [{ id: 'w1' }],
@@ -121,14 +177,18 @@ describe('UsersService', () => {
 
       await service.remove('u1');
 
-      expect(addressService.remove).toHaveBeenCalledWith(['a1', 'a2']);
-      expect(weixinPlatformUserService.remove).toHaveBeenCalledWith(['w1']);
-      expect(usersRepository.delete).toHaveBeenCalledWith({ id: 'u1', isSuper: false });
-      expect(passwordRepository.delete).toHaveBeenCalledWith('p1');
+      expect(manager.getRepository('user').findOne).toHaveBeenCalledWith({
+        where: { id: 'u1' },
+        relations: { addresses: true, weixinPlatformUsers: true, password: true }
+      });
+      expect(manager.getRepository('address').delete).toHaveBeenCalledWith(['a1', 'a2']);
+      expect(manager.getRepository('weixinPlatformUser').delete).toHaveBeenCalledWith(['w1']);
+      expect(manager.getRepository('user').delete).toHaveBeenCalledWith({ id: 'u1', isSuper: false });
+      expect(manager.getRepository('password').delete).toHaveBeenCalledWith('p1');
     });
 
     it('skips address and weixin cleanup when the user has none', async () => {
-      usersRepository.findOne.mockResolvedValue({
+      manager.getRepository('user').findOne.mockResolvedValue({
         id: 'u1',
         addresses: [],
         weixinPlatformUsers: [],
@@ -137,10 +197,32 @@ describe('UsersService', () => {
 
       await service.remove('u1');
 
-      expect(addressService.remove).not.toHaveBeenCalled();
-      expect(weixinPlatformUserService.remove).not.toHaveBeenCalled();
-      expect(usersRepository.delete).toHaveBeenCalledWith({ id: 'u1', isSuper: false });
-      expect(passwordRepository.delete).not.toHaveBeenCalled();
+      expect(manager.getRepository('address').delete).not.toHaveBeenCalled();
+      expect(manager.getRepository('weixinPlatformUser').delete).not.toHaveBeenCalled();
+      expect(manager.getRepository('password').delete).not.toHaveBeenCalled();
+    });
+
+    it('refuses to delete a super administrator', async () => {
+      manager.getRepository('user').findOne.mockResolvedValue({
+        id: 'u1',
+        isSuper: true,
+        addresses: [],
+        weixinPlatformUsers: [],
+        password: { id: 'p1' }
+      });
+
+      const error = await service.remove('u1').catch(e => e);
+
+      expect(error.getStatus()).toBe(403);
+      expect(manager.getRepository('password').delete).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unknown user', async () => {
+      manager.getRepository('user').findOne.mockResolvedValue(null);
+
+      const error = await service.remove('missing').catch(e => e);
+
+      expect(error.getStatus()).toBe(400);
     });
   });
 
@@ -168,6 +250,14 @@ describe('UsersService', () => {
         nickName: 'Bob',
         headimg: 'b.png'
       });
+    });
+
+    it('rejects an unknown user', async () => {
+      usersRepository.findOne.mockResolvedValue(null);
+
+      const error = await service.update('missing', {}).catch(e => e);
+
+      expect(error.getStatus()).toBe(400);
     });
 
     it('clears optional fields that are omitted', async () => {
@@ -236,6 +326,14 @@ describe('UsersService', () => {
     });
   });
 
+  describe('rehashPassword', () => {
+    it('replaces the stored hash', async () => {
+      await service.rehashPassword('u1', 'p1', 'plain');
+
+      expect(passwordRepository.update).toHaveBeenCalledWith('p1', { password: 'hashed(plain)' });
+    });
+  });
+
   describe('binding', () => {
     it('binds the mobile when the sms code is valid', async () => {
       usersRepository.findOneBy.mockResolvedValue({ id: 'u1', mobile: null });
@@ -266,15 +364,15 @@ describe('UsersService', () => {
       expect(weixinMiniProgramService.getPhoneNumber).toHaveBeenCalledWith('wx1', 'code');
     });
 
-    it('stores a new password record when a username is bound', async () => {
+    it('stores a new argon2 hash when a username is bound', async () => {
       usersRepository.findOneBy.mockResolvedValue({ id: 'u1', username: null, password: null });
+      usersRepository.save.mockImplementation(async (entity: User) => ({ ...entity, id: 'u1' }));
 
       const user = await service.bindUsername('u1', 'alice', 'secret');
 
-      expect(passwordRepository.save).toHaveBeenCalledWith(expect.objectContaining({ password: 'secret' }));
+      expect(hashPassword).toHaveBeenCalledWith('secret');
+      expect(passwordRepository.save).toHaveBeenCalledWith(expect.objectContaining({ password: 'hashed(secret)' }));
       expect(user.username).toBe('alice');
-      expect(user.password).toMatchObject({ password: 'secret' });
-      expect(usersRepository.save).toHaveBeenCalledWith(user);
     });
 
     it('binds the weixin identity to the current user', async () => {
@@ -306,4 +404,5 @@ describe('UsersService', () => {
       expect(weixinPlatformUserService.bindUser).not.toHaveBeenCalled();
     });
   });
+
 });

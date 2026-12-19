@@ -1,8 +1,10 @@
 import { Controller, Get, Redirect, Session, Request, Param, Query } from '@nestjs/common';
 import { WeixinOfficialAccountOauthService } from './weixin-official-account-oauth.service';
+import { Public } from 'src/common/decorators/public.decorator';
 import { ApiParam, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('weixin-official-account-oauth')
+@Public()
 @Controller('weixin-platform/official-account-oauth')
 export class WeixinOfficialAccountOauthController {
   constructor(

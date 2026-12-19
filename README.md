@@ -4,7 +4,7 @@ pnpm monorepo，包含三个应用：
 
 | 目录 | 说明 | 端口（开发） |
 |---|---|---|
-| `apps/web-server` | NestJS 9 + TypeORM + MySQL + Redis 的 API 服务 | 3000（HTTP）/ 3001（WebSocket） |
+| `apps/web-server` | NestJS 9 + TypeORM + MySQL + Redis 的 API 服务 | 3000（HTTP，WebSocket 同端口 `/message` 命名空间） |
 | `apps/web-client` | Vue 3 + Vite + Element Plus 的运营管理后台 | 5173 |
 | `apps/web-e2e` | Playwright 端到端测试 | 见「端到端测试」 |
 
@@ -38,17 +38,31 @@ pnpm monorepo，包含三个应用：
 | `LWS_MYSQL_HOST` / `LWS_MYSQL_PORT` / `LWS_MYSQL_USERNAME` / `LWS_MYSQL_PASSWORD` / `LWS_MYSQL_DATABASE` | MySQL 连接 |
 | `LWS_REDIS_HOST` / `LWS_REDIS_PORT` / `LWS_REDIS_DB` | Redis 连接 |
 | `LWS_DB_SYNCHRONIZE` | `1` 时 TypeORM 按实体自动同步表结构，仅用于开发和测试 |
-| `LWS_PORT` | HTTP 端口，默认 3000 |
-| `LWS_WS_PORT` | WebSocket 端口，默认 3001 |
+| `LWS_JWT_SECRET` | JWT 签名密钥，必填，至少 32 个字符，用 `node -p "require('crypto').randomBytes(32).toString('hex')"` 生成 |
+| `LWS_PORT` | HTTP 端口，默认 3000（WebSocket 同端口） |
+| `LWS_SWAGGER_ENABLED` | `1` 开启 Swagger；未设置时仅非 production 环境开启 |
+| `LWS_CORS_ORIGINS` | 逗号分隔的跨域来源白名单；留空表示仅同源 |
+| `LWS_EXPORT_ALLOWED_HOSTS` | BI/文件导出（puppeteer）允许访问的主机白名单，逗号分隔；缺省为 `LWS_PROTOCOL://LWS_HOST` |
+| `LWS_PROTOCOL` / `LWS_HOST` | 对外访问协议与域名，用于拼接回调地址和导出白名单缺省值 |
 
 `.env*` 均被 git 忽略，仅 `.env.example` 入库。
+
+## 安全模型
+
+- **认证**：全局 `JwtAuthGuard` 默认保护所有路由，公开接口用 `@Public()` 显式标注（登录、验证码、初始化、回调、静态文件、省市区等）。
+- **授权**：管理类接口用 `@RequirePermissions('users_read')` 声明权限键，`PermissionsGuard` 校验当前用户角色包含的资源键；超级管理员直通。非超管用户的角色需要绑定对应 `resource.key` 才能访问。已登记键的模块：users、roles、resources、setting、weixin（应用/公众号配置/支付/平台用户）、mall（订单分页）、file（上传）。其余模块仅要求登录。
+- **密码**：argon2id 存储。历史数据里的无盐 sha256 在首次登录成功时自动重哈希，无需迁移。前端传输明文密码（TLS 保障传输安全），服务端负责哈希。
+- **限流**：全局 300 次/分钟；验证码发送 5 次/分钟，且单个验证码最多校验 5 次。
+- **上传**：单文件最大 20MB，批量最多 10 个。
+- **审计**：写操作（POST/PUT/PATCH/DELETE）成功后记录到 `audit_log`（操作人、方法、路径、IP、UA）。生产库没有该表时会记录警告但不影响业务。
+- **其他**：helmet 安全头；production 默认关闭 Swagger；未知请求字段一律拒绝（whitelist + forbidNonWhitelisted）；WebSocket 握手校验 token，失败即断开；房间加入校验归属（本人用户房间或本人名下的 AI 会话）。
 
 ## 测试
 
 ### 单元测试
 
 - 服务端用 Jest，配置在 `apps/web-server/jest.config.js`；前端用 Vitest，配置在 `apps/web-client/vitest.config.ts`。
-- 断言「期望行为」但当前实现不满足的用例，命名为 `[known defect] ...` 并以 `it.skip` / `it.skip` 跳过；修复对应缺陷时去掉 skip 即成为回归用例。可用 `grep -rn "known defect" apps` 查看清单。
+- 断言「期望行为」但当前实现不满足的用例，命名为 `[known defect] ...` 并以 `it.skip` 跳过；修复对应缺陷时去掉 skip 即成为回归用例。目前全部清零，可用 `grep -rn "known defect" apps` 复查。
 - 覆盖率门槛是棘轮：只能升不能降。调整时同步修改对应配置里的阈值。
 
 ### 前端类型检查基线
@@ -58,8 +72,8 @@ pnpm monorepo，包含三个应用：
 ### 端到端测试
 
 - `compose.test.yaml` 启动一次性的 MySQL（3307）和 Redis（6380），每次运行都是全新数据库，结束后连卷一起删除。
-- 后端以 `NODE_ENV=test` 运行在 3100 / 3101，前端用 `vite preview` 以生产构建运行在 4173，`/api` 与 `/socket.io` 通过 `VITE_PROXY_API_TARGET`、`VITE_PROXY_WS_TARGET` 代理到测试后端。
-- 初始账号由 `apps/web-e2e/src/global-setup.ts` 通过接口创建：用户名 `e2e-admin`，密码取自环境变量 `E2E_ADMIN_PASSWORD`（缺省为 `E2eAdmin@12345`）。
+- 后端以 `NODE_ENV=test` 运行在 3100，前端用 `vite preview` 以生产构建运行在 4173，`/api` 与 `/socket.io` 通过 `VITE_PROXY_API_TARGET` 代理到测试后端。
+- 初始账号由 `apps/web-e2e/src/global-setup.ts` 通过接口创建：用户名 `e2e-admin`，密码取自环境变量 `E2E_ADMIN_PASSWORD`（缺省为 `E2eAdmin@12345`），仅存在于一次性测试库。
 - 失败时保留 trace、截图和录屏，报告在 `apps/web-e2e/playwright-report/`。
 
 首次运行前安装浏览器：`pnpm --filter web-e2e exec playwright install chromium`。
@@ -73,15 +87,8 @@ docker pull docker.m.daocloud.io/library/redis:7-alpine && docker tag docker.m.d
 
 ## 依赖安装方式
 
-`.npmrc` 中的 `node-linker=hoisted` 让 pnpm 使用与 npm 相同的扁平 `node_modules`。两个历史应用存在幽灵依赖（直接 import 了未声明的传递依赖），切换到 pnpm 默认的隔离布局前需要先补全声明。
+`.npmrc` 中的 `node-linker=hoisted` 让 pnpm 使用与 npm 相同的扁平 `node_modules`。两个历史应用存在幽灵依赖（直接 import 了未声明的传递依赖，如 CKEditor 子包、`simple-async-debounce`），切换到 pnpm 默认的隔离布局前需要先补全声明。
 
 ## 安全
 
-本仓库建立时已清除提交在源码中的密钥（公众号 appsecret、百度/阿里云 AK/SK）。这些密钥在旧仓库历史中仍然可见，必须在各平台轮换。`.env.prod` 不再入库。
-
-## 仓库历史
-
-本仓库从两个旧仓库的代码快照起步，未并入旧的提交历史：
-
-- web-server：`dreamllq/web-server` 的 `a692ef9`
-- web-client：`dreamllq/web-client` 的 `17900af`
+本仓库建立时已清除提交在源码中的密钥（公众号 appsecret、百度/阿里云 AK/SK）。这些密钥在旧仓库历史中仍然可见且旧仓库公开，必须在各平台轮换，并在管理后台更新数据库中的对应记录。`.env.prod` 不再入库。

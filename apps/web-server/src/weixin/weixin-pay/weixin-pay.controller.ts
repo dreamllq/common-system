@@ -1,13 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { WeixinPayService } from './weixin-pay.service';
 import { WeixinPayCreateDto } from './dtos/create.dto';
 import { WeixinPayUpdateDto } from './dtos/update.dto';
 import { WeixinPayPaginateResponse } from './responses/paginate.res';
 import { WeixinPayPaginateDto } from './dtos/paginate.dto';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { WeixinPayGetResponse } from './responses/get.res';
 
 @ApiTags('weixinPay')
@@ -21,7 +21,7 @@ export class WeixinPayController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_write')
   @Post()
   create(@Body() dto: WeixinPayCreateDto) {
     return this.weixinPayService.create(dto);
@@ -33,7 +33,7 @@ export class WeixinPayController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_delete')
   @Delete(':id')
   remove(@Param('id') id) {
     return this.weixinPayService.remove(id);
@@ -45,7 +45,7 @@ export class WeixinPayController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_write')
   @Put(':id')
   update(@Param('id') id, @Body() dto: WeixinPayUpdateDto) {
     return this.weixinPayService.update(id, dto);
@@ -56,7 +56,7 @@ export class WeixinPayController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: WeixinPayPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_read')
   @Get('page')
   paginate(@Query() dto: WeixinPayPaginateDto) {
     return this.weixinPayService.paginate({
@@ -71,7 +71,7 @@ export class WeixinPayController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: WeixinPayGetResponse })
-  @UseGuards(AuthGuard('jwt'))
+  @RequirePermissions('weixin_read')
   @Get(':id')
   get(@Param('id') id) {
     return this.weixinPayService.findOne(id);
@@ -82,7 +82,6 @@ export class WeixinPayController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: WeixinPayGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll() {
     return this.weixinPayService.findAll();

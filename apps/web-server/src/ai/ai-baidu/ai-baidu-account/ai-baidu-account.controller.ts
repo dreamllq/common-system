@@ -1,10 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UseGuards, Query, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, Query, Req } from '@nestjs/common';
 import { AiBaiduAccountService } from './ai-baidu-account.service';
 import { CreateAiBaiduAccountDto } from './dto/create-ai-baidu-account.dto';
 import { UpdateAiBaiduAccountDto } from './dto/update-ai-baidu-account.dto';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { DeleteSuccessResult, InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
 import { AiBaiduAccountPaginateDto } from './dto/paginate.dto';
 import { AiBaiduAccountPaginateResponse } from './responses/paginate.res';
@@ -22,7 +21,6 @@ export class AiBaiduAccountController {
     operationId: 'create'
   })
   @ApiOkResponse({ type: InsertSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() createAiBaiduAccountDto: CreateAiBaiduAccountDto, @Req() req) {
     return this.aiBaiduAccountService.create(createAiBaiduAccountDto, { creator: req.user.id });
@@ -33,7 +31,6 @@ export class AiBaiduAccountController {
     operationId: 'getAll'
   })
   @ApiOkResponse({ type: AiBaiduAccountGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   findAll() {
     return this.aiBaiduAccountService.findAll();
@@ -44,7 +41,6 @@ export class AiBaiduAccountController {
     operationId: 'paginate'
   })
   @ApiOkResponse({ type: AiBaiduAccountPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('paginate')
   paginate(@Query() dto: AiBaiduAccountPaginateDto) {
     return this.aiBaiduAccountService.paginate({
@@ -59,7 +55,6 @@ export class AiBaiduAccountController {
   })
   @ApiOkResponse({ type: AiBaiduAccountGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.aiBaiduAccountService.findOne(id);
@@ -71,7 +66,6 @@ export class AiBaiduAccountController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateAiBaiduAccountDto: UpdateAiBaiduAccountDto) {
     return this.aiBaiduAccountService.update(id, updateAiBaiduAccountDto);
@@ -83,7 +77,6 @@ export class AiBaiduAccountController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.aiBaiduAccountService.remove(id);

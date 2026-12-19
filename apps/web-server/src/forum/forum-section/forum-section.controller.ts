@@ -1,5 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { ForumSectionCreateDto } from './dtos/create.dto';
@@ -25,7 +24,6 @@ export class ForumSectionController {
     summary: '获取所有论坛版块信息' 
   })
   @ApiOkResponse({ type: ForumSectionGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll() {
     return this.forumSectionService.findAll();
@@ -37,7 +35,6 @@ export class ForumSectionController {
   })
   @ApiOkResponse({ type: ForumSectionGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   get(@Param('id') id) {
     return this.forumSectionService.findOne(id);
@@ -48,7 +45,6 @@ export class ForumSectionController {
     summary: '创建板块' 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: ForumSectionCreateDto, @Req() req) {
     return this.forumSectionService.create({
@@ -64,7 +60,6 @@ export class ForumSectionController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.forumSectionService.remove(id);
@@ -76,7 +71,6 @@ export class ForumSectionController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   update(@Param('id') id, @Body() dto: ForumSectionUpdateDto) {
     return this.forumSectionService.update(id, {
@@ -90,7 +84,6 @@ export class ForumSectionController {
     summary: '板块分页数据' 
   })
   @ApiOkResponse({ type: ForumSectionPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page/all')
   async paginate(@Query() dto: ForumSectionPaginateDto) {
     return this.forumSectionService.paginate({
@@ -104,7 +97,6 @@ export class ForumSectionController {
     summary: '登录人的板块分页数据' 
   })
   @ApiOkResponse({ type: ForumSectionPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page/session')
   paginateSession(@Query() dto: ForumSectionPaginateDto, @Req() req) {
     return this.forumSectionService.paginate({

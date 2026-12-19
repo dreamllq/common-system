@@ -1,5 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { SuccessResult } from 'src/common-model';
@@ -20,7 +19,6 @@ export class BiChartSettingController {
   })
   @ApiOkResponse({ type: BiChartSettingGetResponse })
   @ApiParam({ name: 'metaId' })
-  @UseGuards(AuthGuard('jwt'))
   @Get('meta/:metaId/setting')
   get(@Param('metaId') metaId) {
     return this.biChartSettingService.findOne(metaId);
@@ -32,7 +30,6 @@ export class BiChartSettingController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'metaId' })
-  @UseGuards(AuthGuard('jwt'))
   @Post('meta/:metaId/setting')
   create(@Param('metaId') metaId, @Body() dto: CreateBiChartSettingDto) {
     return this.biChartSettingService.create(metaId, { ...dto });
@@ -44,7 +41,6 @@ export class BiChartSettingController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Put('setting/:id')
   update(@Param('id') id, @Body() dto: UpdateBiChartSettingDto) {
     return this.biChartSettingService.update(id, dto);

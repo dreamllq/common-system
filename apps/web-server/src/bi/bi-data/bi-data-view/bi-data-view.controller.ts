@@ -1,5 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { BiDataViewService } from './bi-data-view.service';
@@ -19,7 +18,6 @@ export class BiDataViewController {
   })
   @ApiOkResponse({ type: BiDataViewGetResponse })
   @ApiParam({ name: 'metaId' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':metaId')
   get(@Param('metaId') metaId:string) {
     return this.biDataViewService.view(metaId);

@@ -1,5 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { SuccessResult } from 'src/common-model';
@@ -22,7 +21,6 @@ export class BiChartMetaController {
     summary: '获取所有信息' 
   })
   @ApiOkResponse({ type: BiChartMetaGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll() {
     return this.biChartMetaService.findAll();
@@ -34,7 +32,6 @@ export class BiChartMetaController {
   })
   @ApiOkResponse({ type: BiChartMetaGetResponse })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   get(@Param('id') id) {
     return this.biChartMetaService.findOne(id);
@@ -45,7 +42,6 @@ export class BiChartMetaController {
     summary: '创建' 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: CreateBiChartMetaDto, @Req() req) {
     return this.biChartMetaService.create({
@@ -60,7 +56,6 @@ export class BiChartMetaController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.biChartMetaService.remove(id);
@@ -72,7 +67,6 @@ export class BiChartMetaController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   update(@Param('id') id, @Body() dto: UpdateBiChartMetaDto) {
     return this.biChartMetaService.update(id, dto);
@@ -83,7 +77,6 @@ export class BiChartMetaController {
     summary: '板块分页数据' 
   })
   @ApiOkResponse({ type: BiChartMetaPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page/all')
   async paginate(@Query() dto: PaginateBiChartMetaDto) {
     return this.biChartMetaService.paginate({

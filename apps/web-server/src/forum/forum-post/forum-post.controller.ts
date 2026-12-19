@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
-import { AuthGuard } from '@nestjs/passport';
 import { SuccessResult } from 'src/common-model';
 import { ForumPostService } from './forum-post.service';
 import { ForumPostCreateDto } from './dtos/create.dto';
@@ -26,7 +25,6 @@ export class ForumPostController {
     summary: '创建帖子' 
   })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Post()
   create(@Body() dto: ForumPostCreateDto, @Req() req) {
     return this.forumPostService.create({
@@ -44,7 +42,6 @@ export class ForumPostController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Delete(':id')
   remove(@Param('id') id) {
     return this.forumPostService.remove(id);
@@ -56,7 +53,6 @@ export class ForumPostController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
-  @UseGuards(AuthGuard('jwt'))
   @Put(':id')
   update(@Param('id') id, @Body() dto: ForumPostUpdateDto) {
     return this.forumPostService.update(id, {
@@ -72,7 +68,6 @@ export class ForumPostController {
   })
   @ApiQuery({ name: 'sectionId' })
   @ApiOkResponse({ type: ForumPostGetAllResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get()
   getAll(@Query('sectionId') sectionId) {
     return this.forumPostService.findAll({ sectionId });
@@ -84,7 +79,6 @@ export class ForumPostController {
   })
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: ForumPostGetResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get(':id')
   get(@Param('id') id, @Query() dto:ForumPostGetDto) {
     return this.forumPostService.findOne(id, {
@@ -102,7 +96,6 @@ export class ForumPostController {
     summary: '帖子分页数据' 
   })
   @ApiOkResponse({ type: ForumPostPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page/all')
   paginate(@Query() dto: ForumPostPaginateDto) {
     return this.forumPostService.paginate({
@@ -126,7 +119,6 @@ export class ForumPostController {
     summary: '当前用户帖子分页数据' 
   })
   @ApiOkResponse({ type: ForumPostPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page/session')
   paginateSession(@Query() dto: ForumPostPaginateDto, @Req() req) {
     return this.forumPostService.paginate({
@@ -151,7 +143,6 @@ export class ForumPostController {
     summary: '帖子分页数据(游标)' 
   })
   @ApiOkResponse({ type: ForumPostPaginateResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('page/cursor/all')
   paginateByCursor(@Query() dto: ForumPostPaginateByCursorDto) {
     return this.forumPostService.paginateByCursor({
@@ -172,7 +163,6 @@ export class ForumPostController {
     summary: '获取帖子数量' 
   })
   @ApiOkResponse({ type: ForumPostGetCountResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('count/all')
   getCount(@Query() dto: ForumPostGetCountDto) {
     return this.forumPostService.getCount({ sectionId: dto.sectionId });
@@ -183,7 +173,6 @@ export class ForumPostController {
     summary: '获取登录用户帖子数量' 
   })
   @ApiOkResponse({ type: ForumPostGetCountResponse })
-  @UseGuards(AuthGuard('jwt'))
   @Get('count/session')
   getCountSession(@Query() dto: ForumPostGetCountDto, @Req() req) {
     return this.forumPostService.getCount({
