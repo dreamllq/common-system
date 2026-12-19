@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Req, Res, StreamableFile } from '@nestjs/common';
+import { Controller, Get, Param, Res, StreamableFile } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiProduces, ApiResponse, ApiTags, ApiExcludeEndpoint } from '@nestjs/swagger';
 import { Public } from 'src/common/decorators/public.decorator';
 import { FsService } from '../fs.service';
@@ -11,9 +11,9 @@ export class FsStaticController {
   constructor(private readonly fsService: FsService) {}
 
   @ApiExcludeEndpoint(true)
-  @Get('*')
-  async static(@Req() req:Request, @Res({ passthrough: true }) res) {
-    const f = await this.fsService.findByPath(req.url.replace('/api/fs/static/', ''));
+  @Get('*splat')
+  async static(@Param('splat') requestedPath: string, @Res({ passthrough: true }) res) {
+    const f = await this.fsService.findByPath(decodeURIComponent(requestedPath));
     const file = f.fileDetail.file;
   
     res.set({

@@ -12,8 +12,8 @@ export class WxRefundNotifyMiddleware implements NestMiddleware {
   ) {}
 
   async use(req: Request, res: Response, next: NextFunction) {
-    const appid = req.params.appid;
-    const mchid = req.params.mchid;
+    const appid = String(req.params.appid);
+    const mchid = String(req.params.mchid);
     const weixinPay = await this.weixinPayService.findOneByMchid(mchid);
     const file = await this.fileService.findOne(weixinPay.pfx);
 
