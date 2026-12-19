@@ -50,6 +50,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from './auth/guards/permissions.guard';
 import { AuditInterceptor } from './audit/audit.interceptor';
 import { envValidationSchema } from './config/env.validation';
+import { dataSourceOptions } from './data-source';
 
 @Module({
   imports: [
@@ -59,21 +60,13 @@ import { envValidationSchema } from './config/env.validation';
       validationSchema: envValidationSchema,
       validationOptions: { libraryOptions: { abortEarly: false } }
     }),
-    TypeOrmModule.forRootAsync({
-      useFactory: () => ({
-        type: 'mysql',
-        host: process.env.LWS_MYSQL_HOST,
-        port: Number(process.env.LWS_MYSQL_PORT),
-        username: process.env.LWS_MYSQL_USERNAME,
-        password: process.env.LWS_MYSQL_PASSWORD,
-        database: process.env.LWS_MYSQL_DATABASE,
-        autoLoadEntities: true,
-        entities: [__dirname + '/../dist/**/*.entity.{ts,js}'],
-        synchronize: process.env.LWS_DB_SYNCHRONIZE === '1',
-        logging: ['error', 'warn'],
-        maxQueryExecutionTime: 1000,
-        logger: 'simple-console'
-      })
+    TypeOrmModule.forRoot({
+      ...dataSourceOptions,
+      migrations: [],
+      autoLoadEntities: true,
+      synchronize: process.env.LWS_DB_SYNCHRONIZE === '1',
+      maxQueryExecutionTime: 1000,
+      logger: 'simple-console'
     }),
     BullModule.forRootAsync({
       imports: [RedisModule],

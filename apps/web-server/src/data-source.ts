@@ -1,19 +1,25 @@
-import { DataSource } from 'typeorm';
-const dotenv = require('dotenv');
-const dotenvExpand = require('dotenv-expand');
+import 'reflect-metadata';
+import { DataSource, DataSourceOptions } from 'typeorm';
+import * as dotenv from 'dotenv';
 
-const myEnv = dotenv.config({ path: process.cwd() + '/.env' });
-dotenvExpand.expand(myEnv);
+dotenv.config();
 
-const { LWS_MYSQL_HOST, LWS_MYSQL_PORT, LWS_MYSQL_USERNAME, LWS_MYSQL_PASSWORD, LWS_MYSQL_DATABASE } = myEnv.parsed;
+const isCompiled = __filename.endsWith('.js');
 
-export const AppDataSource = new DataSource({
+if (!isCompiled) {
+  require('tsconfig-paths/register');
+}
+
+export const dataSourceOptions: DataSourceOptions = {
   type: 'mysql',
-  host: LWS_MYSQL_HOST,
-  port: Number(LWS_MYSQL_PORT),
-  username: LWS_MYSQL_USERNAME,
-  password: LWS_MYSQL_PASSWORD,
-  database: LWS_MYSQL_DATABASE,
-  'entities': [],
-  'migrations': [__dirname + '/migration/*.js']
-});
+  host: process.env.LWS_MYSQL_HOST,
+  port: Number(process.env.LWS_MYSQL_PORT),
+  username: process.env.LWS_MYSQL_USERNAME,
+  password: process.env.LWS_MYSQL_PASSWORD,
+  database: process.env.LWS_MYSQL_DATABASE,
+  entities: [isCompiled ? 'dist/**/*.entity.js' : 'src/**/*.entity.ts'],
+  migrations: [isCompiled ? 'dist/migration/*.js' : 'src/migration/*.ts'],
+  logging: ['error']
+};
+
+export const AppDataSource = new DataSource(dataSourceOptions);
