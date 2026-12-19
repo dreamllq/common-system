@@ -1,0 +1,30 @@
+{
+  "name": "custom-web-project",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Monorepo: web-server (NestJS API), web-client (Vue 3 admin console), web-e2e (Playwright)",
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:cov": "turbo run test:cov",
+    "format": "turbo run format",
+    "format:check": "turbo run format:check",
+    "e2e": "turbo run build --filter=web-client --filter=web-server && pnpm --filter web-e2e e2e",
+    "e2e:ui": "pnpm --filter web-e2e e2e:ui"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17"
+  },
+  "pnpm": {
+    "overrides": {
+      "typeorm>glob": "7.2.0"
+    }
+  }
+}
