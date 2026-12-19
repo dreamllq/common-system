@@ -8,7 +8,20 @@ const baselineFile = path.join(root, 'typecheck-baseline.json');
 const update = process.argv.includes('--update');
 const force = process.argv.includes('--force');
 
-const vueTsc = createRequire(import.meta.url).resolve('vue-tsc/bin/vue-tsc.js');
+const require = createRequire(import.meta.url);
+const tsc = require.resolve('typescript/bin/tsc');
+const configs = spawnSync(process.execPath, [tsc, '--noEmit', '-p', 'tsconfig.node.json', '--pretty', 'false'], { cwd: root, encoding: 'utf8' });
+if (configs.error) {
+  console.error(configs.error.message);
+  process.exit(2);
+}
+if (configs.status !== 0) {
+  console.log(configs.stdout.trim());
+  console.error('typecheck: errors in vite.config.ts / vitest.config.ts / openapi-ts.config.ts');
+  process.exit(1);
+}
+
+const vueTsc = require.resolve('vue-tsc/bin/vue-tsc.js');
 const run = spawnSync(process.execPath, [vueTsc, '--noEmit', '--pretty', 'false'], { cwd: root, encoding: 'utf8' });
 if (run.error) {
   console.error(run.error.message);

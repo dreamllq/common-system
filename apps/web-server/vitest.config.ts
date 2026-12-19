@@ -20,11 +20,29 @@ export default defineConfig({
         'src/main.ts',
         'src/data-source.ts',
         'src/migration/**',
+        'src/seed/**',
         'src/**/*.entity.ts',
         'src/**/*.module.ts'
       ],
-      lines: 11,
-      statements: 11
+      thresholds: {
+        lines: 11,
+        statements: 11,
+        'src/auth/auth.service.ts': { lines: 90 },
+        'src/auth/*.strategy.ts': { lines: 90 },
+        'src/users/users.service.ts': { lines: 90 },
+        'src/session/session.service.ts': { lines: 90 },
+        'src/sms/sms.service.ts': { lines: 90 },
+        'src/roles/roles.service.ts': { lines: 90 },
+        'src/setting/setting.service.ts': { lines: 90 },
+        'src/custom-cache/*.service.ts': { lines: 90 },
+        'src/weixin-platform/weixin-platform-user/*.service.ts': { lines: 90 },
+        'src/weixin-platform/weixin-mini-program/*.service.ts': { lines: 75 },
+        'src/weixin-platform/weixin-mini-program/util.ts': { lines: 90 },
+        'src/filters/*.filter.ts': { lines: 90 },
+        'src/interceptors/*.interceptor.ts': { lines: 90 },
+        'src/ws/ws-message/*.ts': { lines: 75 },
+        'src/fs/fs.service.ts': { lines: 50 }
+      }
     }
   }
 });
