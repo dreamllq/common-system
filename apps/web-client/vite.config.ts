@@ -3,9 +3,6 @@ import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import Pages from 'vite-plugin-pages';
-import ckeditor5 from '@ckeditor/vite-plugin-ckeditor5';
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 export default ({ mode }: { mode: string }) => {
 
   const env = loadEnv(mode, process.cwd());
@@ -20,8 +17,7 @@ export default ({ mode }: { mode: string }) => {
       Pages({
         dirs: 'src/views/pages',
         routeStyle: 'nuxt'
-      }),
-      ckeditor5({ theme: require.resolve('@ckeditor/ckeditor5-theme-lark') })
+      })
     ],
     base: '/web',
     resolve: {

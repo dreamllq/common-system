@@ -3,18 +3,16 @@
     <ckeditor
       v-model='editorData'
       :editor='editor'
-      :config='editorConfig'
-      @input='onEditorInput' />
+      :config='editorConfig' />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue';
+import { Ckeditor } from '@ckeditor/ckeditor5-vue';
+import type { EditorConfig } from 'ckeditor5';
+import 'ckeditor5/ckeditor5.css';
 import ClassicEditor from './build-editor';
-import CKEditor from '@ckeditor/ckeditor5-vue';
-import { Editor, EditorConfig } from '@ckeditor/ckeditor5-core';
-// import { CustomUploadAdapterPlugin } from './upload-adapter';
-// import DecoupledEditor from '@ckeditor/ckeditor5-build-decoupled-document';
 
 const props = defineProps({
   modelValue: {
@@ -25,7 +23,6 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 const ready = ref(false);
-const ckeditor = CKEditor.component;
 const editor = ClassicEditor;
 const editorData = ref(props.modelValue);
 const editorConfig = ref<EditorConfig>({});
@@ -34,12 +31,16 @@ onMounted(() => {
   ready.value = true;
 });
 
-const onEditorInput = (value) => {
+watch(() => props.modelValue, (value) => {
+  if (value !== editorData.value) {
+    editorData.value = value;
+  }
+});
+
+watch(editorData, (value) => {
   emit('update:modelValue', value);
-};
-
+});
 </script>
-
 
 <style lang="scss">
 .rich-editor {

@@ -58,7 +58,7 @@
   "src/views/components/chat/client/store/session.ts": 1,
   "src/views/components/common/excel/excel-table.vue": 3,
   "src/views/components/common/multiple-upload.vue": 1,
-  "src/views/components/common/rich-editor/index.vue": 2,
+  "src/views/components/common/rich-editor/index.vue": 1,
   "src/views/components/forum/comment/add-dialog.vue": 3,
   "src/views/components/forum/comment/edit-dialog.vue": 3,
   "src/views/components/forum/comment/table.vue": 3,
