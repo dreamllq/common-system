@@ -1,14 +1,16 @@
-import { GridLayout } from '../type';
+import { GridLayout, GridLayoutItem } from '../type';
 
+type Position = { x: number, y: number };
+type Size = Pick<GridLayoutItem, 'x' | 'y' | 'w' | 'h'>;
 
-function calculateLayout(blocks, gridColumns = 12) {
+function calculateLayout(blocks: GridLayout, gridColumns = 12): GridLayout {
   const sortedBlocks = sortBlocksByPriority(blocks);
-  const existingBlocks = [];
-  const result = [];
+  const existingBlocks: GridLayoutItem[] = [];
+  const result: GridLayoutItem[] = [];
 
   for (const block of sortedBlocks) {
-    let newX = block.x;
-    let newY = block.y;
+    let newX: number;
+    let newY: number;
 
     if (block.static) {
       existingBlocks.push({ ...block });
@@ -38,7 +40,7 @@ function calculateLayout(blocks, gridColumns = 12) {
   return result;
 }
 
-function sortBlocksByPriority(blocks) {
+function sortBlocksByPriority(blocks: GridLayout): GridLayout {
   return [...blocks].sort((a, b) => {
     if (a.static && !b.static) return -1;
     if (!a.static && b.static) return 1;
@@ -48,7 +50,7 @@ function sortBlocksByPriority(blocks) {
   });
 }
 
-function isPositionValid(candidate, existingBlocks) {
+function isPositionValid(candidate: Size, existingBlocks: Size[]): boolean {
   for (const block of existingBlocks) {
     const cX1 = candidate.x;
     const cX2 = candidate.x + candidate.w - 1;
@@ -65,7 +67,7 @@ function isPositionValid(candidate, existingBlocks) {
   return true;
 }
 
-function findNewPosition(block, existingBlocks) {
+function findNewPosition(block: GridLayoutItem, existingBlocks: GridLayoutItem[]): Position {
   if (isPositionValid(block, existingBlocks)) {
     return {
       x: block.x,
@@ -117,7 +119,7 @@ function findNewPosition(block, existingBlocks) {
   }
 }
 
-function findAvailableXInRow(y, w, h, existingBlocks) {
+function findAvailableXInRow(y: number, w: number, h: number, existingBlocks: Size[]): number | null {
   let x = 0;
   while (x <= 12 - w) {
     const candidateBlock = {
@@ -134,7 +136,7 @@ function findAvailableXInRow(y, w, h, existingBlocks) {
   return null;
 }
 
-function findPositionForOtherBlock(block, existingBlocks) {
+function findPositionForOtherBlock(block: GridLayoutItem, existingBlocks: GridLayoutItem[]): Position {
   if (isPositionValid(block, existingBlocks)) {
     return {
       x: block.x,
@@ -142,8 +144,8 @@ function findPositionForOtherBlock(block, existingBlocks) {
     };
   }
 
-  let bestY = null;
-  let bestX = null;
+  let bestY: number | null = null;
+  let bestX: number | null = null;
   for (let y = 0; y < 1000; y++) {
     const possibleX = findAvailableXInRow(y, block.w, block.h, existingBlocks);
     if (possibleX !== null) {
@@ -162,7 +164,7 @@ function findPositionForOtherBlock(block, existingBlocks) {
     }
   }
 
-  if (bestY !== null) {
+  if (bestY !== null && bestX !== null) {
     return {
       x: bestX,
       y: bestY 
@@ -176,5 +178,3 @@ function findPositionForOtherBlock(block, existingBlocks) {
 }
 
 export const computedLayout = calculateLayout;
-
-// 使用js 开发一个布局计算算法，基于栅格布局系统，入参定义块集合信息，块结构：x是位置列，y是位置行，w是占用的列数，h是占用的行数，static表示该块位置不会变化， dragging表示拖动。还有一个参数是 珊格数。返回按横向再纵向排序后的块集合，。珊格布局有12列，行无限。初始化包含位置信息，如果不重叠则不修改现有位置，将重叠的块摆放当新位置。优先布局static，然后布局dragging，再布局其他块。如果dragging块布局时与static块重叠，将dragging块摆放在static块后面或下一行，且不能超过珊格范围。其他块布局优先横向摆放，块不能重叠。

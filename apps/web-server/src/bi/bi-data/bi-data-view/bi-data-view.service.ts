@@ -24,8 +24,6 @@ export class BiDataViewService {
         data.columns[index].headerName = struct.name;
       });
       return data;
-    } else if (biDataMeta.rule?.type === BiDataRuleType.SQL) {
-
     }
 
     return biDataMeta;
@@ -45,7 +43,7 @@ export class BiDataViewService {
     const f = await this.fileService.findOne(file.id, { relations: { content: true } });
     const workbook = new ExcelJS.Workbook();
     // const buffer = await f.content.buffer.arrayBuffer();
-    await workbook.xlsx.load(f.content.buffer);
+    await workbook.xlsx.load(f.content.buffer as unknown as ExcelJS.Buffer);
     if (workbook.worksheets.length === 0) {
       throw new BadRequestException('Excel file is empty');
     }

@@ -14,7 +14,7 @@ import { useResizeObserver } from '@vueuse/core';
 import { useBiViewSettingStore } from '../store';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
-const { containerWidth, updateDraggingItem, drag, drop, cols, rowHeight, layout } = useBiViewSettingStore()!;
+const { containerWidth, updateDraggingItem, drag, drop, cols: storeCols, rowHeight: storeRowHeight, layout } = useBiViewSettingStore()!;
 const gridLayoutRef = ref<HTMLElement>();
 
 const props = defineProps({
@@ -29,8 +29,8 @@ const props = defineProps({
 });
 
 onMounted(() => {
-  cols.value = props.cols;
-  rowHeight.value = props.rowHeight;
+  storeCols.value = props.cols;
+  storeRowHeight.value = props.rowHeight;
 });
 
 onBeforeUnmount(() => {

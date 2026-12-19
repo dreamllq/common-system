@@ -8,7 +8,7 @@ export const init = async () => {
   const res = await SessionService.getUser();
   console.log(res);
   
-  user = res.data.data;
+  user = res.data?.data ?? null;
 };
 
 export const getUser = () => user;

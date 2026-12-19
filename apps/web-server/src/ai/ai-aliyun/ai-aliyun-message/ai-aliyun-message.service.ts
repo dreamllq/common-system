@@ -95,7 +95,7 @@ export class AiAliyunMessageService {
       role: item.role,
       content: item.content 
     }));
-    let result = {};
+    let result;
     try {
       this.logger.log(`[createAiResponse][service type] ${message.session.service.type.name}-${message.session.service.type.value}`);
       let chatRes:{output:{text:string}};

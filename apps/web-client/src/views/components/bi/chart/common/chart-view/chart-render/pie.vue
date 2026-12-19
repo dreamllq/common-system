@@ -37,8 +37,6 @@ useResizeObserver(containerRef, () => {
 });
 
 onMounted(() => {
-  let chart: Chart | null;
-
   chart = new Chart({
     container: containerId.value,
     autoFit: true

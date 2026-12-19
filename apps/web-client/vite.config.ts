@@ -10,6 +10,8 @@ const require = createRequire(import.meta.url);
 export default ({ mode }) => {
 
   const env = loadEnv(mode, process.cwd());
+  const apiTarget = env.VITE_PROXY_API_TARGET || 'http://127.0.0.1:3000';
+  const wsTarget = env.VITE_PROXY_WS_TARGET || 'http://127.0.0.1:3001';
 
   return defineConfig({
     plugins: [
@@ -37,9 +39,9 @@ export default ({ mode }) => {
     },
     server: {
       proxy: {
-        '/api': { target: 'http://127.0.0.1:3000' },
+        '/api': { target: apiTarget },
         '/socket.io': {
-          target: 'http://127.0.0.1:3001',
+          target: wsTarget,
           ws: true 
         }
       } 

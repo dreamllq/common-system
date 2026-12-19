@@ -2,7 +2,7 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpException } from '@nestjs/common';
 import * as moment from 'moment';
 
-// 们需要访问底层平台 `Request`和 `Response`
+// 我们需要访问底层平台 `Request`和 `Response`
 import { Request, Response } from 'express';
 import { BadException } from 'src/exceptions/bad.exception';
 

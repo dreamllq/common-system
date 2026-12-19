@@ -1,8 +1,9 @@
+import type { App } from 'vue';
 import errorHandler from './handler';
 
 export default {
-  install(app) {
-    app.config.errorHandler = function (err, vm, info) {
+  install(app: App) {
+    app.config.errorHandler = function (err: unknown) {
       errorHandler(err);
     };
     

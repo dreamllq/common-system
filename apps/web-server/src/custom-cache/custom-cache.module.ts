@@ -5,7 +5,7 @@ import { CacheModule, Module } from '@nestjs/common';
 @Module({
   imports: [
     CacheModule.register({
-      // @ts-ignore
+      // @ts-expect-error NestJS 9 types expect the cache-manager 4 store signature
       store: async () => await redisStore({
         socket: {
           host: process.env.LWS_REDIS_HOST,

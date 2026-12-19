@@ -2,7 +2,7 @@ import { ElMessage } from 'element-plus';
 // import { ApiError } from '@/services/api';
 import { AuthorizationError, HttpError, InterfaceError } from '@/services/error-definition';
 
-export default (error) => {
+export default (error: unknown) => {
   console.error(error);
   console.log(JSON.stringify(error));
 

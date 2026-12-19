@@ -4,7 +4,7 @@ import { Logger } from '@nestjs/common';
 import { AuthService } from 'src/auth/auth.service';
 import { WsMessageService } from './ws-message.service';
 
-@WebSocketGateway(3001, { namespace: 'message' })
+@WebSocketGateway(parseInt(process.env.LWS_WS_PORT, 10) || 3001, { namespace: 'message' })
 export class WsMessageGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
   private logger = new Logger('WsMessageGateway');
 

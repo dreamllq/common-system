@@ -94,7 +94,7 @@ export class AiBaiduMessageService {
       role: item.role,
       content: item.content 
     }));
-    let result = {};
+    let result;
     try {
       this.logger.log(`[createAiResponse][aiBaiduMessageSdkService.chat] ${JSON.stringify({
         message,

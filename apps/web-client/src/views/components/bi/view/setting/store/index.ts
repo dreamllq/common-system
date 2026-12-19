@@ -37,7 +37,7 @@ const [useProvideBiViewSettingStore, useBiViewSettingStore] = createInjectionSta
 
   const drag = (e:MouseEvent) => {
     if (e.button !== 0) return;
-    const domPath = dom.getPath(e.target);
+    const domPath = dom.getPath(e.target as HTMLElement);
     const target = domPath.find((p) => p.dataset.biz === 'grid');
     if (!target) return;
     const { type, id } = target.dataset;
@@ -45,7 +45,7 @@ const [useProvideBiViewSettingStore, useBiViewSettingStore] = createInjectionSta
     if (item.static) return;
     item.dragging = true;
     dragItem.value = cloneDeep(item);
-    dragOptions.value.type = type;
+    dragOptions.value.type = type as 'item-resize' | 'layout-item';
     dragOptions.value.id = id;
     dragOptions.value.x = e.x;
     dragOptions.value.y = e.y;

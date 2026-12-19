@@ -41,11 +41,16 @@ import { LogModule } from './log/log.module';
 import { AiModule } from './ai/ai.module';
 import { FsModule } from './fs/fs.module';
 import { BiModule } from './bi/bi.module';
+import { envValidationSchema } from './config/env.validation';
 
 @Module({
   imports: [
     EventEmitterModule.forRoot(),
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: envValidationSchema,
+      validationOptions: { abortEarly: false }
+    }),
     TypeOrmModule.forRootAsync({
       useFactory: () => ({
         type: 'mysql',

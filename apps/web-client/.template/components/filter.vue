@@ -2,7 +2,7 @@
   <form-grid :model='form' @search='onSearch'>
     <form-grid-item label='资源名称' prop='name'>
       <template #default>
-        <el-input v-model='form.name' placeholder='请输入资源名称' clearable/>
+        <el-input v-model='form.name' placeholder='请输入资源名称' clearable />
       </template>
     </form-grid-item>
   </form-grid>

@@ -1,8 +1,7 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import * as session from 'express-session';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-// const FileStore = require('session-file-store')(session);
 import { HttpExceptionFilter } from './filters/http-exception.filter';
 // import { TransformInterceptor } from './interceptors/transform.interceptor';
 import { ValidationPipe } from './pipes/validate.pipe';
@@ -43,6 +42,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('swagger', app, document);
 
-  await app.listen(3000);
+  await app.listen(parseInt(process.env.LWS_PORT, 10) || 3000);
 }
 bootstrap();

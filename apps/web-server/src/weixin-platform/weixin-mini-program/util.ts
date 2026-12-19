@@ -28,6 +28,7 @@ const JSONCtlCharsMap = {
   '\r': '\\r', // \u000d
   '\t': '\\t' // \u0009
 };
+// eslint-disable-next-line no-control-regex
 const JSONCtlCharsRE = /[\u0000-\u001F\u005C]/g;
 
 function _replaceOneChar(c) {

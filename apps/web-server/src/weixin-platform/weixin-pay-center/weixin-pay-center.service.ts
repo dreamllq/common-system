@@ -257,7 +257,7 @@ export class WeixinPayCenterService {
    * 新增一个format参数(默认: false), 用于自动转化帐单为json格式
    * json.total_title: 统计数据的标题数组 - ["总交易单数","总交易额","总退款金额", ...],
    * json.total_data: 统计数据的数组 - ["3", "88.00", "0.00", ...],
-   * json.list_title: 详细数据的标题数组 - ["﻿交易时间","公众账号ID","商户号", ...],
+   * json.list_title: 详细数据的标题数组 - [" 交易时间","公众账号ID","商户号", ...],
    * json.list_data: 详细数据的二维数据 - [["2017-12-26 19:20:39","wx12345", "12345", ...], ...]
    * let result = await api.downloadBill({
         bill_date: '账单日期'
