@@ -87,11 +87,11 @@ importers:
         specifier: ^4.17.21
         version: 4.17.21
       marked:
-        specifier: ^12.0.2
-        version: 12.0.2
+        specifier: ^18.4.2
+        version: 18.4.2
       monaco-editor:
-        specifier: ^0.36.1
-        version: 0.36.1
+        specifier: ^0.58.0
+        version: 0.58.0
       normalize.css:
         specifier: ^8.0.1
         version: 8.0.1
@@ -179,7 +179,7 @@ importers:
         version: 0.33.3(@vue/compiler-sfc@3.5.48)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1))(vue-router@4.6.5(vue@3.5.48(typescript@5.9.3)))
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       vue-eslint-parser:
         specifier: ^10.5.1
         version: 10.5.1(eslint@10.17.0(jiti@2.7.0))
@@ -2144,6 +2144,9 @@ packages:
       typescript:
         optional: true
 
+  '@vscode/diff@0.0.2-145':
+    resolution: {integrity: sha512-atPcmNrAU4B8OsbrmqYlHbZREt//m8z52o400YA8uuvq3Be5wnmIhLoLqhMum7Jv7kRC0FE+m3WAUbaZF681wg==}
+
   '@vue/babel-helper-vue-transform-on@2.0.1':
     resolution: {integrity: sha512-uZ66EaFbnnZSYqYEyplWvn46GhZ1KuYSThdT68p+am7MgBNbQ3hphTL9L+xSIsWkdktwhPYLwPgVWqo96jDdRA==}
 
@@ -3211,6 +3214,9 @@ packages:
   digest-header@1.0.0:
     resolution: {integrity: sha512-sRTuakZ2PkOUCuAaVv+SLjhr/hRf8ldZP0XnGEQ69RFGxmll5fVaMsnRXWKKK4XsUTnJf8+eRPSFNgE/lWa9wQ==}
     engines: {node: '>= 8.0.0'}
+
+  dompurify@3.4.17:
+    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
 
   dompurify@3.5.1:
     resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
@@ -4453,9 +4459,14 @@ packages:
   markdown-table@3.1.0:
     resolution: {integrity: sha512-xpeSCdM+B+6P3ncfgaB7FoDbtJ30xAe6Z18TGT7AgXJsHqCElCICZovQqdRMm7kHgpTyYv36EupqewoFFSB8vw==}
 
-  marked@12.0.2:
-    resolution: {integrity: sha512-qXUm7e/YKFoqFPYPa3Ukg9xlI5cyAtGmyEIzMfW//m6kXwCy2Ps9DYf5ioijFKQ8qyuscrHoY04iJGctu2Kg0Q==}
+  marked@14.0.0:
+    resolution: {integrity: sha512-uIj4+faQ+MgHgwUW1l2PsPglZLOLOT1uErt06dAPtx2kjteLAkbsd/0FiYg/MGS+i7ZKLb7w2WClxHkzOOuryQ==}
     engines: {node: '>= 18'}
+    hasBin: true
+
+  marked@18.4.2:
+    resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
+    engines: {node: '>= 20'}
     hasBin: true
 
   math-intrinsics@1.1.0:
@@ -4694,8 +4705,8 @@ packages:
   moment@2.29.4:
     resolution: {integrity: sha512-5LC9SOxjSc2HF6vO2CyuTDNivEdoz2IvyJJGj6X8DJ0eFyfszE0QiEd+iXmBvUP3WHxSjFH/vIsA0EN00cgr8w==}
 
-  monaco-editor@0.36.1:
-    resolution: {integrity: sha512-/CaclMHKQ3A6rnzBzOADfwdSJ25BFoFT0Emxsc4zYVyav5SkK9iA6lEtIeuN/oRYbwPgviJT+t3l+sjFa28jYg==}
+  monaco-editor@0.58.0:
+    resolution: {integrity: sha512-Lj5hlfT4zdM5GSG9VxTHslWnwibGBvO6d9Mq/+9zmb1CkTZnib4+uAZUKl1zg+tMHRgY2OGax6hHKZNBtldR1g==}
 
   ms@2.0.0:
     resolution: {integrity: sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==}
@@ -8682,15 +8693,6 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.2.0
 
-  '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1))':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vitest/spy': 5.1.2
-      estree-walker: 3.0.3
-      magic-string: 1.5.1
-    optionalDependencies:
-      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1)
-
   '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -8698,7 +8700,7 @@ snapshots:
       estree-walker: 3.0.3
       magic-string: 1.5.1
     optionalDependencies:
-      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -8725,6 +8727,8 @@ snapshots:
       vscode-uri: 3.2.0
     optionalDependencies:
       typescript: 5.9.3
+
+  '@vscode/diff@0.0.2-145': {}
 
   '@vue/babel-helper-vue-transform-on@2.0.1': {}
 
@@ -9880,6 +9884,10 @@ snapshots:
   digest-header@1.0.0:
     dependencies:
       utility: 1.17.0
+
+  dompurify@3.4.17:
+    optionalDependencies:
+      '@types/trusted-types': 2.0.7
 
   dompurify@3.5.1:
     optionalDependencies:
@@ -11198,7 +11206,9 @@ snapshots:
 
   markdown-table@3.1.0: {}
 
-  marked@12.0.2: {}
+  marked@14.0.0: {}
+
+  marked@18.4.2: {}
 
   math-intrinsics@1.1.0: {}
 
@@ -11605,7 +11615,11 @@ snapshots:
 
   moment@2.29.4: {}
 
-  monaco-editor@0.36.1: {}
+  monaco-editor@0.58.0:
+    dependencies:
+      '@vscode/diff': 0.0.2-145
+      dompurify: 3.4.17
+      marked: 14.0.0
 
   ms@2.0.0: {}
 
@@ -13069,44 +13083,6 @@ snapshots:
       terser: 5.51.4
       yaml: 2.9.1
 
-  vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1):
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.35
-      rolldown: 1.5.1
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 22.20.8
-      fsevents: 2.3.3
-      jiti: 2.7.0
-      napi-windows-process-start-time: 0.1.0
-      terser: 5.51.4
-      yaml: 2.9.1
-
-  vitest@5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.5.1
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.5
-      tinyexec: 1.5.1
-      tinyglobby: 0.2.17
-      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 22.20.8
-      '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
-      happy-dom: 21.0.4
-    transitivePeerDependencies:
-      - msw
-
   vitest@5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
@@ -13121,7 +13097,7 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)(sass@2.2.0)(terser@5.51.4)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 22.20.8
