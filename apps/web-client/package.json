@@ -49,7 +49,7 @@
     "socket.io-client": "^4.8.4",
     "uuid": "^14.0.3",
     "vue": "^3.5.48",
-    "vue-router": "^4.6.5",
+    "vue-router": "^5.7.6",
     "vue3-menus": "^1.1.2"
   },
   "devDependencies": {
