@@ -54,7 +54,8 @@ pnpm monorepo，包含三个应用：
 
 - 表结构由迁移管理，`src/migration/1797687511227-Init.ts` 是基线迁移：53 张表，全部带 `IF NOT EXISTS`，可以在已有数据的库上重复执行。
 - 生产环境保持 `LWS_DB_SYNCHRONIZE=0`，部署时先 `typeorm:run` 再 `seed`，`start:prod` 已按此顺序执行。
-- `seed` 只补缺失的行：资源键、AI 服务类型、省市区（`src/seed/data/area.json`，3637 条），重复执行不会改动已有数据。
+- `seed` 只补缺失的行：资源键、AI 服务类型、省市区（`src/seed/data/area.json`，3637 条），重复执行不会改动已有数据；遇到同名但 key 不同的历史资源时跳过并打印警告。
+- 历史库的资源 key 是串行命名（`users-read`），代码里的权限键是下划线形式（`users_read`）。`1797704479586-RenameLegacyResourceKeys.ts` 把旧 key 原地改名，角色绑定不受影响；`setting-create/update/delete` 三条合并为 `setting_write`。全新数据库上它不做任何事。
 
 ### 导出用的浏览器
 

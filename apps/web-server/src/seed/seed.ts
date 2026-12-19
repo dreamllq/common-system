@@ -8,7 +8,7 @@ import { dataSourceOptions } from '../data-source';
 
 type ResourceDefinition = { key: string; name: string };
 
-const RESOURCES: ResourceDefinition[] = [
+export const RESOURCES: ResourceDefinition[] = [
   { key: 'users_read', name: '用户管理-查询' },
   { key: 'users_create', name: '用户管理-创建' },
   { key: 'users_update', name: '用户管理-更新' },
@@ -50,17 +50,21 @@ type AreaRecord = {
 
 const AREA_BATCH_SIZE = 500;
 
-async function seedResources(dataSource: DataSource): Promise<number> {
+export async function seedResources(dataSource: DataSource): Promise<{ inserted: number; skipped: string[] }> {
   const repository = dataSource.getRepository(Resource);
-  const existing = new Set((await repository.find()).map(resource => resource.key));
-  const missing = RESOURCES.filter(resource => !existing.has(resource.key));
-  if (missing.length > 0) {
-    await repository.insert(missing);
+  const existing = await repository.find();
+  const keys = new Set(existing.map(resource => resource.key));
+  const names = new Set(existing.map(resource => resource.name));
+  const missing = RESOURCES.filter(resource => !keys.has(resource.key));
+  const toInsert = missing.filter(resource => !names.has(resource.name));
+  const skipped = missing.filter(resource => names.has(resource.name)).map(resource => resource.key);
+  if (toInsert.length > 0) {
+    await repository.insert(toInsert);
   }
-  return missing.length;
+  return { inserted: toInsert.length, skipped };
 }
 
-async function seedAiServiceTypes(dataSource: DataSource): Promise<number> {
+export async function seedAiServiceTypes(dataSource: DataSource): Promise<number> {
   const repository = dataSource.getRepository(AiServiceType);
   const existing = new Set((await repository.find()).map(type => type.value));
   const missing = AI_SERVICE_TYPES.filter(type => !existing.has(type.value));
@@ -70,7 +74,7 @@ async function seedAiServiceTypes(dataSource: DataSource): Promise<number> {
   return missing.length;
 }
 
-async function seedAreas(dataSource: DataSource): Promise<number> {
+export async function seedAreas(dataSource: DataSource): Promise<number> {
   const repository = dataSource.getRepository(Area);
   if (await repository.count() > 0) {
     return 0;
@@ -107,13 +111,18 @@ async function main() {
     const resources = await seedResources(dataSource);
     const serviceTypes = await seedAiServiceTypes(dataSource);
     const areas = await seedAreas(dataSource);
-    console.log(`seed done: ${resources} resources, ${serviceTypes} ai service types, ${areas} areas inserted`);
+    if (resources.skipped.length > 0) {
+      console.warn(`seed: resources not inserted because their name is taken by another key: ${resources.skipped.join(', ')}`);
+    }
+    console.log(`seed done: ${resources.inserted} resources, ${serviceTypes} ai service types, ${areas} areas inserted`);
   } finally {
     await dataSource.destroy();
   }
 }
 
-main().catch((error) => {
-  console.error('seed failed', error);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error('seed failed', error);
+    process.exit(1);
+  });
+}
