@@ -3,7 +3,7 @@ import { AiBaiduMessageService } from './ai-baidu-message.service';
 import { AiBaiduMessageController } from './ai-baidu-message.controller';
 import { AiBaiduMessage } from './entities/ai-baidu-message.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { BullModule } from '@nestjs/bull';
+import { BullModule } from '@nestjs/bullmq';
 import { AiBaiduMessageQueueService } from './ai-baidu-message.queue.service';
 import { AiBaiduMessageQueueConsumer } from './ai-baidu-message.queue.consumer';
 import { WsMessageChannelQueueModule } from 'src/message-channel/ws-message-channel-queue/ws-message-channel-queue.module';

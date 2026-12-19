@@ -3,7 +3,7 @@ import { AiAliyunMessageService } from './ai-aliyun-message.service';
 import { AiAliyunMessageController } from './ai-aliyun-message.controller';
 import { AiAliyunMessage } from './entities/ai-aliyun-message.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { BullModule } from '@nestjs/bull';
+import { BullModule } from '@nestjs/bullmq';
 import { WsMessageChannelQueueModule } from 'src/message-channel/ws-message-channel-queue/ws-message-channel-queue.module';
 import { WsMessageChannelModule } from 'src/message-channel/ws-message-channel/ws-message-channel.module';
 import { WsMessageModule } from 'src/ws/ws-message/ws-message.module';

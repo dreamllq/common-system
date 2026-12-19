@@ -1,4 +1,4 @@
-import { BullModule } from '@nestjs/bull';
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { WsMessageChannelConsumer } from './ws-message-channel.consumer';
 import { WsMessageModule } from 'src/ws/ws-message/ws-message.module';

@@ -29,7 +29,9 @@ import { ChatModule } from './chat/chat.module';
 import { WeixinPayCenterNotifyModule } from './weixin-platform/weixin-pay-center-notify/weixin-pay-center-notify.module';
 import { WeixinPayCenterModule } from './weixin-platform/weixin-pay-center/weixin-pay-center.module';
 import { WsMessageChannelModule } from './message-channel/ws-message-channel/ws-message-channel.module';
-import { BullModule } from '@nestjs/bull';
+import { BullModule } from '@nestjs/bullmq';
+import { RedisModule } from './redis/redis.module';
+import { REDIS_CLIENT } from './redis/redis.module';
 import { SmsMessageChannelModule } from './message-channel/sms-message-channel/sms-message-channel.module';
 import { WxMessageChannelModule } from './message-channel/wx-message-channel/wx-message-channel.module';
 import { WsMessageChannelQueueModule } from './message-channel/ws-message-channel-queue/ws-message-channel-queue.module';
@@ -68,12 +70,10 @@ import { AuditInterceptor } from './audit/audit.interceptor';
         logger: 'simple-console'
       })
     }),
-    BullModule.forRoot({
-      redis: {
-        host: process.env.LWS_REDIS_HOST,
-        port: Number(process.env.LWS_REDIS_PORT),
-        db: Number(process.env.LWS_REDIS_DB)
-      }
+    BullModule.forRootAsync({
+      imports: [RedisModule],
+      inject: [REDIS_CLIENT],
+      useFactory: (client) => ({ connection: client })
     }),
     ThrottlerModule.forRoot([
       {

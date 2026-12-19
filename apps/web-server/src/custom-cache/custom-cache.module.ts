@@ -1,18 +1,15 @@
-import { CustomCacheService } from './custom-cache.service';
-import { redisStore } from 'cache-manager-redis-store';
 import { Module } from '@nestjs/common';
 import { CacheModule } from '@nestjs/cache-manager';
+import { redisInsStore } from 'cache-manager-ioredis-yet';
+import { CustomCacheService } from './custom-cache.service';
+import { REDIS_CLIENT, RedisModule } from 'src/redis/redis.module';
 
 @Module({
   imports: [
-    CacheModule.register({
-      // @ts-expect-error NestJS 9 types expect the cache-manager 4 store signature
-      store: async () => await redisStore({
-        socket: {
-          host: process.env.LWS_REDIS_HOST,
-          port: Number(process.env.LWS_REDIS_PORT)
-        }
-      })
+    CacheModule.registerAsync({
+      imports: [RedisModule],
+      inject: [REDIS_CLIENT],
+      useFactory: async (client) => ({ store: redisInsStore(client) })
     })
   ],
   providers: [CustomCacheService],
