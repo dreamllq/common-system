@@ -28,7 +28,6 @@ import BizForm from './form.vue';
 import Deferred from 'simple-deferred2';
 import { ElMessage } from 'element-plus';
 import { AiAliyunServiceService } from '@/services/api';
-import { mode } from 'crypto-js';
 
 const dialogVisible = ref(false);
 const formRef = ref<InstanceType<typeof BizForm> | null>(null);
