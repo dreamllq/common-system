@@ -56,6 +56,8 @@ pnpm monorepo，包含三个应用：
 - 生产环境保持 `LWS_DB_SYNCHRONIZE=0`，部署时先 `typeorm:run` 再 `seed`，`start:prod` 已按此顺序执行。
 - `seed` 只补缺失的行：资源键、AI 服务类型、省市区（`src/seed/data/area.json`，3637 条），重复执行不会改动已有数据；遇到同名但 key 不同的历史资源时跳过并打印警告。
 - 历史库的资源 key 是串行命名（`users-read`），代码里的权限键是下划线形式（`users_read`）。`1797704479586-RenameLegacyResourceKeys.ts` 把旧 key 原地改名，角色绑定不受影响；`setting-create/update/delete` 三条合并为 `setting_write`。全新数据库上它不做任何事。
+- `1797707438884-AddWeixinPayApiV3Credentials.ts` 给支付配置加上 API v3 凭证列，并把三个不再使用的 v2 列放宽为可空。
+- TypeORM 1.x 默认拒绝 `where` 里出现 `undefined`；数据源用 `invalidWhereValuesBehavior` 保留了 0.3 的语义（忽略 `undefined`，`null` 匹配 `IS NULL`）。
 
 ### 导出用的浏览器
 
@@ -66,6 +68,29 @@ pnpm --filter web-server exec puppeteer browsers install chrome
 ```
 
 命令输出里列出的下载地址很慢时，可以把该文件手工下载并解压到 `~/.cache/puppeteer/chrome/<平台>-<版本>`（`chrome-headless-shell` 同理）；`PUPPETEER_DOWNLOAD_BASE_URL` 可指向镜像站，但镜像站不一定同步最新版本。
+
+## 微信支付
+
+支付走 API v3，由 `src/weixin-platform/wechat-pay/wechat-pay.client.ts` 直接实现（请求签名、应答验签、通知验签与解密），不再依赖第三方 SDK。每个商户在「微信支付」页面配置：
+
+| 配置项 | 来源（商户平台 → 账户中心 → API 安全） |
+|---|---|
+| 商户号 mchid | 产品中心 → 开发配置 |
+| APIv3 密钥 | 设置 APIv3 密钥，32 个字符 |
+| 商户 API 证书序列号 | 申请 API 证书后得到，同时下载 `apiclient_key.pem` |
+| 商户 API 私钥 | 上传 `apiclient_key.pem` |
+| 微信支付公钥 ID | 申请微信支付公钥后得到，形如 `PUB_KEY_ID_...` |
+| 微信支付公钥 | 上传公钥文件（使用平台证书模式时填平台证书序列号与证书公钥） |
+
+- 通知地址：`https://<域名>/api/weixin-platform/pay-center/notify/commonPay/<appid>/<mchid>`（退款通知把 `commonPay` 换成 `refund`）。验签失败返回 401，商户未配置返回 503，微信会据此重试。
+- 已实现：JSAPI / 小程序下单与支付参数（`POST /api/weixin-platform/pay-center/payParams/:appid/:mchid`）、订单查询与关闭、申请与查询退款。
+- 签名与加解密有单测和真实链路的回调用例，但没有连过微信支付的真实环境；首次上线前请用测试商户跑一笔小额支付。
+
+## 暂缓的升级
+
+- **TypeScript 7**：`typescript-eslint`（三个应用的 lint 门槛）支持到 6.0，`vue-tsc` 与 `ts-node` 依赖 7 已移除的 JS 编译器 API。当前停在 6.0.3。
+- **vite-plugin-pages → vue-router 内置的文件路由**：vue-router 5 已可用且零破坏性变更，但路由命名规则不同，需要单独迁移。
+- **monaco-editor 的真实渲染**：只在阿里云 OCR 结果弹窗中使用，e2e 无法打开该弹窗（需要真实凭证）；升级时用 Chromium 手工验证过。
 
 ## 安全模型
 
@@ -95,6 +120,8 @@ pnpm --filter web-server exec puppeteer browsers install chrome
 - 后端以 `NODE_ENV=test` 运行在 3100，前端用 `vite preview` 以生产构建运行在 4173，`/api` 与 `/socket.io` 通过 `VITE_PROXY_API_TARGET` 代理到测试后端。
 - 初始账号由 `apps/web-e2e/src/global-setup.ts` 通过接口创建：用户名 `e2e-admin`，密码取自环境变量 `E2E_ADMIN_PASSWORD`（缺省为 `E2eAdmin@12345`），仅存在于一次性测试库。
 - 公众号回调用例使用同一个脚本通过接口创建的公众号应用 `wx-e2e-official-account`，Token 与 EncodingAESKey 都是测试专用值，不会请求微信服务器。
+- 微信支付回调用例使用脚本现场生成的一对 RSA 密钥：公钥和私钥文件通过接口上传，商户 `e2e-merchant-0001` 据此创建；平台私钥与 APIv3 密钥写入 `apps/web-e2e/.auth/wechat-pay.json` 供用例签名。同样不会请求微信服务器。
+- 文件树与商品分组树有各自的写入用例（根目录新建、层级、重名、整树删除、改名）。
 - 前端单测运行在 happy-dom 下，DOMPurify 在其中无法真正净化（读不到节点的标签名），相关用例对它做了 mock；净化行为以真实浏览器为准。
 - 失败时保留 trace、截图和录屏，报告在 `apps/web-e2e/playwright-report/`。
 
@@ -109,7 +136,12 @@ docker pull docker.m.daocloud.io/library/redis:7-alpine && docker tag docker.m.d
 
 ## 依赖安装方式
 
-`.npmrc` 中的 `node-linker=hoisted` 让 pnpm 使用与 npm 相同的扁平 `node_modules`。历史上两个应用直接 import 过未声明的传递依赖（CKEditor 子包、`simple-async-debounce`），这两处已随依赖升级补齐声明或收敛为单个包；切换到 pnpm 默认的隔离布局之前仍需完整审计一遍。依赖目录变动后 turbo 的构建缓存不会失效（它的哈希不包含 `node_modules`），用 `pnpm exec turbo run build --force` 强制重新构建。
+`.npmrc` 中的 `node-linker=hoisted` 让 pnpm 使用与 npm 相同的扁平 `node_modules`。历史上两个应用直接 import 过未声明的传递依赖（CKEditor 子包、`simple-async-debounce`），这两处已随依赖升级补齐声明或收敛为单个包；切换到 pnpm 默认的隔离布局之前仍需完整审计一遍。
+
+这个布局有两个已知的坑：
+
+- 依赖目录变动后 turbo 的构建缓存不会失效（它的哈希不包含 `node_modules`），用 `pnpm exec turbo run build --force` 强制重新构建。
+- 增量安装会残留旧版本的嵌套目录，可能让一个包加载到不兼容的依赖版本（曾导致 TypeORM CLI 启动即崩）。大范围升级依赖后请删掉根目录与各应用的 `node_modules` 再 `pnpm install --frozen-lockfile`，并以干净安装的结果为准。
 
 ## 安全
 
