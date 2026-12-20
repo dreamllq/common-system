@@ -16,6 +16,33 @@ export type SuccessResult = {
     };
 };
 
+export type AuthRefreshDto = {
+    /**
+     * 刷新令牌；浏览器会话通过 httpOnly Cookie 携带，无需传入
+     */
+    refresh_token?: string;
+};
+
+export type AuthTokens = {
+    /**
+     * 访问令牌有效期，单位秒
+     */
+    expires_in: number;
+    /**
+     * 访问令牌；Cookie 模式下通过 httpOnly Cookie 下发，不在响应体中返回
+     */
+    access_token?: string;
+    /**
+     * 刷新令牌；仅 Bearer 模式返回
+     */
+    refresh_token?: string;
+};
+
+export type AuthLoginSuccessResponse = {
+    code: number;
+    data: AuthTokens;
+};
+
 export type LoginDto = {
     /**
      * 用户名
@@ -25,15 +52,6 @@ export type LoginDto = {
      * 用户密码
      */
     password: string;
-};
-
-export type Token = {
-    access_token: string;
-};
-
-export type AuthLoginSuccessResponse = {
-    code: number;
-    data: Token;
 };
 
 export type LoginBySmsCodeDto = {
@@ -296,6 +314,10 @@ export type UserUpdateDto = {
     nickName?: string;
     mobile?: string;
     headimg?: string;
+    /**
+     * 账号是否启用；停用后其全部会话立即失效
+     */
+    isActive?: boolean;
 };
 
 export type UpdateResult = {
@@ -2965,18 +2987,31 @@ export type VerifyResponses = {
 
 export type VerifyResponse = VerifyResponses[keyof VerifyResponses];
 
-export type CancellationData = {
+export type LogoutData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/auth/cancellation';
+    url: '/api/auth/logout';
 };
 
-export type CancellationResponses = {
+export type LogoutResponses = {
     200: SuccessResult;
 };
 
-export type CancellationResponse = CancellationResponses[keyof CancellationResponses];
+export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
+
+export type RefreshData = {
+    body: AuthRefreshDto;
+    path?: never;
+    query?: never;
+    url: '/api/auth/refresh';
+};
+
+export type RefreshResponses = {
+    200: AuthLoginSuccessResponse;
+};
+
+export type RefreshResponse = RefreshResponses[keyof RefreshResponses];
 
 export type LoginData = {
     body: LoginDto;
@@ -3038,8 +3073,10 @@ export type LoginByCodeData = {
 };
 
 export type LoginByCodeResponses = {
-    201: unknown;
+    200: AuthLoginSuccessResponse;
 };
+
+export type LoginByCodeResponse = LoginByCodeResponses[keyof LoginByCodeResponses];
 
 export type GenerateLoginCodeData = {
     body?: never;
@@ -3146,19 +3183,6 @@ export type UpdateResponses = {
 };
 
 export type UpdateResponse = UpdateResponses[keyof UpdateResponses];
-
-export type RemoveSessionData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/users/session';
-};
-
-export type RemoveSessionResponses = {
-    200: SuccessResult;
-};
-
-export type RemoveSessionResponse = RemoveSessionResponses[keyof RemoveSessionResponses];
 
 export type BindWeixinSessionData = {
     body: UsersBindWeixinDto;
@@ -4012,7 +4036,7 @@ export type GetAllSessionResponses = {
 
 export type GetAllSessionResponse = GetAllSessionResponses[keyof GetAllSessionResponses];
 
-export type RemoveSession2Data = {
+export type RemoveSessionData = {
     body?: never;
     path: {
         id: unknown;
@@ -4021,11 +4045,11 @@ export type RemoveSession2Data = {
     url: '/api/address/{id}/session';
 };
 
-export type RemoveSession2Responses = {
+export type RemoveSessionResponses = {
     200: SuccessResult;
 };
 
-export type RemoveSession2Response = RemoveSession2Responses[keyof RemoveSession2Responses];
+export type RemoveSessionResponse = RemoveSessionResponses[keyof RemoveSessionResponses];
 
 export type UpdateSessionData = {
     body: AddressUpdateSessionDto;

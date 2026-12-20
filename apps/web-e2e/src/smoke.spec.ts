@@ -32,7 +32,8 @@ test.describe('@smoke', () => {
     await page.getByRole('button', { name: /确定|确认|OK/ }).click();
 
     await expect(page).toHaveURL(loginUrl);
-    expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull();
+    expect((await page.request.get('/api/session/user')).status()).toBe(401);
+    expect(await page.evaluate(() => Object.keys(localStorage).some(key => /token/i.test(key)))).toBe(false);
   });
 
   test('rejects a wrong password without leaving the login page', async ({ page }) => {
@@ -42,7 +43,7 @@ test.describe('@smoke', () => {
     await expect(confirmButton(page)).toBeEnabled();
 
     await expect(page).toHaveURL(loginUrl);
-    expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull();
+    expect((await page.request.get('/api/session/user')).status()).toBe(401);
   });
 
   test('tells the user why the login failed', async ({ page }) => {

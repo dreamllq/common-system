@@ -1,10 +1,14 @@
 import { io } from 'socket.io-client';
 import type { Mock } from 'vitest';
 import { firstValueFrom } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { setToken } from '@/services/token';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const socket = { on: vi.fn(), emit: vi.fn() };
+vi.mock('@/services/auth-session', () => ({ ensureAuthenticated: vi.fn(), REFRESH_MARGIN_MS: 60_000 }));
+
+import { ensureAuthenticated } from '@/services/auth-session';
+import { RECONNECT_DELAY_MS } from './message-client';
+
+const socket = { on: vi.fn(), emit: vi.fn(), connect: vi.fn() };
 
 vi.mock('socket.io-client', () => ({
   io: vi.fn(() => socket)
@@ -21,13 +25,18 @@ describe('useMessageSocketClient', () => {
   beforeEach(() => {
     socket.on.mockReset();
     socket.emit.mockReset();
-    setToken('token-a');
+    socket.connect.mockReset();
+    vi.mocked(ensureAuthenticated).mockReset();
   });
 
-  it('connects to the message namespace with a token provider', async () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('connects to the message namespace with the session cookie and no credential in javascript', async () => {
     await loadClient();
 
-    expect(io).toHaveBeenCalledWith('/message', { auth: expect.any(Function) });
+    expect(io).toHaveBeenCalledWith('/message');
     expect(Object.keys(handlers())).toEqual(['connect', 'disconnect', 'message']);
   });
 
@@ -37,14 +46,44 @@ describe('useMessageSocketClient', () => {
     expect(useClient.useMessageSocketClient()).toBe(useClient.useMessageSocketClient());
   });
 
-  it('sends the current token on every connection attempt', async () => {
+  it('tracks the connection state', async () => {
+    const client = await loadClient();
+
+    handlers().connect();
+    expect(client.connected.value).toBe(true);
+
+    handlers().disconnect('transport close');
+    expect(client.connected.value).toBe(false);
+    expect(socket.connect).not.toHaveBeenCalled();
+  });
+
+  it('reconnects with a refreshed session after the server dropped the expired socket', async () => {
+    vi.useFakeTimers();
+    vi.mocked(ensureAuthenticated).mockResolvedValue(true);
+    const client = await loadClient();
+
+    handlers().disconnect('io server disconnect');
+    await vi.advanceTimersByTimeAsync(RECONNECT_DELAY_MS);
+
+    expect(ensureAuthenticated).toHaveBeenCalledTimes(1);
+    expect(socket.connect).toHaveBeenCalledTimes(1);
+
+    handlers().connect();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(client.connected.value).toBe(true);
+    expect(socket.connect).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops reconnecting when the session cannot be refreshed', async () => {
+    vi.useFakeTimers();
+    vi.mocked(ensureAuthenticated).mockResolvedValue(false);
     await loadClient();
-    setToken('token-b');
 
-    const auth = (io as unknown as Mock).mock.calls[0][1].auth;
-    const resolved = await new Promise((resolve) => auth(resolve));
+    handlers().disconnect('io server disconnect');
+    await vi.advanceTimersByTimeAsync(RECONNECT_DELAY_MS * 10);
 
-    expect(resolved).toEqual({ token: 'token-b' });
+    expect(ensureAuthenticated).toHaveBeenCalledTimes(1);
+    expect(socket.connect).not.toHaveBeenCalled();
   });
 
   it('forwards received messages to the observable and acknowledges them', async () => {

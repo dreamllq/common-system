@@ -7,12 +7,12 @@ import { WsMessageGateway } from './ws-message.gateway';
 describe('WsMessageGateway', () => {
   let wsMessageService: { setNamespace: Mock };
   let wsRoomService: { isRoomOwnedBy: Mock };
-  let authService: { verify: Mock };
+  let authService: { verifyAccessToken: Mock };
   let gateway: WsMessageGateway;
 
-  const createClient = (token: string) => ({
+  const createClient = (token?: string, cookie?: string) => ({
     id: 'socket-1',
-    handshake: { auth: { token } },
+    handshake: { auth: token ? { token } : {}, headers: cookie ? { cookie } : {} },
     data: {} as Record<string, unknown>,
     join: vi.fn(),
     leave: vi.fn(),
@@ -22,7 +22,7 @@ describe('WsMessageGateway', () => {
   beforeEach(() => {
     wsMessageService = { setNamespace: vi.fn() };
     wsRoomService = { isRoomOwnedBy: vi.fn() };
-    authService = { verify: vi.fn() };
+    authService = { verifyAccessToken: vi.fn().mockResolvedValue({ id: 'u1', sessionId: 's1', authMode: 'bearer' }) };
     gateway = new WsMessageGateway(wsMessageService as any, wsRoomService as any, authService as any);
   });
 
@@ -39,36 +39,43 @@ describe('WsMessageGateway', () => {
       vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     });
 
-    it('joins the room named after the authenticated user id', () => {
-      authService.verify.mockReturnValue({ sub: 'u1' });
+    it('joins the room named after the authenticated user id', async () => {
       const client = createClient('token');
 
-      gateway.handleConnection(client as any);
+      await gateway.handleConnection(client as any);
 
-      expect(authService.verify).toHaveBeenCalledWith('token');
+      expect(authService.verifyAccessToken).toHaveBeenCalledWith('token');
       expect(client.data.userId).toBe('u1');
       expect(client.join).toHaveBeenCalledWith('u1');
       expect(client.disconnect).not.toHaveBeenCalled();
     });
 
-    it('disconnects a socket whose token is invalid', () => {
-      authService.verify.mockImplementation(() => {
-        throw new HttpException({}, HttpStatus.UNAUTHORIZED);
-      });
+    it('takes the access token from the auth cookie of a browser handshake', async () => {
+      const client = createClient(undefined, 'other=1; lws_access_token=from-cookie; x=2');
+
+      await gateway.handleConnection(client as any);
+
+      expect(authService.verifyAccessToken).toHaveBeenCalledWith('from-cookie');
+      expect(client.join).toHaveBeenCalledWith('u1');
+    });
+
+    it('disconnects a socket whose session is invalid', async () => {
+      authService.verifyAccessToken.mockRejectedValue(new HttpException({}, HttpStatus.UNAUTHORIZED));
       const client = createClient('expired');
 
-      gateway.handleConnection(client as any);
+      await gateway.handleConnection(client as any);
 
       expect(client.join).not.toHaveBeenCalled();
       expect(client.disconnect).toHaveBeenCalledWith(true);
     });
 
-    it('disconnects a socket without a usable subject', () => {
-      authService.verify.mockReturnValue({});
-      const client = createClient('token');
+    it('disconnects a socket without any credential', async () => {
+      authService.verifyAccessToken.mockRejectedValueOnce(new HttpException({}, HttpStatus.UNAUTHORIZED));
+      const client = createClient();
 
-      gateway.handleConnection(client as any);
+      await gateway.handleConnection(client as any);
 
+      expect(authService.verifyAccessToken).toHaveBeenCalledWith(undefined);
       expect(client.join).not.toHaveBeenCalled();
       expect(client.disconnect).toHaveBeenCalledWith(true);
     });
@@ -77,12 +84,11 @@ describe('WsMessageGateway', () => {
   describe('joinRoom', () => {
     let loggerSpy: ReturnType<typeof vi.spyOn>;
 
-    beforeEach(() => {
+    beforeEach(async () => {
       loggerSpy = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
       vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
       const client = createClient('token');
-      authService.verify.mockReturnValue({ sub: 'u1' });
-      gateway.handleConnection(client as any);
+      await gateway.handleConnection(client as any);
     });
 
     it('joins the own user room', async () => {

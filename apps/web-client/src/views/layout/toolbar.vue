@@ -18,7 +18,8 @@
 
 <script setup>
 import { getUser } from '@/services/user';
-import { clearToken } from '@/services/token';
+import { clearAuth } from '@/services/auth-session';
+import { AuthService } from '@/services/api';
 import { ref } from 'vue';
 import { toLogin } from '@/services/session';
 import { ElMessageBox } from 'element-plus';
@@ -27,8 +28,9 @@ const user = ref(getUser());
 
 const handleCommand = async (command) => {
   if (command === 'logout') {
-    await ElMessageBox.confirm('确认删除吗？', '退出确认');
-    clearToken();
+    await ElMessageBox.confirm('确认退出登录吗？', '退出确认');
+    await AuthService.logout().catch(() => undefined);
+    clearAuth();
     toLogin();
   }
 };

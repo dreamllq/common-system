@@ -1,8 +1,10 @@
-import { Body, Controller, Delete, Get, Post, Query, Redirect, Req, Request, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, Request, Res, UseGuards, UseInterceptors } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { AuthService } from './auth.service';
+import { AuthRefreshDto } from './dtos/refresh.dto';
 import { LoginByCodeDto } from './dtos/login-by-code.dto';
 import { LoginBySmsCodeDto } from './dtos/login-by-sms-code.dto';
 import { LoginByWeixinDto } from './dtos/login-by-weixin.dto';
@@ -11,106 +13,119 @@ import { AuthLoginSuccessResponse } from './responses/login.res';
 import { AuthVerifyResponse } from './responses/verify.res';
 import { Public } from 'src/common/decorators/public.decorator';
 import { SuccessResult } from 'src/common-model';
+import { ACCESS_TOKEN_COOKIE, requestCookie } from 'src/iam/http';
+import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 
+const bearerToken = (request: AuthenticatedRequest) => request.headers.authorization?.replace(/^Bearer\s+/i, '');
 
 @ApiTags('auth')
 @UseInterceptors(new TransformInterceptor())
 @Controller('auth')
 export class AuthController {
-
   constructor(private readonly authService: AuthService) {}
 
   @ApiOperation({
-    summary: '验证auth',
-    operationId: 'verify' 
+    summary: '验证当前会话是否有效',
+    operationId: 'verify'
   })
   @ApiOkResponse({ type: AuthVerifyResponse })
   @Public()
   @Get('verify')
-  verify(@Req() req: Request) {
-    const authorization = req.headers['authorization'];
-    if (!authorization) {
-      return false;
-    } else {
-      const result = this.authService.verify(authorization.split(' ')[1]);
-      const now = Math.floor(Date.now() / 1000);
-      return now < result.exp;
-    }
+  async verify(@Req() req: AuthenticatedRequest) {
+    const token = bearerToken(req) ?? requestCookie(req, ACCESS_TOKEN_COOKIE);
+    return this.authService.verifyAccessToken(token).then(
+      () => true,
+      () => false
+    );
   }
 
   @ApiOperation({
-    summary: '注销登录用户',
-    operationId: 'cancellation' 
+    summary: '退出登录，吊销当前会话',
+    operationId: 'logout'
   })
   @ApiOkResponse({ type: SuccessResult })
-  @Delete('cancellation')
-  cancellation(@Req() req) {
-    return this.authService.cancellation(req.user.id);
+  @HttpCode(200)
+  @Post('logout')
+  async logout(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response) {
+    await this.authService.logout(req.user, { req, res });
+    return null;
   }
 
+  @ApiOperation({
+    summary: '用刷新令牌换取新的访问令牌',
+    operationId: 'refresh'
+  })
+  @ApiBody({ type: AuthRefreshDto })
+  @ApiOkResponse({ type: AuthLoginSuccessResponse })
+  @Public()
+  @Post('refresh')
+  async refresh(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() dto: AuthRefreshDto) {
+    return this.authService.refresh({ req, res }, dto.refresh_token);
+  }
 
   @ApiOperation({
     summary: '用户名密码登录',
-    operationId: 'login' 
+    operationId: 'login'
   })
   @ApiBody({ type: LoginDto })
   @ApiOkResponse({ type: AuthLoginSuccessResponse })
   @UseGuards(AuthGuard('local'))
   @Public()
   @Post('login')
-  async login(@Request() req) {
-    return this.authService.login(req.user);
+  async login(@Request() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response) {
+    return this.authService.login(req.user, { req, res });
   }
 
   @ApiOperation({
     summary: '手机验证码登录',
-    operationId: 'loginBySmsCode' 
+    operationId: 'loginBySmsCode'
   })
   @ApiOkResponse({ type: AuthLoginSuccessResponse })
   @Public()
   @Post('loginBySmsCode')
-  async loginBySmsCode(@Body() loginDto: LoginBySmsCodeDto) {
-    return this.authService.loginBySmsCode(loginDto.mobile, loginDto.code);
+  async loginBySmsCode(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() loginDto: LoginBySmsCodeDto) {
+    return this.authService.loginBySmsCode(loginDto.mobile, loginDto.code, { req, res });
   }
 
   @ApiOperation({
     summary: '微信登录',
-    operationId: 'loginByWeixin' 
+    operationId: 'loginByWeixin'
   })
   @ApiOkResponse({ type: AuthLoginSuccessResponse })
   @Public()
   @Post('loginByWeixin')
-  async loginByWeixin(@Body() loginDto: LoginByWeixinDto) {
-    return this.authService.loginByWeixin(loginDto);
+  async loginByWeixin(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() loginDto: LoginByWeixinDto) {
+    return this.authService.loginByWeixin(loginDto, { req, res });
   }
 
   @ApiOperation({
     summary: '微信小程序手机号登录',
-    operationId: 'loginByWeixinMobile' 
+    operationId: 'loginByWeixinMobile'
   })
   @ApiOkResponse({ type: AuthLoginSuccessResponse })
   @Public()
   @Post('loginByWeixinMobile')
-  async loginByWeixinMobile(@Body() loginDto: LoginByWeixinDto) {
-    return this.authService.loginByWeixinMobile(loginDto);
+  async loginByWeixinMobile(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() loginDto: LoginByWeixinDto) {
+    return this.authService.loginByWeixinMobile(loginDto, { req, res });
   }
 
   @ApiOperation({
     summary: '类似oauth2的code登录',
-    operationId: 'loginByCode' 
+    operationId: 'loginByCode'
   })
+  @ApiOkResponse({ type: AuthLoginSuccessResponse })
   @Public()
   @Post('loginByCode')
-  loginByCode(@Body() loginDto: LoginByCodeDto) {
-    return this.authService.loginByCode(loginDto.code);
+  async loginByCode(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() loginDto: LoginByCodeDto) {
+    return this.authService.loginByCode(loginDto.code, { req, res });
   }
 
   @ApiOperation({
     summary: '生成登录code',
-    operationId: 'generateLoginCode' 
+    operationId: 'generateLoginCode'
   })
   @Get('authenticate')
-  generateLoginCode(@Request() req) {
+  generateLoginCode(@Request() req: AuthenticatedRequest) {
     return this.authService.generateAuthCode(req.user.id);
   }
 }

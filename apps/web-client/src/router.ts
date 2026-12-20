@@ -3,7 +3,7 @@ import NotFoundPage from '@/views/layout/not-found';
 import PermissionLayout from '@/views/layout/permission.vue';
 import ForbiddenPage from '@/views/layout/forbidden.vue';
 import autoRoutes from '~pages';
-import { getToken } from '@/services/token';
+import { ensureAuthenticated } from '@/services/auth-session';
 import { checkPermission, init as permissionInit } from '@/services/permission';
 import { init as userInit } from '@/services/user';
 
@@ -76,14 +76,13 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
-  const token = getToken();
   const isPublicRoute = to.path.startsWith('/login') || to.path === '/initialization';
-  if (!token && !isPublicRoute) {
+  if (!isPublicRoute && !(await ensureAuthenticated())) {
     return { path: '/login', query: { redirect: to.fullPath } };
   }
 
   const permission = to.meta?.permission;
-  if (token && typeof permission === 'string') {
+  if (!isPublicRoute && typeof permission === 'string') {
     try {
       await Promise.all([permissionInit(), userInit()]);
     } catch (e) {

@@ -126,8 +126,6 @@
   "src/views/components/weixin/pay/edit-dialog.vue": 3,
   "src/views/components/weixin/pay/table.vue": 4,
   "src/views/layout/index.vue": 3,
-  "src/views/login/code.vue": 1,
-  "src/views/login/index.vue": 2,
   "src/views/pages/ai-management/service-type/index.vue": 1,
   "src/views/pages/bi/chart/index.vue": 1,
   "src/views/pages/bi/data/index.vue": 1,

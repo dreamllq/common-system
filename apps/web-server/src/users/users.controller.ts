@@ -96,16 +96,6 @@ export class UsersController {
   }
 
   @ApiOperation({
-    summary: '当前登录用户注销账号',
-    operationId: 'removeSession'
-  })
-  @ApiOkResponse({ type: SuccessResult })
-  @Delete('session')
-  async removeSession(@Req() req) {
-    return this.userService.remove(req.user.id);
-  }
-
-  @ApiOperation({
     summary: '绑定微信用户',
     operationId: 'bindWeixinSession'
   })

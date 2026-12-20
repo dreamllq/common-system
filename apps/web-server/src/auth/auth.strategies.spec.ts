@@ -29,13 +29,31 @@ describe('LocalStrategy', () => {
 });
 
 describe('JwtStrategy', () => {
+  let authService: { verifyPayload: Mock };
   let strategy: JwtStrategy;
 
   beforeEach(() => {
-    strategy = new JwtStrategy();
+    authService = { verifyPayload: vi.fn().mockResolvedValue({ id: 'u1', sessionId: 's1', authMode: 'bearer' }) };
+    strategy = new JwtStrategy(authService as any);
   });
 
-  it('maps the token subject to the request user id', async () => {
-    await expect(strategy.validate({ sub: 'u1', iat: 1, exp: 2 })).resolves.toEqual({ id: 'u1' });
+  it('lets the session service check the signed payload and returns the request user', async () => {
+    const payload = { sub: 'u1', sid: 's1', am: 'bearer', iat: 1, exp: 2 };
+
+    await expect(strategy.validate(payload)).resolves.toEqual({
+      id: 'u1',
+      sessionId: 's1',
+      authMode: 'bearer'
+    });
+    expect(authService.verifyPayload).toHaveBeenCalledWith(payload);
+  });
+
+  it('accepts the access token from the authorization header or the auth cookie', () => {
+    const extractor = (strategy as any)._jwtFromRequest;
+
+    expect(extractor({ headers: { authorization: 'Bearer from-header' } })).toBe('from-header');
+    expect(extractor({ headers: { cookie: 'other=1; lws_access_token=from-cookie; x=2' } })).toBe('from-cookie');
+    expect(extractor({ headers: { authorization: 'Bearer from-header', cookie: 'lws_access_token=from-cookie' } })).toBe('from-header');
+    expect(extractor({ headers: {} })).toBeUndefined();
   });
 });

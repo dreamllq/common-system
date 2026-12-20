@@ -8,6 +8,7 @@ import { RolesModule } from 'src/roles/roles.module';
 import { SmsModule } from 'src/sms/sms.module';
 import { WeixinMiniProgramModule } from 'src/weixin-platform/weixin-mini-program/weixin-mini-program.module';
 import { WeixinPlatformUserModule } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.module';
+import { IamModule } from 'src/iam/iam.module';
 
 @Module({
   imports: [
@@ -15,7 +16,8 @@ import { WeixinPlatformUserModule } from 'src/weixin-platform/weixin-platform-us
     RolesModule,
     WeixinPlatformUserModule,
     SmsModule,
-    WeixinMiniProgramModule
+    WeixinMiniProgramModule,
+    IamModule
   ],
   providers: [UsersService],
   exports: [UsersService],

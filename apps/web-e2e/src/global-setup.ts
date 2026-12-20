@@ -5,6 +5,8 @@ import { request, type APIRequestContext } from '@playwright/test';
 import { e2eEnv, wechatAccount, wechatPayMerchant } from './config/env';
 
 const authStateFile = path.resolve(import.meta.dirname, '../.auth/admin.json');
+
+const cookieLogin = { 'x-auth-mode': 'cookie' };
 export const wechatPayKeysFile = path.resolve(import.meta.dirname, '../.auth/wechat-pay.json');
 
 const generateKeyPair = () =>
@@ -83,13 +85,18 @@ export default async function globalSetup() {
   });
 
   const login = await api.post('/api/auth/login', {
+    headers: cookieLogin,
     data: { username: e2eEnv.adminUsername, password: e2eEnv.adminPassword }
   });
   if (!login.ok()) {
     throw new Error(`seed: unable to log in as ${e2eEnv.adminUsername} (${login.status()} ${await login.text()})`);
   }
-  const token = (await login.json()).data.access_token as string;
-  const headers = { Authorization: `Bearer ${token}` };
+  const expiresIn = (await login.json()).data.expires_in as number;
+  const csrfToken = (await api.storageState()).cookies.find(cookie => cookie.name === 'lws_csrf')?.value;
+  if (!csrfToken) {
+    throw new Error('seed: the login did not set the csrf cookie');
+  }
+  const headers = { 'x-csrf-token': csrfToken };
 
   const session = await api.get('/api/session/user', { headers });
   const user = (await session.json()).data as { id: string; isSuper: boolean };
@@ -110,15 +117,9 @@ export default async function globalSetup() {
   await ensureWechatPayMerchant(api, headers);
 
   mkdirSync(path.dirname(authStateFile), { recursive: true });
-  writeFileSync(authStateFile, JSON.stringify({
-    cookies: [],
-    origins: [
-      {
-        origin: e2eEnv.webUrl,
-        localStorage: [{ name: 'token', value: token }]
-      }
-    ]
-  }));
+  const state = await api.storageState();
+  state.origins = [{ origin: e2eEnv.webUrl, localStorage: [{ name: 'lws_auth_expires_at', value: String(Date.now() + expiresIn * 1000) }] }];
+  writeFileSync(authStateFile, JSON.stringify(state));
 
   await api.dispose();
 }

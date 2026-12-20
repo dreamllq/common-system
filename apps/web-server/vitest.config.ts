@@ -38,6 +38,7 @@ export default defineConfig({
         'src/weixin-platform/weixin-platform-user/*.service.ts': { lines: 90 },
         'src/weixin/weixin-official-account-config/*.service.ts': { lines: 90 },
         'src/weixin-platform/weixin-mini-program/*.service.ts': { lines: 90 },
+        'src/iam/**/*.ts': { lines: 90 },
         'src/weixin-platform/wechat-open-api/*.ts': { lines: 90 },
         'src/weixin-platform/wechat-pay/*.ts': { lines: 90 },
         'src/weixin-platform/wechat-pay-center/*.service.ts': { lines: 90 },

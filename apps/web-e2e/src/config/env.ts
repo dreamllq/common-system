@@ -36,7 +36,8 @@ export const serverEnv: Record<string, string> = {
   LWS_REDIS_DB: '0',
   LWS_DB_SYNCHRONIZE: '0',
   LWS_JWT_SECRET: 'e2e-only-secret-0123456789abcdef0123456789abcdef',
-  LWS_PORT: '3100'
+  LWS_PORT: '3100',
+  LWS_AUTH_ACCESS_TOKEN_TTL_SECONDS: '3600'
 };
 
 export const webServerEnv: Record<string, string> = {

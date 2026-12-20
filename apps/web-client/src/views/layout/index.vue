@@ -28,7 +28,8 @@ import menuList from '@/configs/menu-configs/index';
 import menuFilter from '@/services/menu-filter';
 import { useRouter, useRoute } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
-import { clearToken } from '@/services/token';
+import { clearAuth } from '@/services/auth-session';
+import { AuthService } from '@/services/api';
 import { toLogin } from '@/services/session';
 import { cloneDeep } from 'lodash';
 
@@ -89,8 +90,9 @@ const onMenuSelect = (index: string) => {
 
 const handleCommand = async (command: string) => {
   if (command === 'logout') {
-    await ElMessageBox.confirm('确认删除吗？', '退出确认');
-    clearToken();
+    await ElMessageBox.confirm('确认退出登录吗？', '退出确认');
+    await AuthService.logout().catch(() => undefined);
+    clearAuth();
     toLogin();
   }
 };

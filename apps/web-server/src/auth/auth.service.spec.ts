@@ -16,11 +16,13 @@ vi.mock('src/common/password-hash', () => ({
 
 describe('AuthService', () => {
   let usersService: Record<string, Mock>;
-  let jwtService: { sign: Mock; verify: Mock };
+  let authSessionService: { issue: Mock; verifyAccessToken: Mock; verifyPayload: Mock; logout: Mock; refresh: Mock };
   let smsService: { checkValidCode: Mock };
   let cacheService: { set: Mock; get: Mock; del: Mock };
   let weixinMiniProgramService: { getPhoneNumber: Mock };
   let service: AuthService;
+  const context: any = { req: { headers: {} }, res: {} };
+  const issued = { accessToken: 'access-1', refreshToken: 'refresh-1', expiresIn: 60 };
 
   beforeEach(() => {
     usersService = {
@@ -31,13 +33,19 @@ describe('AuthService', () => {
       remove: vi.fn(),
       rehashPassword: vi.fn()
     };
-    jwtService = { sign: vi.fn(() => 'signed-token'), verify: vi.fn() };
+    authSessionService = {
+      issue: vi.fn().mockResolvedValue(issued),
+      verifyAccessToken: vi.fn(),
+      verifyPayload: vi.fn(),
+      logout: vi.fn(),
+      refresh: vi.fn()
+    };
     smsService = { checkValidCode: vi.fn() };
     cacheService = { set: vi.fn(), get: vi.fn(), del: vi.fn() };
     weixinMiniProgramService = { getPhoneNumber: vi.fn() };
     service = new AuthService(
       usersService as any,
-      jwtService as any,
+      authSessionService as any,
       smsService as any,
       cacheService as any,
       weixinMiniProgramService as any
@@ -97,11 +105,10 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
-    it('signs a token with the user id as subject', async () => {
-      await expect(service.login({ id: 'u1', username: 'admin' })).resolves.toEqual({
-        access_token: 'signed-token'
-      });
-      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u1' });
+    it('opens a password session and returns what the session service issues', async () => {
+      await expect(service.login({ id: 'u1' }, context)).resolves.toEqual(issued);
+
+      expect(authSessionService.issue).toHaveBeenCalledWith('u1', { ...context, methods: ['password'] });
     });
   });
 
@@ -109,25 +116,23 @@ describe('AuthService', () => {
     it('rejects with code 11002 when the sms code is invalid', async () => {
       smsService.checkValidCode.mockResolvedValue(false);
 
-      const error = await service.loginBySmsCode('13800000000', '000000').catch(e => e);
+      const error = await service.loginBySmsCode('13800000000', '000000', context).catch(e => e);
 
       expect(error).toBeInstanceOf(Error);
       expect(error.getStatus()).toBe(HttpStatus.BAD_REQUEST);
       expect(error.getResponse()).toEqual({ message: '登录失败', code: 11002 });
       expect(usersService.getAndCreateByMobile).not.toHaveBeenCalled();
-      expect(jwtService.sign).not.toHaveBeenCalled();
+      expect(authSessionService.issue).not.toHaveBeenCalled();
     });
 
     it('issues a token for the user matching the mobile when the code is valid', async () => {
       smsService.checkValidCode.mockResolvedValue(true);
       usersService.getAndCreateByMobile.mockResolvedValue({ id: 'u2' });
 
-      await expect(service.loginBySmsCode('13800000000', '123456')).resolves.toEqual({
-        access_token: 'signed-token'
-      });
+      await expect(service.loginBySmsCode('13800000000', '123456', context)).resolves.toEqual(issued);
       expect(smsService.checkValidCode).toHaveBeenCalledWith('13800000000', SmsTypeEnum.Login, '123456');
       expect(usersService.getAndCreateByMobile).toHaveBeenCalledWith('13800000000');
-      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u2' });
+      expect(authSessionService.issue).toHaveBeenCalledWith('u2', { ...context, methods: ['sms'] });
     });
   });
 
@@ -150,20 +155,20 @@ describe('AuthService', () => {
     it('rejects with code 11003 when the code is unknown or expired', async () => {
       cacheService.get.mockResolvedValue(undefined);
 
-      const error = await service.loginByCode('expired').catch(e => e);
+      const error = await service.loginByCode('expired', context).catch(e => e);
 
       expect(error.getStatus()).toBe(HttpStatus.BAD_REQUEST);
       expect(error.getResponse()).toEqual({ message: '登录失败', code: 11003 });
-      expect(jwtService.sign).not.toHaveBeenCalled();
+      expect(authSessionService.issue).not.toHaveBeenCalled();
     });
 
     it('issues a token for the user the code was generated for', async () => {
       cacheService.get.mockResolvedValue('u9');
       usersService.findOne.mockResolvedValue({ id: 'u9' });
 
-      await expect(service.loginByCode('abc')).resolves.toEqual({ access_token: 'signed-token' });
+      await expect(service.loginByCode('abc', context)).resolves.toEqual(issued);
       expect(usersService.findOne).toHaveBeenCalledWith('u9');
-      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u9' });
+      expect(authSessionService.issue).toHaveBeenCalledWith('u9', { ...context, methods: ['code'] });
     });
   });
 
@@ -171,50 +176,47 @@ describe('AuthService', () => {
     it('issues a token for the user resolved from the weixin identity', async () => {
       usersService.getUserWithAppidAndCodeOfWeixin.mockResolvedValue({ id: 'u3' });
 
-      await expect(service.loginByWeixin({ appid: 'wx1', code: 'c1' })).resolves.toEqual({
-        access_token: 'signed-token'
-      });
+      await expect(service.loginByWeixin({ appid: 'wx1', code: 'c1' }, context)).resolves.toEqual(issued);
       expect(usersService.getUserWithAppidAndCodeOfWeixin).toHaveBeenCalledWith('wx1', 'c1');
-      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u3' });
+      expect(authSessionService.issue).toHaveBeenCalledWith('u3', { ...context, methods: ['weixin'] });
     });
 
     it('issues a token for the user matching the mini program phone number', async () => {
       weixinMiniProgramService.getPhoneNumber.mockResolvedValue({ phoneNumber: '13900000000' });
       usersService.getAndCreateByMobile.mockResolvedValue({ id: 'u4' });
 
-      await expect(service.loginByWeixinMobile({ appid: 'wx2', code: 'c2' })).resolves.toEqual({
-        access_token: 'signed-token'
-      });
+      await expect(service.loginByWeixinMobile({ appid: 'wx2', code: 'c2' }, context)).resolves.toEqual(issued);
       expect(weixinMiniProgramService.getPhoneNumber).toHaveBeenCalledWith('wx2', 'c2');
       expect(usersService.getAndCreateByMobile).toHaveBeenCalledWith('13900000000');
-      expect(jwtService.sign).toHaveBeenCalledWith({ sub: 'u4' });
+      expect(authSessionService.issue).toHaveBeenCalledWith('u4', { ...context, methods: ['weixin_mobile'] });
     });
   });
 
-  describe('verify', () => {
-    it('returns the decoded payload for a valid token', () => {
-      jwtService.verify.mockReturnValue({ sub: 'u1', exp: 1 });
+  describe('session delegation', () => {
+    it('verifies tokens and token payloads through the session service', async () => {
+      authSessionService.verifyAccessToken.mockResolvedValue({ id: 'u1', sessionId: 's1', authMode: 'cookie' });
+      authSessionService.verifyPayload.mockResolvedValue({ id: 'u2', sessionId: 's2', authMode: 'bearer' });
 
-      expect(service.verify('token')).toEqual({ sub: 'u1', exp: 1 });
-      expect(jwtService.verify).toHaveBeenCalledWith('token');
+      await expect(service.verifyAccessToken('token')).resolves.toEqual({ id: 'u1', sessionId: 's1', authMode: 'cookie' });
+      await expect(service.verifyPayload({ sub: 'u2', sid: 's2' })).resolves.toEqual({ id: 'u2', sessionId: 's2', authMode: 'bearer' });
+      expect(authSessionService.verifyAccessToken).toHaveBeenCalledWith('token');
+      expect(authSessionService.verifyPayload).toHaveBeenCalledWith({ sub: 'u2', sid: 's2' });
     });
 
-    it('throws 401 for an invalid token', () => {
-      jwtService.verify.mockImplementation(() => {
-        throw new Error('jwt expired');
-      });
+    it('revokes the current session on logout', async () => {
+      const user = { id: 'u1', sessionId: 's1', authMode: 'cookie' as const };
+      authSessionService.logout.mockResolvedValue(undefined);
 
-      expect(() => service.verify('bad')).toThrow(
-        expect.objectContaining({ status: HttpStatus.UNAUTHORIZED })
-      );
+      await service.logout(user, context);
+
+      expect(authSessionService.logout).toHaveBeenCalledWith(user, context);
     });
-  });
 
-  it('cancellation removes the user account', async () => {
-    usersService.remove.mockResolvedValue(undefined);
+    it('refreshes through the session service', async () => {
+      authSessionService.refresh.mockResolvedValue(issued);
 
-    await service.cancellation('u1');
-
-    expect(usersService.remove).toHaveBeenCalledWith('u1');
+      await expect(service.refresh(context, 'refresh-1')).resolves.toEqual(issued);
+      expect(authSessionService.refresh).toHaveBeenCalledWith({ ...context, refreshToken: 'refresh-1' });
+    });
   });
 });

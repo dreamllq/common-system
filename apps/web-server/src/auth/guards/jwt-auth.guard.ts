@@ -1,4 +1,4 @@
-import { ExecutionContext, Injectable } from '@nestjs/common';
+import { ExecutionContext, HttpException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { IS_PUBLIC_KEY } from 'src/common/decorators/public.decorator';
@@ -18,5 +18,12 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       return true;
     }
     return super.canActivate(context);
+  }
+
+  handleRequest<TUser>(err: unknown, user: unknown, info: unknown): TUser {
+    if (err || !user) {
+      throw err ?? (info instanceof HttpException ? info : new UnauthorizedException());
+    }
+    return user as TUser;
   }
 }

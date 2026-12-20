@@ -16,5 +16,12 @@ export const envValidationSchema = Joi.object({
   LWS_CORS_ORIGINS: Joi.string().allow('').default(''),
   LWS_EXPORT_ALLOWED_HOSTS: Joi.string().allow('').default(''),
   LWS_PROTOCOL: Joi.string().valid('http', 'https').default('http'),
-  LWS_HOST: Joi.string().default('127.0.0.1')
+  LWS_HOST: Joi.string().default('127.0.0.1'),
+  LWS_AUTH_COOKIE_SECURE: Joi.string().valid('0', '1').optional(),
+  LWS_AUTH_ACCESS_TOKEN_TTL_SECONDS: Joi.number().integer().min(60).optional(),
+  LWS_AUTH_BEARER_TOKEN_TTL_SECONDS: Joi.number().integer().min(60).optional(),
+  LWS_AUTH_STAFF_IDLE_SECONDS: Joi.number().integer().min(60).optional(),
+  LWS_AUTH_CUSTOMER_IDLE_SECONDS: Joi.number().integer().min(60).optional(),
+  LWS_AUTH_STAFF_ABSOLUTE_SECONDS: Joi.number().integer().min(60).optional(),
+  LWS_AUTH_CUSTOMER_ABSOLUTE_SECONDS: Joi.number().integer().min(60).optional()
 });

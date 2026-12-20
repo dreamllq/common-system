@@ -2,6 +2,7 @@ import { ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayDisconnect,
 import { Socket } from 'socket.io';
 import { Logger } from '@nestjs/common';
 import { AuthService } from 'src/auth/auth.service';
+import { ACCESS_TOKEN_COOKIE, readCookie } from 'src/iam/http';
 import { WsMessageService } from './ws-message.service';
 import { WsRoomService } from './ws-room.service';
 
@@ -19,17 +20,14 @@ export class WsMessageGateway implements OnGatewayConnection, OnGatewayDisconnec
     this.wsMessageService.setNamespace(namespace);
   }
 
-  handleConnection(client: Socket) {
+  async handleConnection(client: Socket) {
     this.logger.log(`[message][connect] ${client.id}`);
-    const token = client.handshake?.auth?.token;
+    const headers = client.handshake?.headers;
+    const token = client.handshake?.auth?.token ?? readCookie(headers?.cookie, ACCESS_TOKEN_COOKIE);
     try {
-      const authInfo = this.authService.verify(token);
-      if (!authInfo?.sub) {
-        client.disconnect(true);
-        return;
-      }
-      client.data.userId = authInfo.sub;
-      client.join(authInfo.sub);
+      const authInfo = await this.authService.verifyAccessToken(token);
+      client.data.userId = authInfo.id;
+      client.join(authInfo.id);
     } catch (e) {
       client.disconnect(true);
     }

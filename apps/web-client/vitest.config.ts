@@ -16,8 +16,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       thresholds: {
-        lines: 32,
-        statements: 32
+        lines: 40,
+        statements: 40
       },
       reporter: ['text', 'json-summary'],
       reportsDirectory: './coverage',

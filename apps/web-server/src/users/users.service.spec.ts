@@ -26,6 +26,7 @@ import { hashPassword } from 'src/common/password-hash';
 describe('UsersService', () => {
   let usersRepository: { find: Mock; findOne: Mock; findOneBy: Mock; findAndCount: Mock; save: Mock; delete: Mock };
   let passwordRepository: { save: Mock; delete: Mock; update: Mock };
+  let authSessionService: { revokeAll: Mock; invalidateAccountStatus: Mock };
   let rolesService: { findByIds: Mock };
   let weixinPlatformUserService: { remove: Mock; getByAppidAndCode: Mock; bindUser: Mock };
   let smsService: { checkValidCode: Mock };
@@ -51,6 +52,7 @@ describe('UsersService', () => {
     };
     passwordRepository = { save: vi.fn(arg => arg), delete: vi.fn(), update: vi.fn() };
     rolesService = { findByIds: vi.fn() };
+    authSessionService = { revokeAll: vi.fn().mockResolvedValue(1), invalidateAccountStatus: vi.fn() };
     weixinPlatformUserService = { remove: vi.fn(), getByAppidAndCode: vi.fn(), bindUser: vi.fn() };
     smsService = { checkValidCode: vi.fn() };
     weixinMiniProgramService = { getPhoneNumber: vi.fn() };
@@ -70,6 +72,7 @@ describe('UsersService', () => {
 
     service = new UsersService(
       usersRepository as any,
+      authSessionService as any,
       passwordRepository as any,
       rolesService as any,
       weixinPlatformUserService as any,
@@ -188,6 +191,16 @@ describe('UsersService', () => {
       expect(manager.getRepository('weixinPlatformUser').delete).toHaveBeenCalledWith(['w1']);
       expect(manager.getRepository('user').delete).toHaveBeenCalledWith({ id: 'u1', isSuper: false });
       expect(manager.getRepository('password').delete).toHaveBeenCalledWith('p1');
+      expect(authSessionService.revokeAll).toHaveBeenCalledWith('u1', 'account_removed');
+      expect(authSessionService.invalidateAccountStatus).toHaveBeenCalledWith('u1');
+    });
+
+    it('does not touch sessions when the account could not be removed', async () => {
+      manager.getRepository('user').findOne.mockResolvedValue(null);
+
+      await service.remove('missing').catch(() => undefined);
+
+      expect(authSessionService.revokeAll).not.toHaveBeenCalled();
     });
 
     it('skips address and weixin cleanup when the user has none', async () => {
@@ -273,6 +286,52 @@ describe('UsersService', () => {
         mobile: null,
         headimg: undefined
       });
+    });
+  });
+
+  describe('update account state', () => {
+    beforeEach(() => {
+      rolesService.findByIds.mockResolvedValue([]);
+    });
+
+    it('revokes every session of a user that gets disabled', async () => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', isActive: true, isSuper: false, roles: [] });
+
+      await service.update('u1', { roleIds: [], isActive: false });
+
+      expect(usersRepository.save.mock.calls[0][0]).toMatchObject({ isActive: false });
+      expect(authSessionService.invalidateAccountStatus).toHaveBeenCalledWith('u1');
+      expect(authSessionService.revokeAll).toHaveBeenCalledWith('u1', 'disabled');
+    });
+
+    it('refuses to disable a super administrator', async () => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', isActive: true, isSuper: true, roles: [] });
+
+      const error = await service.update('u1', { roleIds: [], isActive: false }).catch(e => e);
+
+      expect(error.getStatus()).toBe(403);
+      expect(usersRepository.save).not.toHaveBeenCalled();
+      expect(authSessionService.revokeAll).not.toHaveBeenCalled();
+    });
+
+    it('leaves sessions alone while the account stays enabled', async () => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', isActive: true, isSuper: false, roles: [] });
+
+      await service.update('u1', { roleIds: [], username: 'bob' });
+      await service.update('u1', { roleIds: [], isActive: true });
+
+      expect(usersRepository.save.mock.calls[1][0]).toMatchObject({ isActive: true });
+      expect(authSessionService.invalidateAccountStatus).toHaveBeenCalledTimes(2);
+      expect(authSessionService.revokeAll).not.toHaveBeenCalled();
+    });
+
+    it('re-enables a disabled account without touching sessions', async () => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', isActive: false, isSuper: false, roles: [] });
+
+      const user = await service.update('u1', { roleIds: [], isActive: true });
+
+      expect(user.isActive).toBe(true);
+      expect(authSessionService.revokeAll).not.toHaveBeenCalled();
     });
   });
 

@@ -32,6 +32,53 @@ export const SuccessResultSchema = {
     ]
 } as const;
 
+export const AuthRefreshDtoSchema = {
+    type: 'object',
+    properties: {
+        refresh_token: {
+            type: 'string',
+            description: '刷新令牌；浏览器会话通过 httpOnly Cookie 携带，无需传入'
+        }
+    }
+} as const;
+
+export const AuthTokensSchema = {
+    type: 'object',
+    properties: {
+        expires_in: {
+            type: 'number',
+            description: '访问令牌有效期，单位秒'
+        },
+        access_token: {
+            type: 'string',
+            description: '访问令牌；Cookie 模式下通过 httpOnly Cookie 下发，不在响应体中返回'
+        },
+        refresh_token: {
+            type: 'string',
+            description: '刷新令牌；仅 Bearer 模式返回'
+        }
+    },
+    required: [
+        'expires_in'
+    ]
+} as const;
+
+export const AuthLoginSuccessResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/AuthTokens'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
 export const LoginDtoSchema = {
     type: 'object',
     properties: {
@@ -47,34 +94,6 @@ export const LoginDtoSchema = {
     required: [
         'username',
         'password'
-    ]
-} as const;
-
-export const TokenSchema = {
-    type: 'object',
-    properties: {
-        access_token: {
-            type: 'string'
-        }
-    },
-    required: [
-        'access_token'
-    ]
-} as const;
-
-export const AuthLoginSuccessResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            $ref: '#/components/schemas/Token'
-        }
-    },
-    required: [
-        'code',
-        'data'
     ]
 } as const;
 
@@ -659,6 +678,10 @@ export const UserUpdateDtoSchema = {
         },
         headimg: {
             type: 'string'
+        },
+        isActive: {
+            type: 'boolean',
+            description: '账号是否启用；停用后其全部会话立即失效'
         }
     },
     required: [

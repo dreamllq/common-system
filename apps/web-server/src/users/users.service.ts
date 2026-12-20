@@ -13,12 +13,14 @@ import { WeixinPlatformUserService } from 'src/weixin-platform/weixin-platform-u
 import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.entity';
 import { Address } from 'src/address/address.entity';
 import { hashPassword } from 'src/common/password-hash';
+import { AuthSessionService } from 'src/iam/session/auth-session.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private usersRepository: Repository<User>,
+    private readonly authSessionService: AuthSessionService,
     @InjectRepository(Password)
     private passwordRepository: Repository<Password>,
     private readonly rolesService: RolesService,
@@ -84,6 +86,8 @@ export class UsersService {
         await manager.getRepository(Password).delete(user.password.id);
       }
     });
+    await this.authSessionService.revokeAll(id, 'account_removed');
+    await this.authSessionService.invalidateAccountStatus(id);
   }
 
   async create(userOption) {
@@ -119,8 +123,19 @@ export class UsersService {
     user.username = userOption.username ?? null;
     user.nickName = userOption.nickName ?? null;
     user.headimg = userOption.headimg;
+    const disabling = userOption.isActive === false && user.isActive === true;
+    if (disabling && user.isSuper) {
+      throw new HttpException({ message: '不能停用超级管理员账号' }, HttpStatus.FORBIDDEN);
+    }
+    if (typeof userOption.isActive === 'boolean') {
+      user.isActive = userOption.isActive;
+    }
     const saved = await this.usersRepository.save(user);
     delete saved.password;
+    await this.authSessionService.invalidateAccountStatus(user.id);
+    if (disabling) {
+      await this.authSessionService.revokeAll(user.id, 'disabled');
+    }
     return saved;
   }
 
