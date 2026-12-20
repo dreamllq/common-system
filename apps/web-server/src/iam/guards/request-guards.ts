@@ -11,6 +11,7 @@ import type { EffectiveScope } from '../authz/abac/scope';
 export interface RequestAuthz {
   scope: EffectiveScope;
   roleIds: string[];
+  deptId: string | null;
 }
 
 export type AuthenticatedRequest = Omit<Request, 'user'> & { user?: RequestUser; authz?: RequestAuthz };

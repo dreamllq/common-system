@@ -4,6 +4,7 @@ import { DiscoveryService, Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from 'src/common/decorators/public.decorator';
 import { PERMISSIONS_KEY } from 'src/common/decorators/permissions.decorator';
 import { IS_AUTHENTICATED_ONLY_KEY } from 'src/common/decorators/authenticated-only.decorator';
+import { IS_DATA_SCOPED_KEY } from 'src/common/decorators/data-scoped.decorator';
 
 export type RouteDeclaration =
   'public' | 'permission' | 'authenticated-only' | 'undeclared';
@@ -15,6 +16,7 @@ export interface RouteEntry {
   handler: string;
   declaration: RouteDeclaration;
   permissions: string[];
+  dataScoped: boolean;
 }
 
 const methodName = (method: number | string): string =>
@@ -102,6 +104,11 @@ export class RouteInventoryService {
                 ? 'authenticated-only'
                 : 'undeclared',
           permissions,
+          dataScoped:
+            this.reflector.getAllAndOverride<boolean>(IS_DATA_SCOPED_KEY, [
+              handler,
+              metatype,
+            ]) === true,
         });
       }
     }

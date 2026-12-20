@@ -16,6 +16,7 @@ describe('GrantLoaderService', () => {
   it('loads the roles with their resources and looks up their rules', async () => {
     users.findOne.mockResolvedValue({
       isSuper: false,
+      deptId: 'd1',
       roles: [
         {
           id: 'r1',
@@ -42,6 +43,7 @@ describe('GrantLoaderService', () => {
           rules: { mall_read: { scope: { dept: 'self' } } },
         },
       ],
+      deptId: 'd1',
     });
     expect(users.findOne).toHaveBeenCalledWith({
       where: { id: 'u1' },
@@ -51,11 +53,12 @@ describe('GrantLoaderService', () => {
   });
 
   it('gives a super administrator no roles to evaluate', async () => {
-    users.findOne.mockResolvedValue({ isSuper: true, roles: [] });
+    users.findOne.mockResolvedValue({ isSuper: true, roles: [], deptId: null });
 
     await expect(service.load('root')).resolves.toEqual({
       super: true,
       roles: [],
+      deptId: null,
     });
     expect(rules.findByRoleIds).not.toHaveBeenCalled();
   });

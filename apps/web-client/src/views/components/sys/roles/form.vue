@@ -31,7 +31,7 @@
     <el-form-item label='数据范围'>
       <biz-scope-fields v-model='form.scope' />
       <div class='hint'>
-        决定这个角色能看到的业务数据。没有接入数据范围的接口不受它影响，默认能看全部。
+        决定这个角色能看到的业务数据。已接入：用户管理、商城订单列表、数据分析的数据管理；没有接入的接口不受它影响，默认能看全部。
       </div>
     </el-form-item>
 

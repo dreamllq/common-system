@@ -16,6 +16,7 @@ import { UsersBindMobileDto } from './dtos/bind-mobile.dto';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { UsersBindUsernameDto } from './dtos/bind-username.dto';
 import { UserResetPasswordDto } from './dtos/reset-password.dto';
+import { DataScoped } from 'src/common/decorators/data-scoped.decorator';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
@@ -31,9 +32,10 @@ export class UsersController {
   })
   @ApiOkResponse({ type: UserGetAllSuccessResponse })
   @RequirePermissions('users_read')
+  @DataScoped()
   @Get()
-  async findAll() {
-    return await this.userService.findAll(); 
+  async findAll(@Req() req: AuthenticatedRequest) {
+    return await this.userService.findAll(req); 
   }
 
   @ApiOperation({
@@ -42,12 +44,13 @@ export class UsersController {
   })
   @ApiOkResponse({ type: UsersPaginateSuccessResponse })
   @RequirePermissions('users_read')
+  @DataScoped()
   @Get('page')
-  async paginate(@Query() usersPaginateDto: UsersPaginateDto): Promise<IPaginationResult<User>> {
+  async paginate(@Query() usersPaginateDto: UsersPaginateDto, @Req() req: AuthenticatedRequest): Promise<IPaginationResult<User>> {
     return this.userService.paginate({
       pageNo: usersPaginateDto.pageNo,
       pageSize: usersPaginateDto.pageSize 
-    }, { username: usersPaginateDto.username || '' });
+    }, { username: usersPaginateDto.username || '' }, req);
   }
 
   @ApiOperation({
@@ -68,9 +71,10 @@ export class UsersController {
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
   @RequirePermissions('users_delete')
+  @DataScoped()
   @Delete(':id')
-  async remove(@Param('id') id) {
-    return this.userService.remove(id);
+  async remove(@Param('id') id, @Req() req: AuthenticatedRequest) {
+    return this.userService.remove(id, req);
   }
 
   @ApiOperation({
@@ -80,9 +84,10 @@ export class UsersController {
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UserGetSuccessResponse })
   @RequirePermissions('users_read')
+  @DataScoped()
   @Get(':id')
-  get(@Param('id') id):Promise<User> {
-    return this.userService.findOne(id);
+  get(@Param('id') id, @Req() req: AuthenticatedRequest):Promise<User> {
+    return this.userService.findScoped(id, req);
   }
 
 
@@ -93,9 +98,10 @@ export class UsersController {
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
   @RequirePermissions('users_update')
+  @DataScoped()
   @Put(':id')
-  async update(@Param('id') id, @Body() userUpdateDto:UserUpdateDto) {
-    return this.userService.update(id, userUpdateDto);
+  async update(@Param('id') id, @Body() userUpdateDto:UserUpdateDto, @Req() req: AuthenticatedRequest) {
+    return this.userService.update(id, userUpdateDto, req);
   }
 
   @ApiOperation({
@@ -105,6 +111,7 @@ export class UsersController {
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
   @RequirePermissions('users_update')
+  @DataScoped()
   @Put(':id/password')
   async resetPassword(@Param('id') id, @Body() dto: UserResetPasswordDto, @Req() req: AuthenticatedRequest) {
     await this.userService.resetPassword(id, dto.password, req);

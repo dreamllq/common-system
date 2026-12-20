@@ -26,10 +26,12 @@ import { MallGoodGroupService } from './mall-good-group/mall-good-group.service'
 import { MallGoodGroup } from './mall-good-group/mall-good-group.entity';
 import { MallOrderGood } from './mall-order/mall-order-good.entity';
 import { UsersModule } from 'src/users/users.module';
+import { IamModule } from 'src/iam/iam.module';
 
 @Module({
   imports: [
     UsersModule,
+    IamModule,
     TypeOrmModule.forFeature([
       MallShop,
       MallGoodTag,

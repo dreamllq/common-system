@@ -18,6 +18,7 @@ import { DepartmentService } from 'src/department/department.service';
 import type { AccountKind } from 'src/iam/auth-policy';
 import { loginAttemptFrom, LoginProtectionService } from 'src/iam/login-protection/login-protection.service';
 import { PASSWORD_ERROR_CODES, PasswordPolicyService } from 'src/iam/password/password-policy.service';
+import { DataScopeService, type ScopeConstraint } from 'src/iam/authz/data-scope.service';
 import { AuthSessionService } from 'src/iam/session/auth-session.service';
 import { AuditActions, SecurityAuditService } from 'src/iam/audit/security-audit.service';
 import { PermissionCacheService } from 'src/iam/authz/permission-cache.service';
@@ -42,11 +43,22 @@ export class UsersService {
     private readonly weixinPlatformUserService: WeixinPlatformUserService,
     private readonly smsService: SmsService,
     private readonly weixinMiniProgramService: WeixinMiniProgramService,
-    private readonly dataSource: DataSource
+    private readonly dataSource: DataSource,
+    private readonly dataScope: DataScopeService
   ) {}
 
-  findAll(): Promise<User[]> {
-    return this.usersRepository.find({ relations: { roles: true, dept: true } });
+  async findAll(request?: Request): Promise<User[]> {
+    const where = this.dataScope.selfFragments(await this.dataScope.of(request as AuthenticatedRequest));
+    return this.usersRepository.find({ relations: { roles: true, dept: true }, ...(where.length > 0 ? { where } : {}) });
+  }
+
+  async findScoped(id: string, request?: Request): Promise<User> {
+    const user = await this.findOne(id);
+    if (!user) {
+      throw new HttpException({ message: '用户不存在' }, HttpStatus.BAD_REQUEST);
+    }
+    this.dataScope.assertWithin(await this.dataScope.of(request as AuthenticatedRequest), user);
+    return user;
   }
 
   findOne(id, options: {relations?: FindOptionsRelations<User>} = { relations: { roles: { resources: true }, dept: true } }): Promise<User> {
@@ -60,11 +72,17 @@ export class UsersService {
     return this.usersRepository.findOneBy({ id: userId, isSuper: true }).then(user => user !== null);
   }
 
+  private scopedWhere(filters: Record<string, unknown>, constraint: ScopeConstraint): Record<string, unknown> | Record<string, unknown>[] {
+    const fragments = this.dataScope.selfFragments(constraint);
+    return fragments.length === 0 ? filters : fragments.map(fragment => ({ ...filters, ...fragment }));
+  }
+
   async rehashPassword(userId: string, passwordId: string, plain: string) {
     await this.passwordRepository.update(passwordId, { password: await hashPassword(plain) });
   }
 
-  async remove(id) {
+  async remove(id, request?: Request) {
+    const scope = await this.dataScope.of(request as AuthenticatedRequest);
     await this.dataSource.transaction(async (manager) => {
       const userRepository = manager.getRepository(User);
       const user = await userRepository.findOne({
@@ -81,6 +99,7 @@ export class UsersService {
       if (user.isSuper) {
         throw new HttpException({ message: '不能删除超级管理员账号' }, HttpStatus.FORBIDDEN);
       }
+      this.dataScope.assertWithin(scope, user);
 
       const addressIds = user.addresses.map(item => item.id);
       if (addressIds.length > 0) {
@@ -149,6 +168,7 @@ export class UsersService {
     if (userOption.kind === 'customer' && (userOption.roleIds?.length ?? 0) > 0) {
       throw new BadRequestException({ message: '客户账号不能分配角色' });
     }
+    this.dataScope.assertWithin(await this.dataScope.of(request), user);
     if (userOption.deptId !== undefined) {
       user.deptId = userOption.deptId === null ? null : (await this.departmentsService.assertAssignable(userOption.deptId)).id;
     }
@@ -192,6 +212,7 @@ export class UsersService {
     if (user.isSuper) {
       throw new ForbiddenException({ message: '不能重置超级管理员的密码' });
     }
+    this.dataScope.assertWithin(await this.dataScope.of(request as AuthenticatedRequest), user);
     await this.replacePassword(user, newPassword, true);
     await this.authSessionService.revokeAll(id, 'password_reset', request);
     await this.audit.record(request, {
@@ -244,9 +265,12 @@ export class UsersService {
     return this.usersRepository.findOneBy({ isSuper: true });
   }
 
-  async paginate(options: IPaginationOptions, filter: {username?: string}): Promise<IPaginationResult<User>> {
+  async paginate(options: IPaginationOptions, filter: {username?: string}, request?: Request): Promise<IPaginationResult<User>> {
     const [list, count] = await this.usersRepository.findAndCount({
-      where: { username: filter.username === '' ? undefined : Like(`%${ filter.username }%`) },
+      where: this.scopedWhere(
+        { username: filter.username === '' ? undefined : Like(`%${ filter.username }%`) },
+        await this.dataScope.of(request as AuthenticatedRequest)
+      ),
       order: { createDate: 'DESC' },
       skip: (options.pageNo - 1) * options.pageSize,
       take: options.pageSize,

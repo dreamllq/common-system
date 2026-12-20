@@ -10,6 +10,8 @@ import { BiDataMetaGetResponse } from './responses/get.res';
 import { BiDataMetaPaginateResponse } from './responses/paginate.res';
 import { PaginateBiDataMetaDto } from './dto/paginate.dto';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
+import { DataScoped } from 'src/common/decorators/data-scoped.decorator';
+import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 
 @RequirePermissions('bi_read')
 @ApiTags('biDataMeta')
@@ -23,9 +25,10 @@ export class BiDataMetaController {
     summary: '获取所有信息' 
   })
   @ApiOkResponse({ type: BiDataMetaGetAllResponse })
+  @DataScoped()
   @Get()
-  getAll() {
-    return this.biDataMetaService.findAll();
+  getAll(@Req() req: AuthenticatedRequest) {
+    return this.biDataMetaService.findAll(req);
   }
 
   @ApiOperation({
@@ -34,9 +37,10 @@ export class BiDataMetaController {
   })
   @ApiOkResponse({ type: BiDataMetaGetResponse })
   @ApiParam({ name: 'id' })
+  @DataScoped()
   @Get(':id')
-  get(@Param('id') id) {
-    return this.biDataMetaService.findOne(id);
+  get(@Param('id') id, @Req() req: AuthenticatedRequest) {
+    return this.biDataMetaService.findOne(id, req);
   }
 
   @RequirePermissions('bi_write')
@@ -60,9 +64,10 @@ export class BiDataMetaController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
+  @DataScoped()
   @Delete(':id')
-  remove(@Param('id') id) {
-    return this.biDataMetaService.remove(id);
+  remove(@Param('id') id, @Req() req: AuthenticatedRequest) {
+    return this.biDataMetaService.remove(id, req);
   }
 
   @RequirePermissions('bi_write')
@@ -72,9 +77,10 @@ export class BiDataMetaController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @ApiParam({ name: 'id' })
+  @DataScoped()
   @Put(':id')
-  update(@Param('id') id, @Body() dto: UpdateBiDataMetaDto) {
-    return this.biDataMetaService.update(id, dto);
+  update(@Param('id') id, @Body() dto: UpdateBiDataMetaDto, @Req() req: AuthenticatedRequest) {
+    return this.biDataMetaService.update(id, dto, req);
   }
 
   @ApiOperation({
@@ -82,11 +88,12 @@ export class BiDataMetaController {
     summary: '板块分页数据' 
   })
   @ApiOkResponse({ type: BiDataMetaPaginateResponse })
+  @DataScoped()
   @Get('page/all')
-  async paginate(@Query() dto: PaginateBiDataMetaDto) {
+  async paginate(@Query() dto: PaginateBiDataMetaDto, @Req() req: AuthenticatedRequest) {
     return this.biDataMetaService.paginate({
       pageNo: dto.pageNo,
       pageSize: dto.pageSize
-    }, { name: dto.name || '' });
+    }, { name: dto.name || '' }, req);
   }
 }

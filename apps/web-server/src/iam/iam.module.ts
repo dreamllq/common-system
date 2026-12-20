@@ -14,6 +14,8 @@ import { IamGrantRule } from './authz/iam-grant-rule.entity';
 import { GrantRuleService } from './authz/grant-rule.service';
 import { GrantLoaderService } from './authz/abac/grant-loader.service';
 import { AuthzExplainService } from './authz/abac/authz-explain.service';
+import { DataScopeService } from './authz/data-scope.service';
+import { DepartmentModule } from 'src/department/department.module';
 import { PermissionRegistryService } from './authz/permission-registry.service';
 import { RouteInventoryService } from './authz/route-inventory.service';
 import { jwtConstants } from './jwt.constants';
@@ -28,6 +30,7 @@ import { SessionStore } from './session/session.store';
   imports: [
     JwtModule.register({ secret: jwtConstants.secret }),
     RedisModule,
+    DepartmentModule,
     TypeOrmModule.forFeature([
       IamSession,
       IamAuditEvent,
@@ -52,6 +55,7 @@ import { SessionStore } from './session/session.store';
     GrantRuleService,
     GrantLoaderService,
     AuthzExplainService,
+    DataScopeService,
   ],
   exports: [
     JwtModule,
@@ -64,6 +68,7 @@ import { SessionStore } from './session/session.store';
     PermissionCacheService,
     GrantRuleService,
     GrantLoaderService,
+    DataScopeService,
   ],
 })
 export class IamModule {}

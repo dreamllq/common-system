@@ -84,7 +84,11 @@ export class PermissionsGuard implements CanActivate {
       this.grants.load(userId),
     );
     if (resolved.super) {
-      request.authz = { scope: EVERYTHING, roleIds: [] };
+      request.authz = {
+        scope: EVERYTHING,
+        roleIds: [],
+        deptId: resolved.deptId ?? null,
+      };
       return true;
     }
 
@@ -93,6 +97,7 @@ export class PermissionsGuard implements CanActivate {
       request.authz = {
         scope: decision.scope,
         roleIds: [...new Set(decision.matched.map((view) => view.roleId))],
+        deptId: resolved.deptId ?? null,
       };
       return true;
     }

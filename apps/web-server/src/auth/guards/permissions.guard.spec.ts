@@ -150,6 +150,7 @@ describe('PermissionsGuard', () => {
         deptIds: [],
       },
       roleIds: ['r1'],
+      deptId: null,
     });
   });
 
@@ -171,6 +172,7 @@ describe('PermissionsGuard', () => {
         deptIds: [],
       },
       roleIds: [],
+      deptId: null,
     });
     expect(grants.load).toHaveBeenCalledTimes(1);
   });
@@ -335,6 +337,7 @@ describe('PermissionsGuard', () => {
           deptIds: [],
         },
         roleIds: ['r2'],
+        deptId: null,
       });
     });
 

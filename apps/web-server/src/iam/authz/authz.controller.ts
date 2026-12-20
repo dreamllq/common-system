@@ -50,6 +50,11 @@ export class RouteEntryResult {
 
   @ApiProperty({ type: String, isArray: true })
   permissions: string[];
+
+  @ApiProperty({
+    description: '该路由是否按角色的数据范围过滤数据或校验归属',
+  })
+  dataScoped: boolean;
 }
 
 export const API_PREFIX = 'api';

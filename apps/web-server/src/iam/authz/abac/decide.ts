@@ -31,6 +31,7 @@ export interface ResolvedRole {
 export interface ResolvedPermissions {
   super: boolean;
   roles: ResolvedRole[];
+  deptId?: string | null;
 }
 
 export interface GrantView {

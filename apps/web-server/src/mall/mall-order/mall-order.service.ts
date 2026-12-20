@@ -6,6 +6,8 @@ import { CreateOrderData, MallOrderStatusEnum } from './mall-order.type';
 import { MallOrderGood } from './mall-order-good.entity';
 import { MallGoodService } from '../mall-good/mall-good.service';
 import { IPaginationOptions } from 'src/types';
+import { DataScopeService } from 'src/iam/authz/data-scope.service';
+import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 
 @Injectable()
 export class MallOrderService {
@@ -15,7 +17,8 @@ export class MallOrderService {
     @InjectRepository(MallOrderGood)
     private mallOrderGoodRepository: Repository<MallOrderGood>,
     private readonly mallGoodService: MallGoodService,
-    private readonly dataSource: DataSource
+    private readonly dataSource: DataSource,
+    private readonly dataScope: DataScopeService
   ) {}
 
   async create(data:CreateOrderData) {
@@ -65,8 +68,9 @@ export class MallOrderService {
     });
   }
 
-  async paginate(options: IPaginationOptions) {
+  async paginate(options: IPaginationOptions, request?: AuthenticatedRequest) {
     const [list, count] = await this.mallOrderRepository.findAndCount({
+      where: this.dataScope.where(await this.dataScope.of(request), {}),
       order: { createDate: 'DESC' },
       skip: (options.pageNo - 1) * options.pageSize,
       take: options.pageSize,

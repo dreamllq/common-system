@@ -12,6 +12,9 @@ import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/wei
 import { Password } from './password.entity';
 import { User } from './user.entity';
 import { UsersService } from './users.service';
+import { DataScopeService, type ScopeConstraint } from 'src/iam/authz/data-scope.service';
+import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
+import type { EffectiveScope } from 'src/iam/authz/abac/scope';
 
 vi.mock('src/common/password-hash', () => ({
   hashPassword: vi.fn(async (plain: string) => `hashed(${plain})`),
@@ -38,6 +41,8 @@ describe('UsersService', () => {
   let weixinMiniProgramService: { getPhoneNumber: Mock };
   let manager: Record<string, Mock>;
   let service: UsersService;
+  let departments: { descendantsOf: Mock };
+  let dataScope: DataScopeService;
 
   const entityTable = new Map<any, string>([
     [User, 'user'],
@@ -80,6 +85,8 @@ describe('UsersService', () => {
       transaction: vi.fn(async (cb: (mgr: any) => Promise<any>) => cb(manager))
     };
 
+    departments = { descendantsOf: vi.fn().mockResolvedValue([]) };
+    dataScope = new DataScopeService(departments as any);
     service = new UsersService(
       usersRepository as any,
       authSessionService as any,
@@ -93,7 +100,8 @@ describe('UsersService', () => {
       weixinPlatformUserService as any,
       smsService as any,
       weixinMiniProgramService as any,
-      dataSource as any
+      dataSource as any,
+      dataScope as any
     );
     (hashPassword as Mock).mockClear();
     (hashPassword as Mock).mockImplementation(async (plain: string) => `hashed(${plain})`);
@@ -711,4 +719,113 @@ describe('UsersService', () => {
     });
   });
 
+});
+
+describe('UsersService data range', () => {
+  const scopedRequest = (scope: Partial<EffectiveScope>, deptId: string | null): AuthenticatedRequest =>
+    ({
+      user: { id: 'admin1', sessionId: 's1', authMode: 'bearer', mustChangePassword: false },
+      authz: { scope: { all: false, selfOnly: false, ownDept: false, ownDeptAndBelow: false, deptIds: ['d5'], ...scope }, roleIds: ['r1'], deptId }
+    }) as unknown as AuthenticatedRequest;
+  const scoped = (constraint: ScopeConstraint): AuthenticatedRequest =>
+    ({
+      user: { id: 'admin1', sessionId: 's1', authMode: 'bearer', mustChangePassword: false },
+      authz: {
+        scope: { all: constraint.all, selfOnly: false, ownDept: false, ownDeptAndBelow: false, deptIds: constraint.deptIds ?? [] },
+        roleIds: [],
+        deptId: null
+      }
+    }) as unknown as AuthenticatedRequest;
+
+  let usersRepository: { find: Mock; findOne: Mock; findAndCount: Mock; save: Mock };
+  let rolesService: { findByIds: Mock };
+  let departments: { descendantsOf: Mock };
+  let service: UsersService;
+  let managerRepos: Record<string, Record<string, Mock>>;
+
+  const entityTable = new Map<any, string>([
+    [User, 'user'],
+    [Password, 'password'],
+    [Address, 'address'],
+    [WeixinPlatformUser, 'weixinPlatformUser']
+  ]);
+
+  const inValues = (where: unknown): unknown => (where as { _value: unknown })._value;
+
+  beforeEach(() => {
+    usersRepository = {
+      find: vi.fn().mockResolvedValue([]),
+      findOne: vi.fn(),
+      findAndCount: vi.fn().mockResolvedValue([[], 0]),
+      save: vi.fn(arg => arg)
+    };
+    rolesService = { findByIds: vi.fn().mockResolvedValue([]) };
+    departments = { descendantsOf: vi.fn().mockResolvedValue([{ id: 'd11' }]) };
+    managerRepos = { user: { findOne: vi.fn(), delete: vi.fn() }, password: { delete: vi.fn() }, address: { delete: vi.fn() }, weixinPlatformUser: { delete: vi.fn() } };
+    const manager = { getRepository: vi.fn((entity: any) => managerRepos[entityTable.get(entity) || entity]) };
+    service = new UsersService(
+      usersRepository as any,
+      { revokeAll: vi.fn(), invalidateAccountStatus: vi.fn() } as any,
+      { validate: vi.fn(), assertNotReused: vi.fn(), record: vi.fn(), forget: vi.fn() } as any,
+      { record: vi.fn(async () => undefined) } as any,
+      { invalidateUser: vi.fn() } as any,
+      { assertAssignable: vi.fn() } as any,
+      { recordFailure: vi.fn() } as any,
+      { save: vi.fn(arg => arg), delete: vi.fn(), update: vi.fn() } as any,
+      rolesService as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      { transaction: vi.fn(async (cb: (mgr: any) => Promise<any>) => cb(manager)) } as any,
+      new DataScopeService(departments as any)
+    );
+  });
+
+  it('lists every account for an unrestricted range and only the own department otherwise', async () => {
+    await service.findAll();
+    expect(usersRepository.find).toHaveBeenCalledWith({ relations: { roles: true, dept: true } });
+
+    await service.findAll(scopedRequest({ ownDept: true, ownDeptAndBelow: true }, 'd1'));
+
+    const where = usersRepository.find.mock.calls[1][0].where as Record<string, unknown>[];
+    expect(where[0]).toEqual({ id: 'admin1' });
+    expect([...(inValues(where[1].deptId) as string[])].sort()).toEqual(['d1', 'd11', 'd5']);
+  });
+
+  it('pages only the accounts inside the range', async () => {
+    await service.paginate({ pageNo: 1, pageSize: 5 }, { username: 'ali' }, scopedRequest({ selfOnly: true }, null));
+
+    const where = (usersRepository.findAndCount.mock.calls[0][0].where as Record<string, unknown>[])[0];
+    expect(where.id).toBe('admin1');
+    expect(inValues(where.username)).toBe('%ali%');
+  });
+
+  it('refuses to read, change, delete or reset an account outside the range', async () => {
+    usersRepository.findOne.mockResolvedValue({ id: 'u2', deptId: 'd9', roles: [], password: { id: 'p1' } });
+    const outside = scoped({ all: false, userId: 'admin1', deptIds: ['d1'] });
+
+    for (const call of [
+      () => service.findScoped('u2', outside),
+      () => service.update('u2', { roleIds: [] }, outside),
+      () => service.resetPassword('u2', 'Str0ng!new', outside)
+    ]) {
+      const error = await call().catch(e => e);
+      expect(error.getStatus()).toBe(403);
+      expect(error.getResponse()).toEqual({ message: '目标不在你的数据范围内', code: 11024 });
+    }
+    expect(usersRepository.save).not.toHaveBeenCalled();
+
+    managerRepos.user.findOne.mockResolvedValue({ id: 'u2', deptId: 'd9', addresses: [], weixinPlatformUsers: [], password: null });
+    const removed = await service.remove('u2', outside).catch(e => e);
+    expect(removed.getStatus()).toBe(403);
+    expect(managerRepos.user.delete).not.toHaveBeenCalled();
+  });
+
+  it('lets an account inside the range through', async () => {
+    usersRepository.findOne.mockResolvedValue({ id: 'u2', deptId: 'd1', roles: [], isActive: true });
+    const inside = scoped({ all: false, userId: 'admin1', deptIds: ['d1'] });
+
+    await expect(service.findScoped('u2', inside)).resolves.toMatchObject({ id: 'u2' });
+    await expect(service.update('u2', { roleIds: [], username: 'bob', nickName: 'b' }, inside)).resolves.toMatchObject({ id: 'u2' });
+  });
 });

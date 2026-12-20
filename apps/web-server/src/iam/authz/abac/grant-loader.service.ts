@@ -5,7 +5,11 @@ import { User } from 'src/users/user.entity';
 import { GrantRuleService } from '../grant-rule.service';
 import { resolveRoles, type ResolvedPermissions } from './decide';
 
-export const NO_GRANTS: ResolvedPermissions = { super: false, roles: [] };
+export const NO_GRANTS: ResolvedPermissions = {
+  super: false,
+  roles: [],
+  deptId: null,
+};
 
 @Injectable()
 export class GrantLoaderService {
@@ -23,13 +27,14 @@ export class GrantLoaderService {
     if (!user) {
       return NO_GRANTS;
     }
+    const deptId = user.deptId ?? null;
     if (user.isSuper === true) {
-      return { super: true, roles: [] };
+      return { super: true, roles: [], deptId };
     }
     const rules =
       user.roles.length > 0
         ? await this.rules.findByRoleIds(user.roles.map((role) => role.id))
         : [];
-    return { super: false, roles: resolveRoles(user.roles, rules) };
+    return { super: false, roles: resolveRoles(user.roles, rules), deptId };
   }
 }

@@ -10,8 +10,10 @@ import { MallOrderPageWidthCursorResponse } from './responses/page-width-cursor.
 import { MallOrderPaginateDto } from './dtos/paginate.dto';
 import { MallOrderPaginateResponse } from './responses/paginate.res';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
+import { DataScoped } from 'src/common/decorators/data-scoped.decorator';
 import { UsersService } from 'src/users/users.service';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
+import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 
 @ApiTags('mallOrder')
 @UseInterceptors(new TransformInterceptor())
@@ -57,12 +59,13 @@ export class MallOrderController {
   })
   @ApiOkResponse({ type: MallOrderPaginateResponse })
   @RequirePermissions('mall_read')
+  @DataScoped()
   @Get('page')
-  paginate(@Query() dto: MallOrderPaginateDto) {
+  paginate(@Query() dto: MallOrderPaginateDto, @Req() req: AuthenticatedRequest) {
     return this.mallOrderService.paginate({
       pageNo: dto.pageNo,
       pageSize: dto.pageSize
-    });
+    }, req);
   }
 
   @AuthenticatedOnly()
