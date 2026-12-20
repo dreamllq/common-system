@@ -65,6 +65,10 @@ export class AuthService {
     return this.authSessionService.logout(user, context);
   }
 
+  reauthenticate(user: RequestUser, password: string, context: SessionContext): Promise<void> {
+    return this.authSessionService.reauthenticate(user, password, context);
+  }
+
   async changePassword(user: RequestUser, oldPassword: string, newPassword: string, context: SessionContext): Promise<void> {
     await this.usersService.changePassword(user.id, oldPassword, newPassword, context.req);
     await this.authSessionService.passwordChanged(user.id, user.sessionId);

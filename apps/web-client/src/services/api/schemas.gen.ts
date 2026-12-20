@@ -31,6 +31,18 @@ export const RouteEntryResultSchema = {
             items: {
                 type: 'string'
             }
+        },
+        dataScoped: {
+            type: 'boolean',
+            description: '该路由是否按角色的数据范围过滤数据或校验归属'
+        },
+        highRisk: {
+            type: 'boolean',
+            description: '高风险操作：需要最近验证过密码'
+        },
+        masksSensitiveFields: {
+            type: 'boolean',
+            description: '响应里的敏感字段按权限脱敏'
         }
     },
     required: [
@@ -39,7 +51,10 @@ export const RouteEntryResultSchema = {
         'controller',
         'handler',
         'declaration',
-        'permissions'
+        'permissions',
+        'dataScoped',
+        'highRisk',
+        'masksSensitiveFields'
     ]
 } as const;
 
@@ -308,6 +323,177 @@ export const AuthzPermissionCatalogueResponseSchema = {
     ]
 } as const;
 
+export const DepartmentSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string',
+            description: '部门id'
+        },
+        name: {
+            type: 'string',
+            description: '部门名称'
+        },
+        sort: {
+            type: 'number',
+            description: '同级排序，小的在前'
+        },
+        areaCode: {
+            type: 'string',
+            description: '所属行政区划代码，用于按区域划分数据范围'
+        },
+        isActive: {
+            type: 'boolean',
+            description: '是否启用；停用后不能再把成员或下级部门归入其中'
+        },
+        parent: {
+            description: '上级部门，根部门为空',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/Department'
+                }
+            ]
+        },
+        children: {
+            description: '下级部门',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Department'
+            }
+        },
+        memberCount: {
+            type: 'number',
+            description: '成员数，仅部门树接口返回'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'name',
+        'sort',
+        'isActive',
+        'children',
+        'createDate',
+        'updateDate'
+    ]
+} as const;
+
+export const DepartmentGetTreeResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Department'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentGetAllResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Department'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentGetResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/Department'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentCreateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string',
+            description: '部门名称'
+        },
+        parentId: {
+            type: 'string',
+            description: '上级部门id，缺省为根部门'
+        },
+        sort: {
+            type: 'number',
+            description: '同级排序，小的在前，缺省 0'
+        },
+        areaCode: {
+            type: 'string',
+            description: '行政区划代码'
+        }
+    },
+    required: [
+        'name'
+    ]
+} as const;
+
+export const DepartmentUpdateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string',
+            description: '部门名称'
+        },
+        parentId: {
+            type: 'string',
+            nullable: true,
+            description: '上级部门id，传 null 移到根级'
+        },
+        sort: {
+            type: 'number',
+            description: '同级排序，小的在前'
+        },
+        areaCode: {
+            type: 'string',
+            nullable: true,
+            description: '行政区划代码，传 null 清除'
+        },
+        isActive: {
+            type: 'boolean',
+            description: '是否启用；停用后不能再把成员或下级部门归入其中'
+        }
+    }
+} as const;
+
 export const AuthVerifyResponseSchema = {
     type: 'object',
     properties: {
@@ -339,6 +525,19 @@ export const AuthChangePasswordDtoSchema = {
     required: [
         'oldPassword',
         'newPassword'
+    ]
+} as const;
+
+export const AuthReauthDtoSchema = {
+    type: 'object',
+    properties: {
+        password: {
+            type: 'string',
+            description: '当前账号的密码'
+        }
+    },
+    required: [
+        'password'
     ]
 } as const;
 
@@ -450,70 +649,6 @@ export const LoginByCodeDtoSchema = {
     },
     required: [
         'code'
-    ]
-} as const;
-
-export const DepartmentSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string',
-            description: '部门id'
-        },
-        name: {
-            type: 'string',
-            description: '部门名称'
-        },
-        sort: {
-            type: 'number',
-            description: '同级排序，小的在前'
-        },
-        areaCode: {
-            type: 'string',
-            description: '所属行政区划代码，用于按区域划分数据范围'
-        },
-        isActive: {
-            type: 'boolean',
-            description: '是否启用；停用后不能再把成员或下级部门归入其中'
-        },
-        parent: {
-            description: '上级部门，根部门为空',
-            allOf: [
-                {
-                    $ref: '#/components/schemas/Department'
-                }
-            ]
-        },
-        children: {
-            description: '下级部门',
-            type: 'array',
-            items: {
-                $ref: '#/components/schemas/Department'
-            }
-        },
-        memberCount: {
-            type: 'number',
-            description: '成员数，仅部门树接口返回'
-        },
-        createDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '创建时间'
-        },
-        updateDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '更新时间'
-        }
-    },
-    required: [
-        'id',
-        'name',
-        'sort',
-        'isActive',
-        'children',
-        'createDate',
-        'updateDate'
     ]
 } as const;
 
@@ -1665,113 +1800,6 @@ export const UpdateResourceDtoSchema = {
         'key',
         'desc'
     ]
-} as const;
-
-export const DepartmentGetTreeResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            type: 'array',
-            items: {
-                $ref: '#/components/schemas/Department'
-            }
-        }
-    },
-    required: [
-        'code',
-        'data'
-    ]
-} as const;
-
-export const DepartmentGetAllResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            type: 'array',
-            items: {
-                $ref: '#/components/schemas/Department'
-            }
-        }
-    },
-    required: [
-        'code',
-        'data'
-    ]
-} as const;
-
-export const DepartmentGetResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            $ref: '#/components/schemas/Department'
-        }
-    },
-    required: [
-        'code',
-        'data'
-    ]
-} as const;
-
-export const DepartmentCreateDtoSchema = {
-    type: 'object',
-    properties: {
-        name: {
-            type: 'string',
-            description: '部门名称'
-        },
-        parentId: {
-            type: 'string',
-            description: '上级部门id，缺省为根部门'
-        },
-        sort: {
-            type: 'number',
-            description: '同级排序，小的在前，缺省 0'
-        },
-        areaCode: {
-            type: 'string',
-            description: '行政区划代码'
-        }
-    },
-    required: [
-        'name'
-    ]
-} as const;
-
-export const DepartmentUpdateDtoSchema = {
-    type: 'object',
-    properties: {
-        name: {
-            type: 'string',
-            description: '部门名称'
-        },
-        parentId: {
-            type: 'string',
-            nullable: true,
-            description: '上级部门id，传 null 移到根级'
-        },
-        sort: {
-            type: 'number',
-            description: '同级排序，小的在前'
-        },
-        areaCode: {
-            type: 'string',
-            nullable: true,
-            description: '行政区划代码，传 null 清除'
-        },
-        isActive: {
-            type: 'boolean',
-            description: '是否启用；停用后不能再把成员或下级部门归入其中'
-        }
-    }
 } as const;
 
 export const WeixinPlatformUserPaginatePageSchema = {

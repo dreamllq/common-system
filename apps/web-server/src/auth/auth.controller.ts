@@ -10,6 +10,7 @@ import { LoginBySmsCodeDto } from './dtos/login-by-sms-code.dto';
 import { LoginByWeixinDto } from './dtos/login-by-weixin.dto';
 import { LoginDto } from './dtos/login.dto';
 import { AuthChangePasswordDto } from './dtos/change-password.dto';
+import { AuthReauthDto } from './dtos/reauth.dto';
 import { AuthLoginSuccessResponse } from './responses/login.res';
 import { AuthVerifyResponse } from './responses/verify.res';
 import { Public } from 'src/common/decorators/public.decorator';
@@ -68,6 +69,20 @@ export class AuthController {
   @Post('password')
   async changePassword(@Req() req: AuthenticatedRequest, @Body() dto: AuthChangePasswordDto) {
     await this.authService.changePassword(req.user, dto.oldPassword, dto.newPassword, { req });
+    return null;
+  }
+
+  @AuthenticatedOnly()
+  @ApiOperation({
+    summary: '高危操作前重新验证密码；验证通过后一段时间内的高危操作不再要求验证',
+    operationId: 'reauth'
+  })
+  @ApiBody({ type: AuthReauthDto })
+  @ApiOkResponse({ type: SuccessResult })
+  @HttpCode(200)
+  @Post('reauth')
+  async reauth(@Req() req: AuthenticatedRequest, @Body() dto: AuthReauthDto) {
+    await this.authService.reauthenticate(req.user, dto.password, { req });
     return null;
   }
 

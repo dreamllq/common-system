@@ -1,5 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'crypto';
-import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { verifyPassword } from 'src/common/password-hash';
+import { loginAttemptFrom, LoginProtectionService } from '../login-protection/login-protection.service';
+import { BadRequestException, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource, IsNull, Not, Repository } from 'typeorm';
@@ -18,6 +20,7 @@ export interface RequestUser {
   sessionId: string;
   authMode: AuthMode;
   mustChangePassword?: boolean;
+  authenticatedAt?: number;
 }
 
 export interface IssuedTokens {
@@ -34,13 +37,15 @@ export interface SessionContext {
 export const AUTH_ERROR_CODES = {
   tokenInvalid: 11010,
   refreshRejected: 11011,
-  accountDisabled: 11012
+  accountDisabled: 11012,
+  reauthFailed: 11026
 } as const;
 
 export const AUTH_ERROR_MESSAGES = {
   [AUTH_ERROR_CODES.tokenInvalid]: '登录已失效，请重新登录',
   [AUTH_ERROR_CODES.refreshRejected]: '刷新令牌无效或已过期',
-  [AUTH_ERROR_CODES.accountDisabled]: '账号已停用'
+  [AUTH_ERROR_CODES.accountDisabled]: '账号已停用',
+  [AUTH_ERROR_CODES.reauthFailed]: '密码错误'
 } as const;
 
 const LOCK_ATTEMPTS = 10;
@@ -56,7 +61,8 @@ export class AuthSessionService {
     private readonly jwtService: JwtService,
     private readonly audit: SecurityAuditService,
     @InjectRepository(IamSession) private readonly repository: Repository<IamSession>,
-    @InjectDataSource() private readonly dataSource: DataSource
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly loginProtection: LoginProtectionService
   ) {}
 
   async issue(userId: string, context: { req: Request; res?: Response; methods: string[] }): Promise<IssuedTokens> {
@@ -82,7 +88,8 @@ export class AuthSessionService {
       previousValidUntil: 0,
       idleExpiresAt: now + idleSeconds * 1000,
       absoluteExpiresAt: now + Math.max(this.policy.absolute[kind], idleSeconds) * 1000,
-      mustChangePassword: flags.mustChangePassword
+      mustChangePassword: flags.mustChangePassword,
+      authenticatedAt: context.methods.includes('password') ? now : 0
     };
     await this.store.save(session);
     try {
@@ -95,6 +102,7 @@ export class AuthSessionService {
         ip: clientAddress(req),
         userAgent: this.userAgent(req),
         mustChangePassword: flags.mustChangePassword,
+        authenticatedAt: context.methods.includes('password') ? new Date(now) : null,
         lastRefreshedAt: new Date(now),
         idleExpiresAt: new Date(session.idleExpiresAt),
         absoluteExpiresAt: new Date(session.absoluteExpiresAt),
@@ -152,7 +160,8 @@ export class AuthSessionService {
       id: payload.sub,
       sessionId: payload.sid,
       authMode: payload.am ?? 'bearer',
-      mustChangePassword: session.mustChangePassword === true
+      mustChangePassword: session.mustChangePassword === true,
+      authenticatedAt: session.authenticatedAt ?? 0
     };
   }
 
@@ -313,6 +322,40 @@ export class AuthSessionService {
     }
     await this.repository.update({ id: currentSessionId }, { mustChangePassword: false });
     await this.revokeAll(userId, 'password_changed', undefined, currentSessionId);
+  }
+
+  async reauthenticate(user: RequestUser, password: string, context: SessionContext = {}): Promise<void> {
+    const account = await this.dataSource.getRepository(User).findOne({ where: { id: user.id }, relations: { password: true } });
+    if (!account?.password?.password) {
+      throw new BadRequestException({ message: '当前账号未设置密码，无法验证身份' });
+    }
+    const attempt = loginAttemptFrom(context.req, account.username);
+    if (!(await verifyPassword(account.password.password, password))) {
+      await this.loginProtection.recordFailure(attempt, 'wrong password', context.req);
+      await this.audit.record(context.req, {
+        action: AuditActions.reauthFailure,
+        result: 'failure',
+        userId: user.id,
+        sessionId: user.sessionId,
+        reason: 'wrong password'
+      });
+      throw new BadRequestException({ message: AUTH_ERROR_MESSAGES[AUTH_ERROR_CODES.reauthFailed], code: AUTH_ERROR_CODES.reauthFailed });
+    }
+    await this.loginProtection.recordSuccess(account.username);
+    const session = await this.store.get(user.sessionId);
+    if (!session || session.revoked) {
+      throw this.authError(AUTH_ERROR_CODES.tokenInvalid);
+    }
+    const now = Date.now();
+    session.authenticatedAt = now;
+    await this.store.save(session);
+    await this.repository.update({ id: user.sessionId }, { authenticatedAt: new Date(now) });
+    await this.audit.record(context.req, {
+      action: AuditActions.reauthSuccess,
+      result: 'success',
+      userId: user.id,
+      sessionId: user.sessionId
+    });
   }
 
   async accountFlags(userId: string): Promise<{ kind: AccountKind; mustChangePassword: boolean }> {

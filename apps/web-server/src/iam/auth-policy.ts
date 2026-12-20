@@ -25,6 +25,8 @@ export interface AuthPolicy {
   strictPermissions: boolean;
   permissionCacheSeconds: number;
   timeZone: string;
+  highRiskRequired: boolean;
+  highRiskWindowSeconds: number;
 }
 
 const DAY = 24 * 60 * 60;
@@ -72,6 +74,8 @@ export function loadAuthPolicy(env: Record<string, string | undefined> = process
     },
     strictPermissions: (env.LWS_AUTH_STRICT_PERMISSIONS ?? '1') === '1',
     permissionCacheSeconds: seconds(env, 'LWS_AUTH_PERMISSION_CACHE_SECONDS', 60),
-    timeZone: env.LWS_AUTH_TIMEZONE || 'Asia/Shanghai'
+    timeZone: env.LWS_AUTH_TIMEZONE || 'Asia/Shanghai',
+    highRiskRequired: (env.LWS_AUTH_HIGH_RISK_REQUIRED ?? '1') === '1',
+    highRiskWindowSeconds: seconds(env, 'LWS_AUTH_HIGH_RISK_WINDOW_SECONDS', 5 * 60)
   };
 }

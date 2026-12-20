@@ -4,6 +4,7 @@ import type { Mock } from 'vitest';
 import { AuthorizationError, HttpError, InterfaceError } from './error-definition';
 import { businessErrorOf, installHttpAuth } from './http-auth';
 import { authExpiresAt, clearAuth, csrfToken, refreshSession } from './auth-session';
+import { requestReauth } from './step-up';
 
 vi.mock('./auth-session', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./auth-session')>()),
@@ -11,6 +12,11 @@ vi.mock('./auth-session', async (importOriginal) => ({
   clearAuth: vi.fn(),
   csrfToken: vi.fn(),
   refreshSession: vi.fn()
+}));
+
+vi.mock('./step-up', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./step-up')>()),
+  requestReauth: vi.fn()
 }));
 
 type Reply = { status: number; data?: unknown };
@@ -44,6 +50,7 @@ describe('installHttpAuth', () => {
     vi.mocked(clearAuth).mockReset();
     vi.mocked(csrfToken).mockReturnValue(undefined);
     vi.mocked(refreshSession).mockReset();
+    vi.mocked(requestReauth).mockReset();
   });
 
   const setup = (handler: Handler) => {
@@ -143,6 +150,40 @@ describe('installHttpAuth', () => {
     await expect(created.get('/api/session/user')).rejects.toBeInstanceOf(AuthorizationError);
     expect(calls()).toBe(2);
     expect(refreshSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the password again when a high-risk request is refused and retries it once it was verified', async () => {
+    vi.mocked(csrfToken).mockReturnValue('csrf-1');
+    vi.mocked(requestReauth).mockResolvedValue(true);
+    const { instance: created, seen, calls } = setup((_config, call) =>
+      call === 1 ? { status: 403, data: { code: 11025, message: '请先验证身份' } } : ok({ code: 200, data: null })
+    );
+
+    await expect(created.delete('/api/users/u2')).resolves.toMatchObject({ data: { code: 200, data: null } });
+
+    expect(calls()).toBe(2);
+    expect(requestReauth).toHaveBeenCalledTimes(1);
+    expect(seen[1].headers.get('x-csrf-token')).toBe('csrf-1');
+    expect(seen[1].url).toBe('/api/users/u2');
+  });
+
+  it('gives up with the server message when the password was not verified', async () => {
+    vi.mocked(requestReauth).mockResolvedValue(false);
+    const { instance: created, calls } = setup(() => ({ status: 403, data: { code: 11025, message: '请先验证身份' } }));
+
+    await expect(created.delete('/api/users/u2')).rejects.toMatchObject({ message: '请先验证身份', code: 11025 });
+
+    expect(calls()).toBe(1);
+  });
+
+  it('never asks for the password twice for the same request', async () => {
+    vi.mocked(requestReauth).mockResolvedValue(true);
+    const { instance: created, calls } = setup(() => ({ status: 403, data: { code: 11025, message: '请先验证身份' } }));
+
+    await expect(created.delete('/api/users/u2')).rejects.toMatchObject({ code: 11025 });
+
+    expect(requestReauth).toHaveBeenCalledTimes(1);
+    expect(calls()).toBe(2);
   });
 
   it('turns a rejected login into an authorization error without touching the session', async () => {

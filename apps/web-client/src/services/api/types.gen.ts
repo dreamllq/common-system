@@ -17,6 +17,18 @@ export type RouteEntryResult = {
     handler: string;
     declaration: 'public' | 'permission' | 'authenticated-only' | 'undeclared';
     permissions: Array<string>;
+    /**
+     * 该路由是否按角色的数据范围过滤数据或校验归属
+     */
+    dataScoped: boolean;
+    /**
+     * 高风险操作：需要最近验证过密码
+     */
+    highRisk: boolean;
+    /**
+     * 响应里的敏感字段按权限脱敏
+     */
+    masksSensitiveFields: boolean;
 };
 
 export type RouteInventoryList = {
@@ -137,6 +149,106 @@ export type AuthzPermissionCatalogueResponse = {
     data: Array<Resource>;
 };
 
+export type Department = {
+    /**
+     * 部门id
+     */
+    id: string;
+    /**
+     * 部门名称
+     */
+    name: string;
+    /**
+     * 同级排序，小的在前
+     */
+    sort: number;
+    /**
+     * 所属行政区划代码，用于按区域划分数据范围
+     */
+    areaCode?: string;
+    /**
+     * 是否启用；停用后不能再把成员或下级部门归入其中
+     */
+    isActive: boolean;
+    /**
+     * 上级部门，根部门为空
+     */
+    parent?: Department;
+    /**
+     * 下级部门
+     */
+    children: Array<Department>;
+    /**
+     * 成员数，仅部门树接口返回
+     */
+    memberCount?: number;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate: string;
+};
+
+export type DepartmentGetTreeResponse = {
+    code: number;
+    data: Array<Department>;
+};
+
+export type DepartmentGetAllResponse = {
+    code: number;
+    data: Array<Department>;
+};
+
+export type DepartmentGetResponse = {
+    code: number;
+    data: Department;
+};
+
+export type DepartmentCreateDto = {
+    /**
+     * 部门名称
+     */
+    name: string;
+    /**
+     * 上级部门id，缺省为根部门
+     */
+    parentId?: string;
+    /**
+     * 同级排序，小的在前，缺省 0
+     */
+    sort?: number;
+    /**
+     * 行政区划代码
+     */
+    areaCode?: string;
+};
+
+export type DepartmentUpdateDto = {
+    /**
+     * 部门名称
+     */
+    name?: string;
+    /**
+     * 上级部门id，传 null 移到根级
+     */
+    parentId?: string | null;
+    /**
+     * 同级排序，小的在前
+     */
+    sort?: number;
+    /**
+     * 行政区划代码，传 null 清除
+     */
+    areaCode?: string | null;
+    /**
+     * 是否启用；停用后不能再把成员或下级部门归入其中
+     */
+    isActive?: boolean;
+};
+
 export type AuthVerifyResponse = {
     code: number;
     data: boolean;
@@ -151,6 +263,13 @@ export type AuthChangePasswordDto = {
      * 新密码，须满足口令策略且不能是最近用过的
      */
     newPassword: string;
+};
+
+export type AuthReauthDto = {
+    /**
+     * 当前账号的密码
+     */
+    password: string;
 };
 
 export type AuthRefreshDto = {
@@ -209,49 +328,6 @@ export type LoginByWeixinDto = {
 
 export type LoginByCodeDto = {
     code: string;
-};
-
-export type Department = {
-    /**
-     * 部门id
-     */
-    id: string;
-    /**
-     * 部门名称
-     */
-    name: string;
-    /**
-     * 同级排序，小的在前
-     */
-    sort: number;
-    /**
-     * 所属行政区划代码，用于按区域划分数据范围
-     */
-    areaCode?: string;
-    /**
-     * 是否启用；停用后不能再把成员或下级部门归入其中
-     */
-    isActive: boolean;
-    /**
-     * 上级部门，根部门为空
-     */
-    parent?: Department;
-    /**
-     * 下级部门
-     */
-    children: Array<Department>;
-    /**
-     * 成员数，仅部门树接口返回
-     */
-    memberCount?: number;
-    /**
-     * 创建时间
-     */
-    createDate: string;
-    /**
-     * 更新时间
-     */
-    updateDate: string;
 };
 
 export type Password = {
@@ -779,63 +855,6 @@ export type UpdateResourceDto = {
      * 资源描述
      */
     desc: string;
-};
-
-export type DepartmentGetTreeResponse = {
-    code: number;
-    data: Array<Department>;
-};
-
-export type DepartmentGetAllResponse = {
-    code: number;
-    data: Array<Department>;
-};
-
-export type DepartmentGetResponse = {
-    code: number;
-    data: Department;
-};
-
-export type DepartmentCreateDto = {
-    /**
-     * 部门名称
-     */
-    name: string;
-    /**
-     * 上级部门id，缺省为根部门
-     */
-    parentId?: string;
-    /**
-     * 同级排序，小的在前，缺省 0
-     */
-    sort?: number;
-    /**
-     * 行政区划代码
-     */
-    areaCode?: string;
-};
-
-export type DepartmentUpdateDto = {
-    /**
-     * 部门名称
-     */
-    name?: string;
-    /**
-     * 上级部门id，传 null 移到根级
-     */
-    parentId?: string | null;
-    /**
-     * 同级排序，小的在前
-     */
-    sort?: number;
-    /**
-     * 行政区划代码，传 null 清除
-     */
-    areaCode?: string | null;
-    /**
-     * 是否启用；停用后不能再把成员或下级部门归入其中
-     */
-    isActive?: boolean;
 };
 
 export type WeixinPlatformUserPaginatePage = {
@@ -3539,6 +3558,90 @@ export type InvalidatePermissionCacheResponses = {
 
 export type InvalidatePermissionCacheResponse = InvalidatePermissionCacheResponses[keyof InvalidatePermissionCacheResponses];
 
+export type GetTreeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/department/tree';
+};
+
+export type GetTreeResponses = {
+    200: DepartmentGetTreeResponse;
+};
+
+export type GetTreeResponse = GetTreeResponses[keyof GetTreeResponses];
+
+export type GetAllData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/department';
+};
+
+export type GetAllResponses = {
+    200: DepartmentGetAllResponse;
+};
+
+export type GetAllResponse = GetAllResponses[keyof GetAllResponses];
+
+export type CreateData = {
+    body: DepartmentCreateDto;
+    path?: never;
+    query?: never;
+    url: '/api/department';
+};
+
+export type CreateResponses = {
+    200: DepartmentGetResponse;
+};
+
+export type CreateResponse = CreateResponses[keyof CreateResponses];
+
+export type RemoveData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type RemoveResponses = {
+    200: SuccessResult;
+};
+
+export type RemoveResponse = RemoveResponses[keyof RemoveResponses];
+
+export type GetData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type GetResponses = {
+    200: DepartmentGetResponse;
+};
+
+export type GetResponse = GetResponses[keyof GetResponses];
+
+export type UpdateData = {
+    body: DepartmentUpdateDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type UpdateResponses = {
+    200: DepartmentGetResponse;
+};
+
+export type UpdateResponse = UpdateResponses[keyof UpdateResponses];
+
 export type VerifyData = {
     body?: never;
     path?: never;
@@ -3577,6 +3680,19 @@ export type ChangePasswordResponses = {
 };
 
 export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
+export type ReauthData = {
+    body: AuthReauthDto;
+    path?: never;
+    query?: never;
+    url: '/api/auth/reauth';
+};
+
+export type ReauthResponses = {
+    200: SuccessResult;
+};
+
+export type ReauthResponse = ReauthResponses[keyof ReauthResponses];
 
 export type RefreshData = {
     body: AuthRefreshDto;
@@ -3667,31 +3783,31 @@ export type GenerateLoginCodeResponses = {
     200: unknown;
 };
 
-export type GetAllData = {
+export type GetAll2Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/users';
 };
 
-export type GetAllResponses = {
+export type GetAll2Responses = {
     200: UserGetAllSuccessResponse;
 };
 
-export type GetAllResponse = GetAllResponses[keyof GetAllResponses];
+export type GetAll2Response = GetAll2Responses[keyof GetAll2Responses];
 
-export type CreateData = {
+export type Create2Data = {
     body: CreateUsersDto;
     path?: never;
     query?: never;
     url: '/api/users';
 };
 
-export type CreateResponses = {
+export type Create2Responses = {
     200: InsertSuccessResult;
 };
 
-export type CreateResponse = CreateResponses[keyof CreateResponses];
+export type Create2Response = Create2Responses[keyof Create2Responses];
 
 export type PaginateData = {
     body?: never;
@@ -3717,7 +3833,7 @@ export type PaginateResponses = {
 
 export type PaginateResponse = PaginateResponses[keyof PaginateResponses];
 
-export type RemoveData = {
+export type Remove2Data = {
     body?: never;
     path: {
         id: unknown;
@@ -3726,13 +3842,13 @@ export type RemoveData = {
     url: '/api/users/{id}';
 };
 
-export type RemoveResponses = {
+export type Remove2Responses = {
     200: DeleteSuccessResult;
 };
 
-export type RemoveResponse = RemoveResponses[keyof RemoveResponses];
+export type Remove2Response = Remove2Responses[keyof Remove2Responses];
 
-export type GetData = {
+export type Get2Data = {
     body?: never;
     path: {
         id: unknown;
@@ -3741,13 +3857,13 @@ export type GetData = {
     url: '/api/users/{id}';
 };
 
-export type GetResponses = {
+export type Get2Responses = {
     200: UserGetSuccessResponse;
 };
 
-export type GetResponse = GetResponses[keyof GetResponses];
+export type Get2Response = Get2Responses[keyof Get2Responses];
 
-export type UpdateData = {
+export type Update2Data = {
     body: UserUpdateDto;
     path: {
         id: unknown;
@@ -3756,11 +3872,11 @@ export type UpdateData = {
     url: '/api/users/{id}';
 };
 
-export type UpdateResponses = {
+export type Update2Responses = {
     200: UpdateSuccessResult;
 };
 
-export type UpdateResponse = UpdateResponses[keyof UpdateResponses];
+export type Update2Response = Update2Responses[keyof Update2Responses];
 
 export type ResetPasswordData = {
     body: UserResetPasswordDto;
@@ -3829,31 +3945,31 @@ export type BindUsernameSessionResponses = {
 
 export type BindUsernameSessionResponse = BindUsernameSessionResponses[keyof BindUsernameSessionResponses];
 
-export type GetAll2Data = {
+export type GetAll3Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/roles';
 };
 
-export type GetAll2Responses = {
+export type GetAll3Responses = {
     200: RoleGetAllSuccessResponse;
 };
 
-export type GetAll2Response = GetAll2Responses[keyof GetAll2Responses];
+export type GetAll3Response = GetAll3Responses[keyof GetAll3Responses];
 
-export type Create2Data = {
+export type Create3Data = {
     body: CreateRolesDto;
     path?: never;
     query?: never;
     url: '/api/roles';
 };
 
-export type Create2Responses = {
+export type Create3Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create2Response = Create2Responses[keyof Create2Responses];
+export type Create3Response = Create3Responses[keyof Create3Responses];
 
 export type Paginate2Data = {
     body?: never;
@@ -3875,7 +3991,7 @@ export type Paginate2Responses = {
 
 export type Paginate2Response = Paginate2Responses[keyof Paginate2Responses];
 
-export type Remove2Data = {
+export type Remove3Data = {
     body?: never;
     path: {
         id: unknown;
@@ -3884,13 +4000,13 @@ export type Remove2Data = {
     url: '/api/roles/{id}';
 };
 
-export type Remove2Responses = {
+export type Remove3Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove2Response = Remove2Responses[keyof Remove2Responses];
+export type Remove3Response = Remove3Responses[keyof Remove3Responses];
 
-export type Get2Data = {
+export type Get3Data = {
     body?: never;
     path: {
         id: unknown;
@@ -3899,13 +4015,13 @@ export type Get2Data = {
     url: '/api/roles/{id}';
 };
 
-export type Get2Responses = {
+export type Get3Responses = {
     200: RoleGetSuccessResponse;
 };
 
-export type Get2Response = Get2Responses[keyof Get2Responses];
+export type Get3Response = Get3Responses[keyof Get3Responses];
 
-export type Update2Data = {
+export type Update3Data = {
     body: UpdateRoleDto;
     path: {
         id: unknown;
@@ -3914,37 +4030,37 @@ export type Update2Data = {
     url: '/api/roles/{id}';
 };
 
-export type Update2Responses = {
+export type Update3Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update2Response = Update2Responses[keyof Update2Responses];
+export type Update3Response = Update3Responses[keyof Update3Responses];
 
-export type GetAll3Data = {
+export type GetAll4Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/resources';
 };
 
-export type GetAll3Responses = {
+export type GetAll4Responses = {
     200: ResourceGetAllSuccessResult;
 };
 
-export type GetAll3Response = GetAll3Responses[keyof GetAll3Responses];
+export type GetAll4Response = GetAll4Responses[keyof GetAll4Responses];
 
-export type Create3Data = {
+export type Create4Data = {
     body: CreateResourceDto;
     path?: never;
     query?: never;
     url: '/api/resources';
 };
 
-export type Create3Responses = {
+export type Create4Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create3Response = Create3Responses[keyof Create3Responses];
+export type Create4Response = Create4Responses[keyof Create4Responses];
 
 export type Paginate3Data = {
     body?: never;
@@ -3966,7 +4082,7 @@ export type Paginate3Responses = {
 
 export type Paginate3Response = Paginate3Responses[keyof Paginate3Responses];
 
-export type Remove3Data = {
+export type Remove4Data = {
     body?: never;
     path: {
         /**
@@ -3978,13 +4094,13 @@ export type Remove3Data = {
     url: '/api/resources/{id}';
 };
 
-export type Remove3Responses = {
+export type Remove4Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove3Response = Remove3Responses[keyof Remove3Responses];
+export type Remove4Response = Remove4Responses[keyof Remove4Responses];
 
-export type Get3Data = {
+export type Get4Data = {
     body?: never;
     path: {
         /**
@@ -3996,13 +4112,13 @@ export type Get3Data = {
     url: '/api/resources/{id}';
 };
 
-export type Get3Responses = {
+export type Get4Responses = {
     200: ResourceGetSuccessResult;
 };
 
-export type Get3Response = Get3Responses[keyof Get3Responses];
+export type Get4Response = Get4Responses[keyof Get4Responses];
 
-export type Update3Data = {
+export type Update4Data = {
     body: UpdateResourceDto;
     path: {
         /**
@@ -4014,92 +4130,8 @@ export type Update3Data = {
     url: '/api/resources/{id}';
 };
 
-export type Update3Responses = {
-    200: UpdateSuccessResult;
-};
-
-export type Update3Response = Update3Responses[keyof Update3Responses];
-
-export type GetTreeData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/department/tree';
-};
-
-export type GetTreeResponses = {
-    200: DepartmentGetTreeResponse;
-};
-
-export type GetTreeResponse = GetTreeResponses[keyof GetTreeResponses];
-
-export type GetAll4Data = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/department';
-};
-
-export type GetAll4Responses = {
-    200: DepartmentGetAllResponse;
-};
-
-export type GetAll4Response = GetAll4Responses[keyof GetAll4Responses];
-
-export type Create4Data = {
-    body: DepartmentCreateDto;
-    path?: never;
-    query?: never;
-    url: '/api/department';
-};
-
-export type Create4Responses = {
-    200: DepartmentGetResponse;
-};
-
-export type Create4Response = Create4Responses[keyof Create4Responses];
-
-export type Remove4Data = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/department/{id}';
-};
-
-export type Remove4Responses = {
-    200: SuccessResult;
-};
-
-export type Remove4Response = Remove4Responses[keyof Remove4Responses];
-
-export type Get4Data = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/department/{id}';
-};
-
-export type Get4Responses = {
-    200: DepartmentGetResponse;
-};
-
-export type Get4Response = Get4Responses[keyof Get4Responses];
-
-export type Update4Data = {
-    body: DepartmentUpdateDto;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/department/{id}';
-};
-
 export type Update4Responses = {
-    200: DepartmentGetResponse;
+    200: UpdateSuccessResult;
 };
 
 export type Update4Response = Update4Responses[keyof Update4Responses];

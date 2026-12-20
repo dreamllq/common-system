@@ -55,6 +55,12 @@ export class RouteEntryResult {
     description: '该路由是否按角色的数据范围过滤数据或校验归属',
   })
   dataScoped: boolean;
+
+  @ApiProperty({ description: '高风险操作：需要最近验证过密码' })
+  highRisk: boolean;
+
+  @ApiProperty({ description: '响应里的敏感字段按权限脱敏' })
+  masksSensitiveFields: boolean;
 }
 
 export const API_PREFIX = 'api';

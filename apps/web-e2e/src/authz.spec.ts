@@ -27,6 +27,8 @@ const denied = async (response: Awaited<ReturnType<typeof request.newContext.pro
   expect(await response.json()).toMatchObject({ code, message: code === 11016 ? '没有访问权限' : '接口未登记访问权限' });
 };
 
+const FIELD_PERMISSIONS = ['sensitive_mobile'];
+
 test.use({ storageState: authStateFile });
 
 test.describe('@smoke', () => {
@@ -62,10 +64,11 @@ test.describe('@smoke', () => {
     const headers = await csrfHeaders(admin);
     const inventory = (await (await admin.get('/api/authz/routes')).json()).data as { list: RouteEntry[] };
     const declared = [...new Set(inventory.list.flatMap(entry => entry.permissions))];
+    const declaredInCode = [...new Set([...declared, ...FIELD_PERMISSIONS])];
 
     const catalogue = (await (await admin.get('/api/authz/permissions')).json()).data as ResourceRow[];
     expect(declared.length).toBeGreaterThan(10);
-    for (const key of declared) {
+    for (const key of declaredInCode) {
       const row = catalogue.find(item => item.key === key);
       expect(row, key).toBeDefined();
       expect(row, key).toMatchObject({ source: 'code', module: key.slice(0, key.indexOf('_')) });
@@ -75,7 +78,7 @@ test.describe('@smoke', () => {
 
     const sync = await admin.post('/api/authz/permissions/sync', { headers });
     expect(sync.status()).toBe(200);
-    expect((await sync.json()).data).toEqual({ declared: declared.length, added: 0, stale: 0 });
+    expect((await sync.json()).data).toEqual({ declared: declaredInCode.length, added: 0, stale: 0 });
 
     const stamp = Date.now();
     const created = await admin.post('/api/resources', { headers, data: { key: `e2e_manual_${stamp}`, name: `e2e-manual-${stamp}`, desc: '' } });

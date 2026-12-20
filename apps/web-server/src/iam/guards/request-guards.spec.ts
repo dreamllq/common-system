@@ -1,17 +1,28 @@
 import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ExemptFromPasswordChange } from 'src/common/decorators/exempt-from-password-change.decorator';
+import { HighRisk } from 'src/common/decorators/high-risk.decorator';
 import { Public } from 'src/common/decorators/public.decorator';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { AUTH_ERROR_CODES, AuthSessionService } from '../session/auth-session.service';
-import { ActiveUserGuard, CSRF_ERROR_CODE, CsrfGuard, PASSWORD_CHANGE_REQUIRED_CODE, PasswordChangeGuard, type AuthenticatedRequest } from './request-guards';
+import { loadAuthPolicy } from '../auth-policy';
+import { ActiveUserGuard, CSRF_ERROR_CODE, CsrfGuard, PASSWORD_CHANGE_REQUIRED_CODE,
+  PasswordChangeGuard,
+  STEP_UP_REQUIRED_CODE,
+  StepUpGuard,
+  isFreshlyAuthenticated,
+  type AuthenticatedRequest } from './request-guards';
 
 const csrf = 'a'.repeat(32);
 
 function createContext(request: Partial<AuthenticatedRequest>) {
   return { switchToHttp: () => ({ getRequest: () => request }) } as unknown as ExecutionContext;
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('ActiveUserGuard', () => {
   let authSessionService: { assertAccountActive: Mock; authError: Mock };
@@ -162,5 +173,80 @@ describe('PasswordChangeGuard', () => {
     await expect(guard.canActivate(contextFor(Routes.prototype.exempt, Routes, request))).resolves.toBe(true);
     await expect(guard.canActivate(contextFor(ExemptRoutes.prototype.self, ExemptRoutes, request))).resolves.toBe(true);
     expect(audit.record).not.toHaveBeenCalled();
+  });
+});
+
+@HighRisk()
+class RiskyRoutes {
+  change() {}
+}
+
+class MixedRoutes {
+  ordinary() {}
+
+  @HighRisk()
+  remove() {}
+}
+
+describe('StepUpGuard', () => {
+  const contextFor = (handler: () => unknown, klass: new () => unknown, request: Partial<AuthenticatedRequest>) =>
+    ({
+      switchToHttp: () => ({ getRequest: () => request }),
+      getHandler: () => handler,
+      getClass: () => klass
+    }) as unknown as ExecutionContext;
+
+  let audit: { record: Mock };
+  let guard: StepUpGuard;
+
+  const account = (authenticatedAt?: number) =>
+    ({ user: { id: 'u1', sessionId: 's1', authMode: 'bearer' as const, mustChangePassword: false, authenticatedAt }, method: 'DELETE', path: '/api/users/u2' });
+
+  beforeEach(() => {
+    audit = { record: vi.fn(async () => undefined) };
+    guard = new StepUpGuard(new Reflector(), audit as any, loadAuthPolicy({ NODE_ENV: 'test', LWS_AUTH_HIGH_RISK_WINDOW_SECONDS: '300' }));
+  });
+
+  it('judges a verification as fresh only inside the window and never without one', () => {
+    expect(isFreshlyAuthenticated({ authenticatedAt: 1000 } as never, 300, 1000 + 299_999)).toBe(true);
+    expect(isFreshlyAuthenticated({ authenticatedAt: 1000 } as never, 300, 1000 + 300_001)).toBe(false);
+    expect(isFreshlyAuthenticated({ authenticatedAt: 0 } as never, 300, 5000)).toBe(false);
+    expect(isFreshlyAuthenticated({} as never, 300, 5000)).toBe(false);
+  });
+
+  it('ignores routes that are not marked, even without a fresh verification', async () => {
+    await expect(guard.canActivate(contextFor(MixedRoutes.prototype.ordinary, MixedRoutes, account(0)))).resolves.toBe(true);
+    expect(audit.record).not.toHaveBeenCalled();
+  });
+
+  it('lets a high-risk route through right after the password was verified', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(1_000_000);
+    try {
+      await expect(guard.canActivate(contextFor(MixedRoutes.prototype.remove, MixedRoutes, account(1_000_000 - 60_000)))).resolves.toBe(true);
+      await expect(guard.canActivate(contextFor(RiskyRoutes.prototype.change, RiskyRoutes, account(1_000_000 - 300_000)))).resolves.toBe(true);
+      await expect(guard.canActivate(contextFor(RiskyRoutes.prototype.change, RiskyRoutes, account(1_000_000 - 300_001)))).rejects.toMatchObject({ status: 403 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('holds the request back with a dedicated code until the password is verified again', async () => {
+    const request = account(0);
+
+    const error = await guard.canActivate(contextFor(MixedRoutes.prototype.remove, MixedRoutes, request as AuthenticatedRequest)).catch(e => e);
+
+    expect(error.getStatus()).toBe(403);
+    expect(error.getResponse()).toEqual({ message: '请先验证身份', code: STEP_UP_REQUIRED_CODE });
+    expect(audit.record).toHaveBeenCalledWith(
+      request,
+      expect.objectContaining({ action: 'access.denied', result: 'denied', userId: 'u1', sessionId: 's1', reason: 'step-up required', target: 'DELETE /api/users/u2' })
+    );
+  });
+
+  it('is switched off by policy', async () => {
+    const relaxed = new StepUpGuard(new Reflector(), audit as any, loadAuthPolicy({ LWS_AUTH_HIGH_RISK_REQUIRED: '0' }));
+
+    await expect(relaxed.canActivate(contextFor(MixedRoutes.prototype.remove, MixedRoutes, account(0)))).resolves.toBe(true);
   });
 });

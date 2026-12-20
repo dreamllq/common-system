@@ -23,6 +23,7 @@
     </template>
   </pro-layout>
   <biz-change-password-dialog />
+  <biz-reauth-dialog />
 </template>
 
 <script setup lang="ts">
@@ -39,6 +40,7 @@ import { AuthService } from '@/services/api';
 import { toLogin } from '@/services/session';
 import { cloneDeep } from 'lodash';
 import BizChangePasswordDialog from '@/views/components/common/change-password-dialog.vue';
+import BizReauthDialog from '@/views/components/common/reauth-dialog.vue';
 import { openPasswordChange } from '@/services/password-change';
 
 const router = useRouter();

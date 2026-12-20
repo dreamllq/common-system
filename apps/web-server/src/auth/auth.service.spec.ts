@@ -16,7 +16,7 @@ vi.mock('src/common/password-hash', () => ({
 
 describe('AuthService', () => {
   let usersService: Record<string, Mock>;
-  let authSessionService: { issue: Mock; verifyAccessToken: Mock; verifyPayload: Mock; logout: Mock; refresh: Mock; passwordChanged: Mock };
+  let authSessionService: { issue: Mock; verifyAccessToken: Mock; verifyPayload: Mock; logout: Mock; refresh: Mock; passwordChanged: Mock; reauthenticate: Mock };
   let loginProtection: { assertAllowed: Mock; recordFailure: Mock; recordSuccess: Mock };
   let smsService: { checkValidCode: Mock };
   let cacheService: { set: Mock; get: Mock; del: Mock };
@@ -41,7 +41,8 @@ describe('AuthService', () => {
       verifyPayload: vi.fn(),
       logout: vi.fn(),
       refresh: vi.fn(),
-      passwordChanged: vi.fn()
+      passwordChanged: vi.fn(),
+      reauthenticate: vi.fn()
     };
     loginProtection = {
       assertAllowed: vi.fn(),
@@ -315,6 +316,16 @@ describe('AuthService', () => {
 
       await expect(service.refresh(context, 'refresh-1')).resolves.toEqual(issued);
       expect(authSessionService.refresh).toHaveBeenCalledWith({ ...context, refreshToken: 'refresh-1' });
+    });
+  });
+
+  describe('reauthenticate', () => {
+    it('hands the password to the session service for the current session', async () => {
+      const user = { id: 'u1', sessionId: 's1', authMode: 'cookie' as const };
+
+      await service.reauthenticate(user, 'secret', context);
+
+      expect(authSessionService.reauthenticate).toHaveBeenCalledWith(user, 'secret', context);
     });
   });
 

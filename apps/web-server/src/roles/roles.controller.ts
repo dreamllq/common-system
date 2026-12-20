@@ -11,6 +11,7 @@ import { RoleGetSuccessResponse } from './responses/get.res';
 import { RolesPaginateSuccessResponse } from './responses/paginate.res';
 import { Role } from './role.entity';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
+import { HighRisk } from 'src/common/decorators/high-risk.decorator';
 import { RolesService } from './roles.service';
 
 @ApiTags('roles')
@@ -62,6 +63,7 @@ export class RolesController {
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: DeleteSuccessResult })
   @RequirePermissions('roles_delete')
+  @HighRisk()
   @Delete(':id')
   remove(@Param('id') id) {
     return this.rolesService.remove(id);
@@ -86,6 +88,7 @@ export class RolesController {
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: UpdateSuccessResult })
   @RequirePermissions('roles_update')
+  @HighRisk()
   @Put(':id')
   update(@Param('id') id, @Body() updateRoleDto: UpdateRoleDto) {
     return this.rolesService.update(id, updateRoleDto);

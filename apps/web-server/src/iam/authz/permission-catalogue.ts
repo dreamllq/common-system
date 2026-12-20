@@ -25,6 +25,7 @@ export const PERMISSIONS: PermissionDefinition[] = [
   { key: 'weixin_write', name: '微信应用-修改' },
   { key: 'weixin_delete', name: '微信应用-删除' },
   { key: 'audit_read', name: '安全审计-查询' },
+  { key: 'sensitive_mobile', name: '敏感字段-手机号明文' },
   { key: 'file_read', name: '文件-查询' },
   { key: 'file_write', name: '文件-上传' },
   { key: 'fs_read', name: '文件管理-查询' },

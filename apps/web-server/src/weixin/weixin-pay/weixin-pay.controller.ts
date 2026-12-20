@@ -8,6 +8,7 @@ import { WeixinPayUpdateDto } from './dtos/update.dto';
 import { WeixinPayPaginateResponse } from './responses/paginate.res';
 import { WeixinPayPaginateDto } from './dtos/paginate.dto';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
+import { HighRisk } from 'src/common/decorators/high-risk.decorator';
 import { WeixinPayGetResponse } from './responses/get.res';
 
 @ApiTags('weixinPay')
@@ -22,6 +23,7 @@ export class WeixinPayController {
   })
   @ApiOkResponse({ type: SuccessResult })
   @RequirePermissions('weixin_write')
+  @HighRisk()
   @Post()
   create(@Body() dto: WeixinPayCreateDto) {
     return this.weixinPayService.create(dto);
@@ -34,6 +36,7 @@ export class WeixinPayController {
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
   @RequirePermissions('weixin_delete')
+  @HighRisk()
   @Delete(':id')
   remove(@Param('id') id) {
     return this.weixinPayService.remove(id);
@@ -46,6 +49,7 @@ export class WeixinPayController {
   @ApiParam({ name: 'id' })
   @ApiOkResponse({ type: SuccessResult })
   @RequirePermissions('weixin_write')
+  @HighRisk()
   @Put(':id')
   update(@Param('id') id, @Body() dto: WeixinPayUpdateDto) {
     return this.weixinPayService.update(id, dto);

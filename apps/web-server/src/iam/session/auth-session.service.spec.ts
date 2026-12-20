@@ -1,4 +1,13 @@
 import { JwtService } from '@nestjs/jwt';
+import { verifyPassword } from 'src/common/password-hash';
+
+vi.mock('src/common/password-hash', () => ({
+  hashPassword: vi.fn(),
+  verifyPassword: vi.fn(),
+  needsRehash: vi.fn(),
+  isArgon2Hash: vi.fn(),
+  sha256Hex: vi.fn()
+}));
 import { HttpException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
@@ -89,6 +98,7 @@ describe('AuthSessionService', () => {
   let repository: { insert: Mock; update: Mock };
   let dataSource: { getRepository: Mock };
   let audit: { record: Mock };
+  let loginProtection: { recordFailure: Mock; recordSuccess: Mock };
   let service: AuthSessionService;
   let userRow: Record<string, unknown> | null;
 
@@ -104,7 +114,8 @@ describe('AuthSessionService', () => {
     userRow = { id: 'u1', isActive: true, isSuper: false, kind: 'staff', mustChangePassword: false };
     dataSource = { getRepository: vi.fn(() => ({ findOne: vi.fn(async () => userRow) })) };
     audit = { record: vi.fn(async () => undefined) };
-    service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any);
+    loginProtection = { recordFailure: vi.fn(async () => ({ locked: false })), recordSuccess: vi.fn() };
+    service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any);
   });
 
   afterEach(() => {
@@ -186,7 +197,7 @@ describe('AuthSessionService', () => {
 
     it('does not mark cookies as secure outside production unless told to', async () => {
       policy = loadAuthPolicy({ NODE_ENV: 'development' });
-      service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any);
+      service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any);
 
       const { res } = await issueCookie();
 
@@ -214,6 +225,19 @@ describe('AuthSessionService', () => {
       await expect(service.verifyAccessToken(access_token)).resolves.toMatchObject({ id: 'u1', mustChangePassword: true });
     });
 
+    it('counts a password login as a fresh verification and other logins as none', async () => {
+      await issueBearer();
+      const passwordSession = await store.get((await store.list('u1'))[0]);
+
+      await issueCookie('u2');
+      const smsSession = await store.get((await store.list('u2'))[0]);
+
+      expect(passwordSession?.authenticatedAt).toBe(START);
+      expect(smsSession?.authenticatedAt).toBe(0);
+      expect(repository.insert.mock.calls[0][0]).toMatchObject({ authenticatedAt: new Date(START) });
+      expect(repository.insert.mock.calls[1][0]).toMatchObject({ authenticatedAt: null });
+    });
+
     it('refuses to open a session for a disabled account', async () => {
       userRow = { ...userRow, isActive: false };
 
@@ -231,6 +255,71 @@ describe('AuthSessionService', () => {
       await expect(issueBearer()).rejects.toThrow('db down');
       expect(await store.list('u1')).toEqual([]);
       expect(await redis.smembers('iam:user-sessions:u1')).toEqual([]);
+    });
+  });
+
+  describe('reauthenticate', () => {
+    const setup = (overrides: Record<string, unknown> = {}) => {
+      dataSource = {
+        getRepository: vi.fn(() => ({
+          findOne: vi.fn(async () => ({ id: 'u1', username: 'bob', password: { password: 'hashed(old)' }, ...overrides }))
+        }))
+      };
+      service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any);
+    };
+
+    it('marks the current session as freshly verified', async () => {
+      (verifyPassword as Mock).mockResolvedValue(true);
+      const { access_token } = await issueBearer();
+      setup();
+      const user = await service.verifyAccessToken(access_token);
+      vi.setSystemTime(START + 20 * 60 * 1000);
+
+      await service.reauthenticate(user, 'old', { req: request() });
+
+      expect(await service.verifyAccessToken(access_token)).toMatchObject({ authenticatedAt: START + 20 * 60 * 1000 });
+      expect(repository.update).toHaveBeenCalledWith({ id: user.sessionId }, { authenticatedAt: new Date(START + 20 * 60 * 1000) });
+      expect(loginProtection.recordFailure).not.toHaveBeenCalled();
+      expect(loginProtection.recordSuccess).toHaveBeenCalledWith('bob');
+      expect(audit.record).toHaveBeenCalledWith(expect.anything(), { action: 'reauth.success', result: 'success', userId: 'u1', sessionId: user.sessionId });
+    });
+
+    it('counts a wrong password towards the login lock and says nothing more than that', async () => {
+      (verifyPassword as Mock).mockResolvedValue(false);
+      const { access_token } = await issueBearer();
+      setup();
+      const user = await service.verifyAccessToken(access_token);
+
+      const error = await service.reauthenticate(user, 'wrong', { req: request() }).catch(e => e);
+
+      expect(error.getStatus()).toBe(400);
+      expect(error.getResponse()).toEqual({ message: '密码错误', code: 11026 });
+      expect(loginProtection.recordFailure).toHaveBeenCalledTimes(1);
+      expect(audit.record).toHaveBeenCalledWith(expect.anything(), { action: 'reauth.failure', result: 'failure', userId: 'u1', sessionId: user.sessionId, reason: 'wrong password' });
+      expect(await service.verifyAccessToken(access_token)).toMatchObject({ authenticatedAt: START });
+    });
+
+    it('tells an account without a password to set one first', async () => {
+      const { access_token } = await issueBearer();
+      setup({ password: null });
+
+      const error = await service.reauthenticate(await service.verifyAccessToken(access_token), 'x').catch(e => e);
+
+      expect(error.getStatus()).toBe(400);
+      expect(error.getResponse()).toEqual({ message: '当前账号未设置密码，无法验证身份' });
+      expect(verifyPassword).not.toHaveBeenCalled();
+    });
+
+    it('refuses to verify a session that was logged out in the meantime', async () => {
+      (verifyPassword as Mock).mockResolvedValue(true);
+      const { access_token, refresh_token } = await issueBearer();
+      setup();
+      const user = await service.verifyAccessToken(access_token);
+      await service.logout(user);
+
+      await expect(service.reauthenticate({ ...user, sessionId: user.sessionId }, 'old')).rejects.toMatchObject({ status: 401 });
+      expect(repository.update).not.toHaveBeenCalledWith({ id: user.sessionId }, expect.anything());
+      void refresh_token;
     });
   });
 
@@ -271,7 +360,8 @@ describe('AuthSessionService', () => {
         id: 'u1',
         sessionId: expect.any(String),
         authMode: 'bearer',
-        mustChangePassword: false
+        mustChangePassword: false,
+        authenticatedAt: START
       });
     });
 
@@ -545,7 +635,7 @@ describe('AuthSessionService', () => {
     const stored = (await store.get(sid)) as StoredSession;
 
     expect(Object.keys(stored).sort()).toEqual(
-      ['absoluteExpiresAt', 'idleExpiresAt', 'idleSeconds', 'mode', 'mustChangePassword', 'previousRefreshTokenHash', 'previousValidUntil', 'refreshTokenHash', 'sid', 'userId'].sort()
+      ['absoluteExpiresAt', 'authenticatedAt', 'idleExpiresAt', 'idleSeconds', 'mode', 'mustChangePassword', 'previousRefreshTokenHash', 'previousValidUntil', 'refreshTokenHash', 'sid', 'userId'].sort()
     );
     expect(stored.sid).toBe(sid);
   });

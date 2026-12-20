@@ -52,6 +52,11 @@ describe('PermissionRegistryService', () => {
   });
 
   describe('synchronize', () => {
+    const row = (key: string) =>
+      repository.insert.mock.calls[0][0].find(
+        (entry: { key: string }) => entry.key === key,
+      );
+
     it('registers declared keys that are unknown with their catalogue name, module and source', async () => {
       inventory.declaredPermissions.mockReturnValue([
         'audit_read',
@@ -60,21 +65,37 @@ describe('PermissionRegistryService', () => {
       rows = [{ key: 'users_read', name: '用户管理-查询', module: 'users' }];
 
       await expect(service.synchronize()).resolves.toEqual({
-        declared: 2,
-        added: 1,
+        declared: 3,
+        added: 2,
         stale: 0,
       });
 
       expect(repository.insert).toHaveBeenCalledTimes(1);
-      expect(repository.insert.mock.calls[0][0]).toEqual([
-        {
-          key: 'audit_read',
-          name: '安全审计-查询',
-          desc: '由代码中的权限声明自动登记',
-          module: 'audit',
-          source: 'code',
-        },
-      ]);
+      expect(row('audit_read')).toEqual({
+        key: 'audit_read',
+        name: '安全审计-查询',
+        desc: '由代码中的权限声明自动登记',
+        module: 'audit',
+        source: 'code',
+      });
+    });
+
+    it('always registers the permissions that guard sensitive fields, although no route declares them', async () => {
+      inventory.declaredPermissions.mockReturnValue([]);
+
+      await expect(service.synchronize()).resolves.toEqual({
+        declared: 1,
+        added: 1,
+        stale: 0,
+      });
+
+      expect(row('sensitive_mobile')).toMatchObject({
+        key: 'sensitive_mobile',
+        name: '敏感字段-手机号明文',
+        module: 'sensitive',
+        source: 'code',
+        desc: '由代码中的权限声明自动登记',
+      });
     });
 
     it('falls back to the key as name for a key the catalogue does not know', async () => {
@@ -82,7 +103,7 @@ describe('PermissionRegistryService', () => {
 
       await service.synchronize();
 
-      expect(repository.insert.mock.calls[0][0][0]).toMatchObject({
+      expect(row('things_write')).toMatchObject({
         key: 'things_write',
         name: 'things_write',
         module: 'things',
@@ -94,12 +115,12 @@ describe('PermissionRegistryService', () => {
       rows = [{ key: 'legacy-audit', name: '安全审计-查询', module: null }];
 
       await expect(service.synchronize()).resolves.toEqual({
-        declared: 1,
-        added: 1,
+        declared: 2,
+        added: 2,
         stale: 0,
       });
 
-      expect(repository.insert.mock.calls[0][0][0]).toMatchObject({
+      expect(row('audit_read')).toMatchObject({
         key: 'audit_read',
         name: 'audit_read',
       });
@@ -107,10 +128,18 @@ describe('PermissionRegistryService', () => {
 
     it('does not insert anything when every declared key already exists', async () => {
       inventory.declaredPermissions.mockReturnValue(['users_read']);
-      rows = [{ key: 'users_read', name: '用户管理-查询', module: 'users' }];
+      rows = [
+        { key: 'users_read', name: '用户管理-查询', module: 'users' },
+        {
+          key: 'sensitive_mobile',
+          name: '敏感字段-手机号明文',
+          module: 'sensitive',
+          source: 'code',
+        },
+      ];
 
       await expect(service.synchronize()).resolves.toEqual({
-        declared: 1,
+        declared: 2,
         added: 0,
         stale: 0,
       });
@@ -142,16 +171,27 @@ describe('PermissionRegistryService', () => {
           module: 'custom',
           source: 'manual',
         },
+        {
+          key: 'sensitive_mobile',
+          name: '敏感字段-手机号明文',
+          module: 'sensitive',
+          source: 'code',
+        },
       ];
 
       await service.synchronize();
 
       expect(repository.update.mock.calls[0][0].key).toMatchObject({
         _type: 'in',
-        _value: ['users_read', 'roles_read'],
+        _value: ['roles_read', 'sensitive_mobile', 'users_read'],
       });
       expect(repository.update.mock.calls[0][1]).toEqual({ source: 'code' });
-      expect(rows.map((row) => row.source)).toEqual(['code', 'code', 'manual']);
+      expect(rows.map((entry) => entry.source)).toEqual([
+        'code',
+        'code',
+        'manual',
+        'code',
+      ]);
     });
 
     it('groups declared keys that were stored before modules existed', async () => {
@@ -162,6 +202,12 @@ describe('PermissionRegistryService', () => {
       rows = [
         { key: 'users_read', name: '用户管理-查询', module: null },
         { key: 'roles_read', name: '角色管理-查询', module: 'roles' },
+        {
+          key: 'sensitive_mobile',
+          name: '敏感字段-手机号明文',
+          module: 'sensitive',
+          source: 'code',
+        },
       ];
 
       await service.synchronize();
@@ -198,10 +244,16 @@ describe('PermissionRegistryService', () => {
           module: 'custom',
           source: 'manual',
         },
+        {
+          key: 'sensitive_mobile',
+          name: '敏感字段-手机号明文',
+          module: 'sensitive',
+          source: 'code',
+        },
       ];
 
       await expect(service.synchronize()).resolves.toEqual({
-        declared: 1,
+        declared: 2,
         added: 0,
         stale: 1,
       });
@@ -213,24 +265,41 @@ describe('PermissionRegistryService', () => {
         _value: ['legacy_write'],
       });
       expect(handover[1]).toEqual({ source: 'manual' });
-      expect(rows.map((row) => row.source)).toEqual([
+      expect(rows.map((entry) => entry.source)).toEqual([
         'code',
         'manual',
         'manual',
+        'code',
       ]);
     });
 
-    it('leaves the table untouched when no permission is declared in code', async () => {
+    it('leaves a table that already knows every key untouched apart from marking the declared ones', async () => {
       inventory.declaredPermissions.mockReturnValue([]);
+      rows = [
+        {
+          key: 'sensitive_mobile',
+          name: '敏感字段-手机号明文',
+          module: 'sensitive',
+          source: 'code',
+        },
+      ];
 
       await expect(service.synchronize()).resolves.toEqual({
-        declared: 0,
+        declared: 1,
         added: 0,
         stale: 0,
       });
 
       expect(repository.insert).not.toHaveBeenCalled();
-      expect(repository.update).not.toHaveBeenCalled();
+      expect(repository.update).toHaveBeenCalledWith(
+        {
+          key: expect.objectContaining({
+            _type: 'in',
+            _value: ['sensitive_mobile'],
+          }),
+        },
+        { source: 'code' },
+      );
     });
   });
 

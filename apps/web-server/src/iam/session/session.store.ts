@@ -16,6 +16,7 @@ export interface StoredSession {
   revoked?: boolean;
   revokeReason?: string | null;
   mustChangePassword?: boolean;
+  authenticatedAt?: number;
 }
 
 const SESSION_TTL_SLACK_SECONDS = 60;

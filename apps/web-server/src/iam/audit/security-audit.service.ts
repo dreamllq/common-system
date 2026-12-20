@@ -15,7 +15,9 @@ export const AuditActions = {
   accessDenied: 'access.denied',
   accountDisabled: 'account.disabled',
   passwordChanged: 'password.changed',
-  passwordReset: 'password.reset'
+  passwordReset: 'password.reset',
+  reauthSuccess: 'reauth.success',
+  reauthFailure: 'reauth.failure'
 } as const;
 
 export type AuditAction = (typeof AuditActions)[keyof typeof AuditActions];

@@ -11,6 +11,7 @@ import { MallOrderPaginateDto } from './dtos/paginate.dto';
 import { MallOrderPaginateResponse } from './responses/paginate.res';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { DataScoped } from 'src/common/decorators/data-scoped.decorator';
+import { MaskSensitiveFields } from 'src/common/decorators/mask-sensitive-fields.decorator';
 import { UsersService } from 'src/users/users.service';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
@@ -60,6 +61,7 @@ export class MallOrderController {
   @ApiOkResponse({ type: MallOrderPaginateResponse })
   @RequirePermissions('mall_read')
   @DataScoped()
+  @MaskSensitiveFields()
   @Get('page')
   paginate(@Query() dto: MallOrderPaginateDto, @Req() req: AuthenticatedRequest) {
     return this.mallOrderService.paginate({

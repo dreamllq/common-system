@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddData, AddResponses, AiSessionControllerCreateData, AiSessionControllerCreateResponses, AiSessionControllerFindAllData, AiSessionControllerFindAllResponses, AiSessionControllerFindOneData, AiSessionControllerFindOneResponses, AiSessionControllerRemoveData, AiSessionControllerRemoveResponses, AiSessionControllerUpdateData, AiSessionControllerUpdateResponses, BatchUpdateData, BatchUpdateResponses, BindMobileSessionData, BindMobileSessionResponses, BindMpMobileSessionData, BindMpMobileSessionResponses, BindUsernameSessionData, BindUsernameSessionResponses, BindWeixinSessionData, BindWeixinSessionResponses, ChangePasswordData, ChangePasswordResponses, Code2SessionData, Code2SessionResponses, Create10Data, Create10Responses, Create11Data, Create11Responses, Create12Data, Create12Responses, Create13Data, Create13Responses, Create14Data, Create14Responses, Create15Data, Create15Responses, Create16Data, Create16Responses, Create17Data, Create17Responses, Create18Data, Create18Responses, Create19Data, Create19Responses, Create20Data, Create20Responses, Create21Data, Create21Responses, Create22Data, Create22Responses, Create23Data, Create23Responses, Create24Data, Create24Responses, Create25Data, Create25Responses, Create26Data, Create26Responses, Create27Data, Create27Responses, Create28Data, Create28Responses, Create29Data, Create29Responses, Create2Data, Create2Responses, Create30Data, Create30Responses, Create31Data, Create31Responses, Create32Data, Create32Responses, Create33Data, Create33Responses, Create34Data, Create34Responses, Create35Data, Create35Responses, Create36Data, Create36Responses, Create37Data, Create37Responses, Create38Data, Create38Responses, Create39Data, Create39Responses, Create3Data, Create3Responses, Create4Data, Create4Responses, Create5Data, Create5Responses, Create6Data, Create6Responses, Create7Data, Create7Responses, Create8Data, Create8Responses, Create9Data, Create9Responses, CreateData, CreateResponses, CreateSessionData, CreateSessionResponses, CreateSuperAdminData, CreateSuperAdminResponses, ExplainPermissionData, ExplainPermissionResponses, ExportImage2Data, ExportImage2Responses, ExportImageData, ExportImageResponses, FindWithCursorData, FindWithCursorResponses, GenerateLoginCodeData, GenerateLoginCodeResponses, Get10Data, Get10Responses, Get11Data, Get11Responses, Get12Data, Get12Responses, Get13Data, Get13Responses, Get14Data, Get14Responses, Get15Data, Get15Responses, Get16Data, Get16Responses, Get17Data, Get17Responses, Get18Data, Get18Responses, Get19Data, Get19Responses, Get20Data, Get20Responses, Get21Data, Get21Responses, Get22Data, Get22Responses, Get23Data, Get23Responses, Get24Data, Get24Responses, Get25Data, Get25Responses, Get26Data, Get26Responses, Get27Data, Get27Responses, Get28Data, Get28Responses, Get29Data, Get29Responses, Get2Data, Get2Responses, Get30Data, Get30Responses, Get31Data, Get31Responses, Get32Data, Get32Responses, Get33Data, Get33Responses, Get34Data, Get34Responses, Get35Data, Get35Responses, Get36Data, Get36Responses, Get37Data, Get37Responses, Get3Data, Get3Responses, Get4Data, Get4Responses, Get5Data, Get5Responses, Get6Data, Get6Responses, Get7Data, Get7Responses, Get8Data, Get8Responses, Get9Data, Get9Responses, GetAccessTokenData, GetAccessTokenResponses, GetAll10Data, GetAll10Responses, GetAll11Data, GetAll11Responses, GetAll12Data, GetAll12Responses, GetAll13Data, GetAll13Responses, GetAll14Data, GetAll14Responses, GetAll15Data, GetAll15Responses, GetAll16Data, GetAll16Responses, GetAll17Data, GetAll17Responses, GetAll18Data, GetAll18Responses, GetAll19Data, GetAll19Responses, GetAll20Data, GetAll20Responses, GetAll21Data, GetAll21Responses, GetAll22Data, GetAll22Responses, GetAll23Data, GetAll23Responses, GetAll24Data, GetAll24Responses, GetAll25Data, GetAll25Responses, GetAll26Data, GetAll26Responses, GetAll27Data, GetAll27Responses, GetAll28Data, GetAll28Responses, GetAll29Data, GetAll29Responses, GetAll2Data, GetAll2Responses, GetAll3Data, GetAll3Responses, GetAll4Data, GetAll4Responses, GetAll5Data, GetAll5Responses, GetAll6Data, GetAll6Responses, GetAll7Data, GetAll7Responses, GetAll8Data, GetAll8Responses, GetAll9Data, GetAll9Responses, GetAllData, GetAllResponses, GetAllSession2Data, GetAllSession2Responses, GetAllSessionData, GetAllSessionResponses, GetAndCreateByWeixinData, GetAndCreateByWeixinResponses, GetChildrenData, GetChildrenResponses, GetCitiesData, GetCitiesResponses, GetCount2Data, GetCount2Responses, GetCount3Data, GetCount3Responses, GetCountData, GetCountResponses, GetCountSession2Data, GetCountSession2Responses, GetCountSession3Data, GetCountSession3Responses, GetCountSessionData, GetCountSessionResponses, GetData, GetHistory2Data, GetHistory2Responses, GetHistoryData, GetHistoryResponses, GetItemsData, GetItemsResponses, GetJssdkSignatureData, GetJssdkSignatureResponses, GetNotifyUrlData, GetNotifyUrlResponses, GetParentPathData, GetParentPathResponses, GetPayParamsData, GetPayParamsResponses, GetPhoneNumberData, GetPhoneNumberResponses, GetProvincesData, GetProvincesResponses, GetRegionsData, GetRegionsResponses, GetResourcesData, GetResourcesResponses, GetResponses, GetTemplatesData, GetTemplatesResponses, GetTree2Data, GetTree2Responses, GetTreeData, GetTreeDataData, GetTreeDataResponses, GetTreeResponses, GetUserData, GetUserResponses, GetWidthFilterData, GetWidthFilterResponses, InvalidatePermissionCacheData, InvalidatePermissionCacheResponses, LoginByCodeData, LoginByCodeResponses, LoginBySmsCodeData, LoginBySmsCodeResponses, LoginByWeixinData, LoginByWeixinMobileData, LoginByWeixinMobileResponses, LoginByWeixinResponses, LoginData, LoginResponses, LogoutData, LogoutResponses, OperateData, OperateResponses, Paginate10Data, Paginate10Responses, Paginate11Data, Paginate11Responses, Paginate12Data, Paginate12Responses, Paginate13Data, Paginate13Responses, Paginate14Data, Paginate14Responses, Paginate15Data, Paginate15Responses, Paginate16Data, Paginate16Responses, Paginate17Data, Paginate17Responses, Paginate18Data, Paginate18Responses, Paginate19Data, Paginate19Responses, Paginate20Data, Paginate20Responses, Paginate21Data, Paginate21Responses, Paginate22Data, Paginate22Responses, Paginate23Data, Paginate23Responses, Paginate24Data, Paginate24Responses, Paginate25Data, Paginate25Responses, Paginate26Data, Paginate26Responses, Paginate2Data, Paginate2Responses, Paginate3Data, Paginate3Responses, Paginate4Data, Paginate4Responses, Paginate5Data, Paginate5Responses, Paginate6Data, Paginate6Responses, Paginate7Data, Paginate7Responses, Paginate8Data, Paginate8Responses, Paginate9Data, Paginate9Responses, PaginateByCursorData, PaginateByCursorResponses, PaginateData, PaginateResponses, PaginateSession2Data, PaginateSession2Responses, PaginateSession3Data, PaginateSession3Responses, PaginateSession4Data, PaginateSession4Responses, PaginateSessionData, PaginateSessionResponses, PaginateWidthCursorData, PaginateWidthCursorResponses, PaginateWidthCursorSessionData, PaginateWidthCursorSessionResponses, PermissionCatalogueData, PermissionCatalogueResponses, RefreshData, RefreshResponses, Remove10Data, Remove10Responses, Remove11Data, Remove11Responses, Remove12Data, Remove12Responses, Remove13Data, Remove13Responses, Remove14Data, Remove14Responses, Remove15Data, Remove15Responses, Remove16Data, Remove16Responses, Remove17Data, Remove17Responses, Remove18Data, Remove18Responses, Remove19Data, Remove19Responses, Remove20Data, Remove20Responses, Remove21Data, Remove21Responses, Remove22Data, Remove22Responses, Remove23Data, Remove23Responses, Remove24Data, Remove24Responses, Remove25Data, Remove25Responses, Remove26Data, Remove26Responses, Remove27Data, Remove27Responses, Remove28Data, Remove28Responses, Remove29Data, Remove29Responses, Remove2Data, Remove2Responses, Remove30Data, Remove30Responses, Remove31Data, Remove31Responses, Remove32Data, Remove32Responses, Remove3Data, Remove3Responses, Remove4Data, Remove4Responses, Remove5Data, Remove5Responses, Remove6Data, Remove6Responses, Remove7Data, Remove7Responses, Remove8Data, Remove8Responses, Remove9Data, Remove9Responses, RemoveData, RemoveResponses, RemoveSessionData, RemoveSessionResponses, RemoveTemplateData, RemoveTemplateResponses, RequestLogsData, RequestLogsResponses, ResetPasswordData, ResetPasswordResponses, RouteInventoryData, RouteInventoryResponses, SecurityActionCatalogData, SecurityActionCatalogResponses, SecurityEventsData, SecurityEventsResponses, SendCodeData, SendCodeResponses, SendData, SendResponses, SetItemsData, SetItemsResponses, SyncPermissionRegistryData, SyncPermissionRegistryResponses, UnzipData, UnzipResponses, Update10Data, Update10Responses, Update11Data, Update11Responses, Update12Data, Update12Responses, Update13Data, Update13Responses, Update14Data, Update14Responses, Update15Data, Update15Responses, Update16Data, Update16Responses, Update17Data, Update17Responses, Update18Data, Update18Responses, Update19Data, Update19Responses, Update20Data, Update20Responses, Update21Data, Update21Responses, Update22Data, Update22Responses, Update23Data, Update23Responses, Update24Data, Update24Responses, Update25Data, Update25Responses, Update26Data, Update26Responses, Update27Data, Update27Responses, Update28Data, Update28Responses, Update2Data, Update2Responses, Update3Data, Update3Responses, Update4Data, Update4Responses, Update5Data, Update5Responses, Update6Data, Update6Responses, Update7Data, Update7Responses, Update8Data, Update8Responses, Update9Data, Update9Responses, UpdateData, UpdateResponses, UpdateSessionData, UpdateSessionResponses, UpdateStatusData, UpdateStatusResponses, UploadFileData, UploadFileResponses, UploadFilesData, UploadFilesResponses, VerifyData, VerifyResponses, ViewData, ViewResponses, WeixinOfficialAccountNotifyControllerCheckSignatureData, WeixinOfficialAccountNotifyControllerCheckSignatureResponses, WeixinOfficialAccountNotifyControllerNotifyData, WeixinOfficialAccountNotifyControllerNotifyResponses, WeixinOfficialAccountOauthControllerOauthJumpBaseData, WeixinOfficialAccountOauthControllerOauthJumpBaseResponses, WeixinOfficialAccountOauthControllerOauthJumpInfoData, WeixinOfficialAccountOauthControllerOauthJumpInfoResponses, WeixinPayCenterNotifyControllerCommonPayData, WeixinPayCenterNotifyControllerCommonPayResponses, WeixinPayCenterNotifyControllerNativePayData, WeixinPayCenterNotifyControllerNativePayResponses, WeixinPayCenterNotifyControllerRefundData, WeixinPayCenterNotifyControllerRefundResponses } from './types.gen';
+import type { AddData, AddResponses, AiSessionControllerCreateData, AiSessionControllerCreateResponses, AiSessionControllerFindAllData, AiSessionControllerFindAllResponses, AiSessionControllerFindOneData, AiSessionControllerFindOneResponses, AiSessionControllerRemoveData, AiSessionControllerRemoveResponses, AiSessionControllerUpdateData, AiSessionControllerUpdateResponses, BatchUpdateData, BatchUpdateResponses, BindMobileSessionData, BindMobileSessionResponses, BindMpMobileSessionData, BindMpMobileSessionResponses, BindUsernameSessionData, BindUsernameSessionResponses, BindWeixinSessionData, BindWeixinSessionResponses, ChangePasswordData, ChangePasswordResponses, Code2SessionData, Code2SessionResponses, Create10Data, Create10Responses, Create11Data, Create11Responses, Create12Data, Create12Responses, Create13Data, Create13Responses, Create14Data, Create14Responses, Create15Data, Create15Responses, Create16Data, Create16Responses, Create17Data, Create17Responses, Create18Data, Create18Responses, Create19Data, Create19Responses, Create20Data, Create20Responses, Create21Data, Create21Responses, Create22Data, Create22Responses, Create23Data, Create23Responses, Create24Data, Create24Responses, Create25Data, Create25Responses, Create26Data, Create26Responses, Create27Data, Create27Responses, Create28Data, Create28Responses, Create29Data, Create29Responses, Create2Data, Create2Responses, Create30Data, Create30Responses, Create31Data, Create31Responses, Create32Data, Create32Responses, Create33Data, Create33Responses, Create34Data, Create34Responses, Create35Data, Create35Responses, Create36Data, Create36Responses, Create37Data, Create37Responses, Create38Data, Create38Responses, Create39Data, Create39Responses, Create3Data, Create3Responses, Create4Data, Create4Responses, Create5Data, Create5Responses, Create6Data, Create6Responses, Create7Data, Create7Responses, Create8Data, Create8Responses, Create9Data, Create9Responses, CreateData, CreateResponses, CreateSessionData, CreateSessionResponses, CreateSuperAdminData, CreateSuperAdminResponses, ExplainPermissionData, ExplainPermissionResponses, ExportImage2Data, ExportImage2Responses, ExportImageData, ExportImageResponses, FindWithCursorData, FindWithCursorResponses, GenerateLoginCodeData, GenerateLoginCodeResponses, Get10Data, Get10Responses, Get11Data, Get11Responses, Get12Data, Get12Responses, Get13Data, Get13Responses, Get14Data, Get14Responses, Get15Data, Get15Responses, Get16Data, Get16Responses, Get17Data, Get17Responses, Get18Data, Get18Responses, Get19Data, Get19Responses, Get20Data, Get20Responses, Get21Data, Get21Responses, Get22Data, Get22Responses, Get23Data, Get23Responses, Get24Data, Get24Responses, Get25Data, Get25Responses, Get26Data, Get26Responses, Get27Data, Get27Responses, Get28Data, Get28Responses, Get29Data, Get29Responses, Get2Data, Get2Responses, Get30Data, Get30Responses, Get31Data, Get31Responses, Get32Data, Get32Responses, Get33Data, Get33Responses, Get34Data, Get34Responses, Get35Data, Get35Responses, Get36Data, Get36Responses, Get37Data, Get37Responses, Get3Data, Get3Responses, Get4Data, Get4Responses, Get5Data, Get5Responses, Get6Data, Get6Responses, Get7Data, Get7Responses, Get8Data, Get8Responses, Get9Data, Get9Responses, GetAccessTokenData, GetAccessTokenResponses, GetAll10Data, GetAll10Responses, GetAll11Data, GetAll11Responses, GetAll12Data, GetAll12Responses, GetAll13Data, GetAll13Responses, GetAll14Data, GetAll14Responses, GetAll15Data, GetAll15Responses, GetAll16Data, GetAll16Responses, GetAll17Data, GetAll17Responses, GetAll18Data, GetAll18Responses, GetAll19Data, GetAll19Responses, GetAll20Data, GetAll20Responses, GetAll21Data, GetAll21Responses, GetAll22Data, GetAll22Responses, GetAll23Data, GetAll23Responses, GetAll24Data, GetAll24Responses, GetAll25Data, GetAll25Responses, GetAll26Data, GetAll26Responses, GetAll27Data, GetAll27Responses, GetAll28Data, GetAll28Responses, GetAll29Data, GetAll29Responses, GetAll2Data, GetAll2Responses, GetAll3Data, GetAll3Responses, GetAll4Data, GetAll4Responses, GetAll5Data, GetAll5Responses, GetAll6Data, GetAll6Responses, GetAll7Data, GetAll7Responses, GetAll8Data, GetAll8Responses, GetAll9Data, GetAll9Responses, GetAllData, GetAllResponses, GetAllSession2Data, GetAllSession2Responses, GetAllSessionData, GetAllSessionResponses, GetAndCreateByWeixinData, GetAndCreateByWeixinResponses, GetChildrenData, GetChildrenResponses, GetCitiesData, GetCitiesResponses, GetCount2Data, GetCount2Responses, GetCount3Data, GetCount3Responses, GetCountData, GetCountResponses, GetCountSession2Data, GetCountSession2Responses, GetCountSession3Data, GetCountSession3Responses, GetCountSessionData, GetCountSessionResponses, GetData, GetHistory2Data, GetHistory2Responses, GetHistoryData, GetHistoryResponses, GetItemsData, GetItemsResponses, GetJssdkSignatureData, GetJssdkSignatureResponses, GetNotifyUrlData, GetNotifyUrlResponses, GetParentPathData, GetParentPathResponses, GetPayParamsData, GetPayParamsResponses, GetPhoneNumberData, GetPhoneNumberResponses, GetProvincesData, GetProvincesResponses, GetRegionsData, GetRegionsResponses, GetResourcesData, GetResourcesResponses, GetResponses, GetTemplatesData, GetTemplatesResponses, GetTree2Data, GetTree2Responses, GetTreeData, GetTreeDataData, GetTreeDataResponses, GetTreeResponses, GetUserData, GetUserResponses, GetWidthFilterData, GetWidthFilterResponses, InvalidatePermissionCacheData, InvalidatePermissionCacheResponses, LoginByCodeData, LoginByCodeResponses, LoginBySmsCodeData, LoginBySmsCodeResponses, LoginByWeixinData, LoginByWeixinMobileData, LoginByWeixinMobileResponses, LoginByWeixinResponses, LoginData, LoginResponses, LogoutData, LogoutResponses, OperateData, OperateResponses, Paginate10Data, Paginate10Responses, Paginate11Data, Paginate11Responses, Paginate12Data, Paginate12Responses, Paginate13Data, Paginate13Responses, Paginate14Data, Paginate14Responses, Paginate15Data, Paginate15Responses, Paginate16Data, Paginate16Responses, Paginate17Data, Paginate17Responses, Paginate18Data, Paginate18Responses, Paginate19Data, Paginate19Responses, Paginate20Data, Paginate20Responses, Paginate21Data, Paginate21Responses, Paginate22Data, Paginate22Responses, Paginate23Data, Paginate23Responses, Paginate24Data, Paginate24Responses, Paginate25Data, Paginate25Responses, Paginate26Data, Paginate26Responses, Paginate2Data, Paginate2Responses, Paginate3Data, Paginate3Responses, Paginate4Data, Paginate4Responses, Paginate5Data, Paginate5Responses, Paginate6Data, Paginate6Responses, Paginate7Data, Paginate7Responses, Paginate8Data, Paginate8Responses, Paginate9Data, Paginate9Responses, PaginateByCursorData, PaginateByCursorResponses, PaginateData, PaginateResponses, PaginateSession2Data, PaginateSession2Responses, PaginateSession3Data, PaginateSession3Responses, PaginateSession4Data, PaginateSession4Responses, PaginateSessionData, PaginateSessionResponses, PaginateWidthCursorData, PaginateWidthCursorResponses, PaginateWidthCursorSessionData, PaginateWidthCursorSessionResponses, PermissionCatalogueData, PermissionCatalogueResponses, ReauthData, ReauthResponses, RefreshData, RefreshResponses, Remove10Data, Remove10Responses, Remove11Data, Remove11Responses, Remove12Data, Remove12Responses, Remove13Data, Remove13Responses, Remove14Data, Remove14Responses, Remove15Data, Remove15Responses, Remove16Data, Remove16Responses, Remove17Data, Remove17Responses, Remove18Data, Remove18Responses, Remove19Data, Remove19Responses, Remove20Data, Remove20Responses, Remove21Data, Remove21Responses, Remove22Data, Remove22Responses, Remove23Data, Remove23Responses, Remove24Data, Remove24Responses, Remove25Data, Remove25Responses, Remove26Data, Remove26Responses, Remove27Data, Remove27Responses, Remove28Data, Remove28Responses, Remove29Data, Remove29Responses, Remove2Data, Remove2Responses, Remove30Data, Remove30Responses, Remove31Data, Remove31Responses, Remove32Data, Remove32Responses, Remove3Data, Remove3Responses, Remove4Data, Remove4Responses, Remove5Data, Remove5Responses, Remove6Data, Remove6Responses, Remove7Data, Remove7Responses, Remove8Data, Remove8Responses, Remove9Data, Remove9Responses, RemoveData, RemoveResponses, RemoveSessionData, RemoveSessionResponses, RemoveTemplateData, RemoveTemplateResponses, RequestLogsData, RequestLogsResponses, ResetPasswordData, ResetPasswordResponses, RouteInventoryData, RouteInventoryResponses, SecurityActionCatalogData, SecurityActionCatalogResponses, SecurityEventsData, SecurityEventsResponses, SendCodeData, SendCodeResponses, SendData, SendResponses, SetItemsData, SetItemsResponses, SyncPermissionRegistryData, SyncPermissionRegistryResponses, UnzipData, UnzipResponses, Update10Data, Update10Responses, Update11Data, Update11Responses, Update12Data, Update12Responses, Update13Data, Update13Responses, Update14Data, Update14Responses, Update15Data, Update15Responses, Update16Data, Update16Responses, Update17Data, Update17Responses, Update18Data, Update18Responses, Update19Data, Update19Responses, Update20Data, Update20Responses, Update21Data, Update21Responses, Update22Data, Update22Responses, Update23Data, Update23Responses, Update24Data, Update24Responses, Update25Data, Update25Responses, Update26Data, Update26Responses, Update27Data, Update27Responses, Update28Data, Update28Responses, Update2Data, Update2Responses, Update3Data, Update3Responses, Update4Data, Update4Responses, Update5Data, Update5Responses, Update6Data, Update6Responses, Update7Data, Update7Responses, Update8Data, Update8Responses, Update9Data, Update9Responses, UpdateData, UpdateResponses, UpdateSessionData, UpdateSessionResponses, UpdateStatusData, UpdateStatusResponses, UploadFileData, UploadFileResponses, UploadFilesData, UploadFilesResponses, VerifyData, VerifyResponses, ViewData, ViewResponses, WeixinOfficialAccountNotifyControllerCheckSignatureData, WeixinOfficialAccountNotifyControllerCheckSignatureResponses, WeixinOfficialAccountNotifyControllerNotifyData, WeixinOfficialAccountNotifyControllerNotifyResponses, WeixinOfficialAccountOauthControllerOauthJumpBaseData, WeixinOfficialAccountOauthControllerOauthJumpBaseResponses, WeixinOfficialAccountOauthControllerOauthJumpInfoData, WeixinOfficialAccountOauthControllerOauthJumpInfoResponses, WeixinPayCenterNotifyControllerCommonPayData, WeixinPayCenterNotifyControllerCommonPayResponses, WeixinPayCenterNotifyControllerNativePayData, WeixinPayCenterNotifyControllerNativePayResponses, WeixinPayCenterNotifyControllerRefundData, WeixinPayCenterNotifyControllerRefundResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -75,6 +75,82 @@ export class AuthzService {
     }
 }
 
+export class DepartmentService {
+    /**
+     * 部门树，含各部门的成员数
+     */
+    public static getTree<ThrowOnError extends boolean = false>(options?: Options<GetTreeData, ThrowOnError>): RequestResult<GetTreeResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetTreeResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department/tree',
+            ...options
+        });
+    }
+    
+    /**
+     * 全部部门，平铺
+     */
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAllData, ThrowOnError>): RequestResult<GetAllResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAllResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department',
+            ...options
+        });
+    }
+    
+    /**
+     * 创建部门
+     */
+    public static create<ThrowOnError extends boolean = false>(options: Options<CreateData, ThrowOnError>): RequestResult<CreateResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<CreateResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 删除部门，须没有下级部门且没有成员
+     */
+    public static remove<ThrowOnError extends boolean = false>(options: Options<RemoveData, ThrowOnError>): RequestResult<RemoveResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<RemoveResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * 获取指定id的部门
+     */
+    public static get<ThrowOnError extends boolean = false>(options: Options<GetData, ThrowOnError>): RequestResult<GetResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<GetResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * 更新部门，可改名称、排序、区域、启用状态与上级
+     */
+    public static update<ThrowOnError extends boolean = false>(options: Options<UpdateData, ThrowOnError>): RequestResult<UpdateResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<UpdateResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
 export class AuthService {
     /**
      * 验证当前会话是否有效
@@ -105,6 +181,21 @@ export class AuthService {
         return (options.client ?? client).post<ChangePasswordResponses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/auth/password',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 高危操作前重新验证密码；验证通过后一段时间内的高危操作不再要求验证
+     */
+    public static reauth<ThrowOnError extends boolean = false>(options: Options<ReauthData, ThrowOnError>): RequestResult<ReauthResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<ReauthResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/auth/reauth',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -215,8 +306,8 @@ export class UsersService {
     /**
      * 获取所有用户数据
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAllData, ThrowOnError>): RequestResult<GetAllResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAllResponses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll2Data, ThrowOnError>): RequestResult<GetAll2Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll2Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/users',
             ...options
@@ -226,8 +317,8 @@ export class UsersService {
     /**
      * 创建用户
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<CreateData, ThrowOnError>): RequestResult<CreateResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<CreateResponses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create2Data, ThrowOnError>): RequestResult<Create2Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create2Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/users',
             ...options,
@@ -252,8 +343,8 @@ export class UsersService {
     /**
      * 删除用户
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<RemoveData, ThrowOnError>): RequestResult<RemoveResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<RemoveResponses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove2Data, ThrowOnError>): RequestResult<Remove2Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove2Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/users/{id}',
             ...options
@@ -263,8 +354,8 @@ export class UsersService {
     /**
      * 获取指定id的用户数据
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<GetData, ThrowOnError>): RequestResult<GetResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<GetResponses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get2Data, ThrowOnError>): RequestResult<Get2Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get2Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/users/{id}',
             ...options
@@ -274,8 +365,8 @@ export class UsersService {
     /**
      * 修改指定id的用户数据
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<UpdateData, ThrowOnError>): RequestResult<UpdateResponses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<UpdateResponses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update2Data, ThrowOnError>): RequestResult<Update2Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update2Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/users/{id}',
             ...options,
@@ -366,8 +457,8 @@ export class RolesService {
     /**
      * 获取所有角色数据
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll2Data, ThrowOnError>): RequestResult<GetAll2Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll2Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll3Data, ThrowOnError>): RequestResult<GetAll3Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll3Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/roles',
             ...options
@@ -377,8 +468,8 @@ export class RolesService {
     /**
      * 创建角色
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create2Data, ThrowOnError>): RequestResult<Create2Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create2Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create3Data, ThrowOnError>): RequestResult<Create3Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create3Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/roles',
             ...options,
@@ -403,8 +494,8 @@ export class RolesService {
     /**
      * 删除角色
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove2Data, ThrowOnError>): RequestResult<Remove2Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove2Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove3Data, ThrowOnError>): RequestResult<Remove3Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove3Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/roles/{id}',
             ...options
@@ -414,8 +505,8 @@ export class RolesService {
     /**
      * 获取指定id角色信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get2Data, ThrowOnError>): RequestResult<Get2Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get2Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get3Data, ThrowOnError>): RequestResult<Get3Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get3Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/roles/{id}',
             ...options
@@ -425,8 +516,8 @@ export class RolesService {
     /**
      * 更新指定id角色数据
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update2Data, ThrowOnError>): RequestResult<Update2Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update2Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update3Data, ThrowOnError>): RequestResult<Update3Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update3Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/roles/{id}',
             ...options,
@@ -442,8 +533,8 @@ export class ResourcesService {
     /**
      * 获取资源所有数据
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll3Data, ThrowOnError>): RequestResult<GetAll3Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll3Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll4Data, ThrowOnError>): RequestResult<GetAll4Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll4Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/resources',
             ...options
@@ -453,8 +544,8 @@ export class ResourcesService {
     /**
      * 创建资源
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create3Data, ThrowOnError>): RequestResult<Create3Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create3Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create4Data, ThrowOnError>): RequestResult<Create4Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create4Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/resources',
             ...options,
@@ -479,8 +570,8 @@ export class ResourcesService {
     /**
      * 删除资源
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove3Data, ThrowOnError>): RequestResult<Remove3Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove3Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove4Data, ThrowOnError>): RequestResult<Remove4Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove4Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/resources/{id}',
             ...options
@@ -490,8 +581,8 @@ export class ResourcesService {
     /**
      * 获取指定id资源数据
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get3Data, ThrowOnError>): RequestResult<Get3Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get3Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get4Data, ThrowOnError>): RequestResult<Get4Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get4Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/resources/{id}',
             ...options
@@ -501,86 +592,10 @@ export class ResourcesService {
     /**
      * 更新指定资源的所有数据
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update3Data, ThrowOnError>): RequestResult<Update3Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update3Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/resources/{id}',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-}
-
-export class DepartmentService {
-    /**
-     * 部门树，含各部门的成员数
-     */
-    public static getTree<ThrowOnError extends boolean = false>(options?: Options<GetTreeData, ThrowOnError>): RequestResult<GetTreeResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetTreeResponses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/department/tree',
-            ...options
-        });
-    }
-    
-    /**
-     * 全部部门，平铺
-     */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll4Data, ThrowOnError>): RequestResult<GetAll4Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll4Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/department',
-            ...options
-        });
-    }
-    
-    /**
-     * 创建部门
-     */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create4Data, ThrowOnError>): RequestResult<Create4Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create4Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/department',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    /**
-     * 删除部门，须没有下级部门且没有成员
-     */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove4Data, ThrowOnError>): RequestResult<Remove4Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove4Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/department/{id}',
-            ...options
-        });
-    }
-    
-    /**
-     * 获取指定id的部门
-     */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get4Data, ThrowOnError>): RequestResult<Get4Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get4Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/department/{id}',
-            ...options
-        });
-    }
-    
-    /**
-     * 更新部门，可改名称、排序、区域、启用状态与上级
-     */
     public static update<ThrowOnError extends boolean = false>(options: Options<Update4Data, ThrowOnError>): RequestResult<Update4Responses, unknown, ThrowOnError> {
         return (options.client ?? client).put<Update4Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/department/{id}',
+            url: '/api/resources/{id}',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

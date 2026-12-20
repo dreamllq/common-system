@@ -1,12 +1,14 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_EXEMPT_FROM_PASSWORD_CHANGE_KEY } from 'src/common/decorators/exempt-from-password-change.decorator';
+import { IS_HIGH_RISK_KEY } from 'src/common/decorators/high-risk.decorator';
 import { IS_PUBLIC_KEY } from 'src/common/decorators/public.decorator';
 import type { Request } from 'express';
 import { SecurityAuditService, AuditActions } from '../audit/security-audit.service';
 import { CSRF_COOKIE, CSRF_HEADER, requestCookie, safeEqual } from '../http';
 import { AUTH_ERROR_CODES, AuthSessionService, type RequestUser } from '../session/auth-session.service';
 import type { EffectiveScope } from '../authz/abac/scope';
+import { AUTH_POLICY, type AuthPolicy } from '../auth-policy';
 
 export interface RequestAuthz {
   scope: EffectiveScope;
@@ -93,3 +95,38 @@ export class PasswordChangeGuard implements CanActivate {
     throw new ForbiddenException({ message: '请先修改密码后再继续操作', code: PASSWORD_CHANGE_REQUIRED_CODE });
   }
 }
+
+export const STEP_UP_REQUIRED_CODE = 11025;
+
+@Injectable()
+export class StepUpGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly audit: SecurityAuditService,
+    @Inject(AUTH_POLICY) private readonly policy: AuthPolicy
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const targets = [context.getHandler(), context.getClass()];
+    if (!this.policy.highRiskRequired || this.reflector.getAllAndOverride<boolean>(IS_HIGH_RISK_KEY, targets) !== true) {
+      return true;
+    }
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const user = request.user;
+    if (!user?.id || isFreshlyAuthenticated(user, this.policy.highRiskWindowSeconds)) {
+      return true;
+    }
+    await this.audit.record(request, {
+      action: AuditActions.accessDenied,
+      result: 'denied',
+      userId: user.id,
+      sessionId: user.sessionId,
+      reason: 'step-up required',
+      target: `${request.method} ${request.path}`
+    });
+    throw new ForbiddenException({ message: '请先验证身份', code: STEP_UP_REQUIRED_CODE });
+  }
+}
+
+export const isFreshlyAuthenticated = (user: RequestUser, windowSeconds: number, now: number = Date.now()): boolean =>
+  typeof user.authenticatedAt === 'number' && user.authenticatedAt > 0 && now - user.authenticatedAt <= windowSeconds * 1000;

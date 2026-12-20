@@ -5,6 +5,8 @@ import { IS_PUBLIC_KEY } from 'src/common/decorators/public.decorator';
 import { PERMISSIONS_KEY } from 'src/common/decorators/permissions.decorator';
 import { IS_AUTHENTICATED_ONLY_KEY } from 'src/common/decorators/authenticated-only.decorator';
 import { IS_DATA_SCOPED_KEY } from 'src/common/decorators/data-scoped.decorator';
+import { IS_HIGH_RISK_KEY } from 'src/common/decorators/high-risk.decorator';
+import { MASKS_SENSITIVE_FIELDS_KEY } from 'src/common/decorators/mask-sensitive-fields.decorator';
 
 export type RouteDeclaration =
   'public' | 'permission' | 'authenticated-only' | 'undeclared';
@@ -17,6 +19,8 @@ export interface RouteEntry {
   declaration: RouteDeclaration;
   permissions: string[];
   dataScoped: boolean;
+  highRisk: boolean;
+  masksSensitiveFields: boolean;
 }
 
 const methodName = (method: number | string): string =>
@@ -109,6 +113,16 @@ export class RouteInventoryService {
               handler,
               metatype,
             ]) === true,
+          highRisk:
+            this.reflector.getAllAndOverride<boolean>(IS_HIGH_RISK_KEY, [
+              handler,
+              metatype,
+            ]) === true,
+          masksSensitiveFields:
+            this.reflector.getAllAndOverride<boolean>(
+              MASKS_SENSITIVE_FIELDS_KEY,
+              [handler, metatype],
+            ) === true,
         });
       }
     }

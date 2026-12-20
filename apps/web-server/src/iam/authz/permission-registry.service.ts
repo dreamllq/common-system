@@ -4,6 +4,7 @@ import { In, Repository } from 'typeorm';
 import { Resource } from 'src/resources/resource.entity';
 import { moduleOf, permissionName } from './permission-catalogue';
 import { RouteInventoryService } from './route-inventory.service';
+import { FIELD_PERMISSIONS } from './sensitive-fields';
 
 export interface RegistrySyncResult {
   declared: number;
@@ -39,7 +40,7 @@ export class PermissionRegistryService implements OnApplicationBootstrap {
   }
 
   async synchronize(): Promise<RegistrySyncResult> {
-    const declared = this.inventory.declaredPermissions();
+    const declared = [...new Set([...this.inventory.declaredPermissions(), ...FIELD_PERMISSIONS])].sort();
     const existing = await this.repository.find({
       select: { key: true, name: true, module: true, source: true },
     });

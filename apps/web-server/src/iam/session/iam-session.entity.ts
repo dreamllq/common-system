@@ -29,6 +29,9 @@ export class IamSession {
   @Column({ default: false })
     mustChangePassword: boolean;
 
+  @Column({ type: 'datetime', nullable: true })
+    authenticatedAt: Date | null;
+
   @CreateDateColumn({ type: 'datetime' })
     createDate: Date;
 

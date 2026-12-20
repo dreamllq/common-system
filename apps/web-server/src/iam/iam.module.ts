@@ -15,6 +15,7 @@ import { GrantRuleService } from './authz/grant-rule.service';
 import { GrantLoaderService } from './authz/abac/grant-loader.service';
 import { AuthzExplainService } from './authz/abac/authz-explain.service';
 import { DataScopeService } from './authz/data-scope.service';
+import { SensitiveFieldsInterceptor } from './authz/sensitive-fields.interceptor';
 import { DepartmentModule } from 'src/department/department.module';
 import { PermissionRegistryService } from './authz/permission-registry.service';
 import { RouteInventoryService } from './authz/route-inventory.service';
@@ -56,6 +57,7 @@ import { SessionStore } from './session/session.store';
     GrantLoaderService,
     AuthzExplainService,
     DataScopeService,
+    SensitiveFieldsInterceptor,
   ],
   exports: [
     JwtModule,

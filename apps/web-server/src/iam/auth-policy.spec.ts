@@ -22,8 +22,15 @@ describe('loadAuthPolicy', () => {
       password: { minLength: 8, minCharacterClasses: 3, history: 5 },
       strictPermissions: true,
       permissionCacheSeconds: 60,
-      timeZone: 'Asia/Shanghai'
+      timeZone: 'Asia/Shanghai',
+      highRiskRequired: true,
+      highRiskWindowSeconds: 300
     });
+  });
+
+  it('lets the step-up for high-risk operations be switched off or given another window', () => {
+    expect(loadAuthPolicy({ LWS_AUTH_HIGH_RISK_REQUIRED: '0' })).toMatchObject({ highRiskRequired: false, highRiskWindowSeconds: 300 });
+    expect(loadAuthPolicy({ LWS_AUTH_HIGH_RISK_WINDOW_SECONDS: '30' }).highRiskWindowSeconds).toBe(30);
   });
 
   it('takes the time zone of access windows from the environment', () => {

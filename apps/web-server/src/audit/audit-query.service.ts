@@ -16,7 +16,9 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AuditActions.accessDenied]: '访问被拒绝',
   [AuditActions.accountDisabled]: '账号停用',
   [AuditActions.passwordChanged]: '口令修改',
-  [AuditActions.passwordReset]: '口令被重置'
+  [AuditActions.passwordReset]: '口令被重置',
+  [AuditActions.reauthSuccess]: '验证身份成功',
+  [AuditActions.reauthFailure]: '验证身份失败'
 };
 
 export interface AuditQuery {

@@ -1,4 +1,5 @@
 import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import { requestReauth, STEP_UP_REQUIRED_CODE } from './step-up';
 import { AuthorizationError, HttpError, InterfaceError } from './error-definition';
 import {
   CSRF_HEADER,
@@ -12,9 +13,10 @@ import {
 } from './auth-session';
 
 const RETRIED = '__lwsAuthRetried';
+const REAUTHED = '__lwsReauthed';
 const TIMEOUT_STATUS = -1;
 
-type RetryableConfig = InternalAxiosRequestConfig & { [RETRIED]?: boolean };
+type RetryableConfig = InternalAxiosRequestConfig & { [RETRIED]?: boolean; [REAUTHED]?: boolean };
 
 const isStatus = (error: AxiosError, status: number) => error.response?.status === status;
 
@@ -94,6 +96,13 @@ export function installHttpAuth(instance: AxiosInstance) {
           return instance.request(config);
         }
         clearAuth();
+      }
+      if (businessErrorOf(error)?.code === STEP_UP_REQUIRED_CODE && config && !config[REAUTHED] && !isAuthEndpoint(config.url)) {
+        if (await requestReauth()) {
+          config[REAUTHED] = true;
+          addCsrfHeader(config);
+          return instance.request(config);
+        }
       }
       return mapFailure(error);
     }
