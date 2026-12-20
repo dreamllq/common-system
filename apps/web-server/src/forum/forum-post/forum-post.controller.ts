@@ -13,7 +13,10 @@ import { ForumPostGetCountDto } from './dtos/get-count.dto';
 import { ForumPostGetCountResponse } from './responses/get-count.res';
 import { ForumPostGetDto } from './dtos/get.dto';
 import { ForumPostPaginateByCursorDto } from './dtos/paginate-by-cursor.dto';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
+@AuthenticatedOnly()
+@AuthenticatedOnly()
 @ApiTags('forumPost')
 @UseInterceptors(new TransformInterceptor())
 @Controller('forum/post')

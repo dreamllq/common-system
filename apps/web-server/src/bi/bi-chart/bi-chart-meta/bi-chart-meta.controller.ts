@@ -9,7 +9,9 @@ import { BiChartMetaGetAllResponse } from './responses/get-all.res';
 import { BiChartMetaGetResponse } from './responses/get.res';
 import { BiChartMetaPaginateResponse } from './responses/paginate.res';
 import { PaginateBiChartMetaDto } from './dto/paginate.dto';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('bi_read')
 @ApiTags('biChartMeta')
 @UseInterceptors(new TransformInterceptor())
 @Controller('bi/chart/meta')
@@ -37,6 +39,7 @@ export class BiChartMetaController {
     return this.biChartMetaService.findOne(id);
   }
   
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'create',
     summary: '创建' 
@@ -50,6 +53,7 @@ export class BiChartMetaController {
     });
   }
 
+  @RequirePermissions('bi_delete')
   @ApiOperation({
     operationId: 'remove',
     summary: '删除指定id' 
@@ -61,6 +65,7 @@ export class BiChartMetaController {
     return this.biChartMetaService.remove(id);
   }
   
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'update',
     summary: '更新指定id' 

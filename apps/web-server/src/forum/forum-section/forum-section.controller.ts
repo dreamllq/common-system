@@ -9,7 +9,9 @@ import { ForumSectionGetAllResponse } from './responses/get-all.res';
 import { ForumSectionUpdateDto } from './dtos/update.dto';
 import { ForumSectionPaginateDto } from './dtos/paginate.dto';
 import { ForumSectionPaginateResponse } from './responses/paginate.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('forum_read')
 @ApiTags('forumSection')
 @UseInterceptors(new TransformInterceptor())
 @Controller('forum/section')
@@ -40,6 +42,7 @@ export class ForumSectionController {
     return this.forumSectionService.findOne(id);
   }
 
+  @RequirePermissions('forum_write')
   @ApiOperation({
     operationId: 'create',
     summary: '创建板块' 
@@ -54,6 +57,7 @@ export class ForumSectionController {
     });
   }
 
+  @RequirePermissions('forum_delete')
   @ApiOperation({
     operationId: 'remove',
     summary: '删除指定id板块' 
@@ -65,6 +69,7 @@ export class ForumSectionController {
     return this.forumSectionService.remove(id);
   }
 
+  @RequirePermissions('forum_write')
   @ApiOperation({
     operationId: 'update',
     summary: '更新指定id板块' 

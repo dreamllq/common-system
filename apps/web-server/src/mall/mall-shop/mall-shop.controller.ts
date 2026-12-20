@@ -9,13 +9,16 @@ import { MallShopGetResponse } from './responses/get.res';
 import { MallShopGetAllResponse } from './responses/get-all.res';
 import { MallShopPaginateDto } from './dtos/paginate.dto';
 import { MallShopPaginateResponse } from './responses/paginate.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('mall_read')
 @ApiTags('mallShop')
 @UseInterceptors(new TransformInterceptor())
 @Controller('mall/shop')
 export class MallShopController {
   constructor(private readonly mallShopService: MallShopService) {}
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '创建店铺',
     operationId: 'create'
@@ -31,6 +34,7 @@ export class MallShopController {
     });
   }
 
+  @RequirePermissions('mall_delete')
   @ApiOperation({
     summary: '删除店铺',
     operationId: 'remove'
@@ -42,6 +46,7 @@ export class MallShopController {
     return this.mallShopService.remove(id);
   }
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '更新店铺',
     operationId: 'update'

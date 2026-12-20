@@ -10,7 +10,10 @@ import { ForumPostRelationPaginateDto } from './dtos/paginate.dto';
 import { ForumPostRelationPaginateResponse } from './responses/paginate.res';
 import { ForumPostRelationGetCountDto } from './dtos/get-count.dto';
 import { ForumPostRelationGetCountResponse } from './responses/get-count.res';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
+@AuthenticatedOnly()
+@AuthenticatedOnly()
 @ApiTags('forumPostRelation')
 @UseInterceptors(new TransformInterceptor())
 @Controller('forum/post-relation')

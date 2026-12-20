@@ -2,34 +2,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { DataSource } from 'typeorm';
 import { Area } from 'src/area/area.entity';
-import { Resource } from 'src/resources/resource.entity';
+import { Resource, type PermissionSource } from 'src/resources/resource.entity';
+import { PERMISSIONS, moduleOf, type PermissionDefinition } from 'src/iam/authz/permission-catalogue';
 import { AiServiceType } from 'src/ai/ai-common/ai-service-type/entities/ai-service-type.entity';
 import { dataSourceOptions } from '../data-source';
 
-type ResourceDefinition = { key: string; name: string };
-
-export const RESOURCES: ResourceDefinition[] = [
-  { key: 'users_read', name: '用户管理-查询' },
-  { key: 'users_create', name: '用户管理-创建' },
-  { key: 'users_update', name: '用户管理-更新' },
-  { key: 'users_delete', name: '用户管理-删除' },
-  { key: 'roles_read', name: '角色管理-查询' },
-  { key: 'roles_create', name: '角色管理-创建' },
-  { key: 'roles_update', name: '角色管理-更新' },
-  { key: 'roles_delete', name: '角色管理-删除' },
-  { key: 'resources_read', name: '资源管理-查询' },
-  { key: 'resources_create', name: '资源管理-创建' },
-  { key: 'resources_update', name: '资源管理-更新' },
-  { key: 'resources_delete', name: '资源管理-删除' },
-  { key: 'setting_read', name: '系统设置-查询' },
-  { key: 'setting_write', name: '系统设置-修改' },
-  { key: 'weixin_read', name: '微信应用-查询' },
-  { key: 'weixin_write', name: '微信应用-修改' },
-  { key: 'weixin_delete', name: '微信应用-删除' },
-  { key: 'mall_read', name: '商城订单-查询' },
-  { key: 'file_read', name: '文件-查询' },
-  { key: 'file_write', name: '文件-上传' }
-];
+export const RESOURCES: PermissionDefinition[] = PERMISSIONS;
 
 const AI_SERVICE_TYPES: { name: string; value: string }[] = [
   { name: '文本对话', value: 'CHAT' },
@@ -59,7 +37,9 @@ export async function seedResources(dataSource: DataSource): Promise<{ inserted:
   const toInsert = missing.filter(resource => !names.has(resource.name));
   const skipped = missing.filter(resource => names.has(resource.name)).map(resource => resource.key);
   if (toInsert.length > 0) {
-    await repository.insert(toInsert);
+    await repository.insert(
+      toInsert.map(resource => ({ ...resource, module: moduleOf(resource.key), source: 'code' as PermissionSource }))
+    );
   }
   return { inserted: toInsert.length, skipped };
 }

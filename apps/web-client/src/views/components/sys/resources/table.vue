@@ -19,6 +19,21 @@
               prop='desc'
               label='资源描述' />
             <el-table-column
+              prop='module'
+              label='模块' />
+            <el-table-column label='来源'>
+              <template #default='{row}'>
+                <el-tag v-if='isDeclared(row)'>
+                  代码声明
+                </el-tag>
+                <el-tag
+                  v-else
+                  type='info'>
+                  手工添加
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column
               prop='createDate'
               label='创建时间' />
           </el-table>
@@ -39,6 +54,8 @@ import BizEditDialog from './edit-dialog.vue';
 
 let filterData = {};
 const paginationRef = ref();
+
+const isDeclared = (row: { source?: string }) => row.source === 'code';
 
 onMounted(() => {
   paginationRef.value.refresh();

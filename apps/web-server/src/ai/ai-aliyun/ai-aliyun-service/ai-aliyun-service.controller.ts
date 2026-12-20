@@ -9,13 +9,16 @@ import { AiAliyunServiceGetAllResponse } from './responses/get-all.res';
 import { AiAliyunServicePaginateDto } from './dto/paginate.dto';
 import { AiAliyunServicePaginateResponse } from './responses/paginate.res';
 import { AiAliyunServiceGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('ai_read')
 @ApiTags('ai-aliyun-service')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/aliyun/service')
 export class AiAliyunServiceController {
   constructor(private readonly aiAliyunServiceService: AiAliyunServiceService) {}
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '新增服务',
     operationId: 'create'
@@ -60,6 +63,7 @@ export class AiAliyunServiceController {
     return this.aiAliyunServiceService.findOne(id);
   }
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '更新指定id服务',
     operationId: 'update'
@@ -71,6 +75,7 @@ export class AiAliyunServiceController {
     return this.aiAliyunServiceService.update(id, updateAiAliyunServiceDto);
   }
 
+  @RequirePermissions('ai_delete')
   @ApiOperation({
     summary: '删除服务',
     operationId: 'remove'

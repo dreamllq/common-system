@@ -30,6 +30,20 @@ describe('seedResources', () => {
     expect(rows.map(row => row.key)).toEqual(RESOURCES.map(resource => resource.key));
   });
 
+  it('stores each resource as a code declared permission grouped by the prefix of its key', async () => {
+    const { dataSource, repository } = createDataSource([]);
+
+    await seedResources(dataSource);
+
+    expect(repository.insert.mock.calls[0][0]).toEqual(
+      RESOURCES.map(resource => ({
+        ...resource,
+        module: resource.key.slice(0, resource.key.indexOf('_')),
+        source: 'code'
+      }))
+    );
+  });
+
   it('does nothing when every key is present', async () => {
     const { dataSource, repository } = createDataSource(RESOURCES.map(resource => ({ id: resource.key, ...resource })));
 

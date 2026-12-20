@@ -15,6 +15,7 @@ import { Public } from 'src/common/decorators/public.decorator';
 import { SuccessResult } from 'src/common-model';
 import { ACCESS_TOKEN_COOKIE, requestCookie } from 'src/iam/http';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 const bearerToken = (request: AuthenticatedRequest) => request.headers.authorization?.replace(/^Bearer\s+/i, '');
 
@@ -39,6 +40,7 @@ export class AuthController {
     );
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '退出登录，吊销当前会话',
     operationId: 'logout'
@@ -120,6 +122,7 @@ export class AuthController {
     return this.authService.loginByCode(loginDto.code, { req, res });
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '生成登录code',
     operationId: 'generateLoginCode'

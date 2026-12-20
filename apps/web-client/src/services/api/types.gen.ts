@@ -4,9 +4,32 @@ export type ClientOptions = {
     baseURL: string;
 };
 
-export type AuthVerifyResponse = {
+export type RouteEntryResult = {
+    /**
+     * HTTP 方法
+     */
+    method: string;
+    /**
+     * 含全局前缀的路径
+     */
+    path: string;
+    controller: string;
+    handler: string;
+    declaration: 'public' | 'permission' | 'authenticated-only' | 'undeclared';
+    permissions: Array<string>;
+};
+
+export type RouteInventoryList = {
+    list: Array<RouteEntryResult>;
+    /**
+     * 未声明访问规则的路由数量；严格模式下这些路由会被拒绝
+     */
+    undeclared: number;
+};
+
+export type AuthzRouteInventoryResponse = {
     code: number;
-    data: boolean;
+    data: RouteInventoryList;
 };
 
 export type SuccessResult = {
@@ -14,6 +37,51 @@ export type SuccessResult = {
     data: {
         [key: string]: unknown;
     };
+};
+
+export type Resource = {
+    /**
+     * 资源id
+     */
+    id: string;
+    /**
+     * 资源名称
+     */
+    name: string;
+    /**
+     * 资源key
+     */
+    key: string;
+    /**
+     * 资源描述
+     */
+    desc: string;
+    /**
+     * 权限键所属模块，即 key 的前缀
+     */
+    module?: string;
+    /**
+     * code 表示由代码中的权限声明自动登记，manual 表示手工添加
+     */
+    source?: 'code' | 'manual';
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate: string;
+};
+
+export type AuthzPermissionCatalogueResponse = {
+    code: number;
+    data: Array<Resource>;
+};
+
+export type AuthVerifyResponse = {
+    code: number;
+    data: boolean;
 };
 
 export type AuthRefreshDto = {
@@ -83,33 +151,6 @@ export type Password = {
      * 密码
      */
     password: string;
-};
-
-export type Resource = {
-    /**
-     * 资源id
-     */
-    id: string;
-    /**
-     * 资源名称
-     */
-    name: string;
-    /**
-     * 资源key
-     */
-    key: string;
-    /**
-     * 资源描述
-     */
-    desc: string;
-    /**
-     * 创建时间
-     */
-    createDate: string;
-    /**
-     * 更新时间
-     */
-    updateDate: string;
 };
 
 export type Role = {
@@ -3062,6 +3103,58 @@ export type CreateBiViewSettingDto = {
 export type UpdateBiViewSettingDto = {
     config?: string;
 };
+
+export type RouteInventoryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/authz/routes';
+};
+
+export type RouteInventoryResponses = {
+    200: AuthzRouteInventoryResponse;
+};
+
+export type RouteInventoryResponse = RouteInventoryResponses[keyof RouteInventoryResponses];
+
+export type SyncPermissionRegistryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/authz/permissions/sync';
+};
+
+export type SyncPermissionRegistryResponses = {
+    200: SuccessResult;
+};
+
+export type SyncPermissionRegistryResponse = SyncPermissionRegistryResponses[keyof SyncPermissionRegistryResponses];
+
+export type PermissionCatalogueData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/authz/permissions';
+};
+
+export type PermissionCatalogueResponses = {
+    200: AuthzPermissionCatalogueResponse;
+};
+
+export type PermissionCatalogueResponse = PermissionCatalogueResponses[keyof PermissionCatalogueResponses];
+
+export type InvalidatePermissionCacheData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/authz/cache/invalidate';
+};
+
+export type InvalidatePermissionCacheResponses = {
+    200: SuccessResult;
+};
+
+export type InvalidatePermissionCacheResponse = InvalidatePermissionCacheResponses[keyof InvalidatePermissionCacheResponses];
 
 export type VerifyData = {
     body?: never;

@@ -77,6 +77,7 @@ export class WeixinPayController {
     return this.weixinPayService.findOne(id);
   }
 
+  @RequirePermissions('weixin_read')
   @ApiOperation({
     summary: '获取所有数据',
     operationId: 'getAll'

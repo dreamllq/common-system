@@ -9,13 +9,16 @@ import { AiBaiduOcrGetAllResponse } from './responses/get-all.res';
 import { AiBaiduOcrPaginateResponse } from './responses/paginate.res';
 import { AiBaiduOcrPaginateDto } from './dto/paginate.dto';
 import { AiBaiduOcrGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('ai_read')
 @ApiTags('ai-baidu-ocr')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/baidu/ocr')
 export class AiBaiduOcrController {
   constructor(private readonly aiBaiduOcrService: AiBaiduOcrService) {}
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '新增ocr任务',
     operationId: 'create'

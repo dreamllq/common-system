@@ -8,13 +8,16 @@ import { UpdateFDto } from './dto/update-f.dto';
 import { FGetAllResponse } from './responses/get-all.res';
 import { FGetResponse } from './responses/get.res';
 import { GetAllFDto } from './dto/get-all-f.dto';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('fs_read')
 @ApiTags('fs')
 @UseInterceptors(new TransformInterceptor())
 @Controller('fs')
 export class FsController {
   constructor(private readonly fsService: FsService) {}
 
+  @RequirePermissions('fs_write')
   @ApiOperation({
     summary: '新增服务',
     operationId: 'create'
@@ -56,6 +59,7 @@ export class FsController {
     return this.fsService.findOne(id);
   }
 
+  @RequirePermissions('fs_write')
   @ApiOperation({
     summary: '更新指定id服务',
     operationId: 'update'
@@ -67,6 +71,7 @@ export class FsController {
     return this.fsService.update(id, updateFDto);
   }
 
+  @RequirePermissions('fs_delete')
   @ApiOperation({
     summary: '删除服务',
     operationId: 'remove'
@@ -78,6 +83,7 @@ export class FsController {
     return this.fsService.remove(id);
   }
 
+  @RequirePermissions('fs_write')
   @ApiOperation({
     summary: '解压',
     operationId: 'unzip'

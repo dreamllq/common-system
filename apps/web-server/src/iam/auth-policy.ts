@@ -22,6 +22,8 @@ export interface AuthPolicy {
     minCharacterClasses: number;
     history: number;
   };
+  strictPermissions: boolean;
+  permissionCacheSeconds: number;
 }
 
 const DAY = 24 * 60 * 60;
@@ -66,6 +68,8 @@ export function loadAuthPolicy(env: Record<string, string | undefined> = process
       minLength: seconds(env, 'LWS_AUTH_PASSWORD_MIN_LENGTH', 8),
       minCharacterClasses: count(env, 'LWS_AUTH_PASSWORD_MIN_CLASSES', 3),
       history: count(env, 'LWS_AUTH_PASSWORD_HISTORY', 5)
-    }
+    },
+    strictPermissions: (env.LWS_AUTH_STRICT_PERMISSIONS ?? '1') === '1',
+    permissionCacheSeconds: seconds(env, 'LWS_AUTH_PERMISSION_CACHE_SECONDS', 60)
   };
 }

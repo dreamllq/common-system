@@ -15,6 +15,7 @@ import { UsersBindWeixinDto } from './dtos/bind-weixin.dto';
 import { UsersBindMobileDto } from './dtos/bind-mobile.dto';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { UsersBindUsernameDto } from './dtos/bind-username.dto';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @ApiTags('users')
 @UseInterceptors(new TransformInterceptor())
@@ -95,6 +96,7 @@ export class UsersController {
     return this.userService.update(id, userUpdateDto);
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '绑定微信用户',
     operationId: 'bindWeixinSession'
@@ -105,6 +107,7 @@ export class UsersController {
     return this.userService.bindWeixin(req.user.id, dto.appid, dto.code);
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '绑定手机号',
     operationId: 'bindMobileSession'
@@ -115,6 +118,7 @@ export class UsersController {
     return this.userService.bindMobile(req.user.id, dto.mobile, dto.code);
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '绑定小程序手机号',
     operationId: 'bindMpMobileSession'
@@ -126,6 +130,7 @@ export class UsersController {
   }
 
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '绑定用户名',
     operationId: 'bindUsernameSession'

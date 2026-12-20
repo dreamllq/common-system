@@ -3,7 +3,10 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { SessionService } from './session.service';
 import { SessionGetUserResponse } from './responses/get-user.res';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
+@AuthenticatedOnly()
+@AuthenticatedOnly()
 @ApiTags('session')
 @UseInterceptors(new TransformInterceptor())
 @Controller('session')

@@ -5,7 +5,10 @@ import { WeixinPayCenterService } from './weixin-pay-center.service';
 import { WeixinPayCenterGetPayParamsDto } from './dtos/get-pay-params.dto';
 import { SuccessResult } from 'src/common-model';
 import { WeixinPayCenterGetPayParamsResponse } from './responses/get-pay-params.res';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
+@AuthenticatedOnly()
+@AuthenticatedOnly()
 @ApiTags('weixin-official-account')
 @UseInterceptors(new TransformInterceptor())
 @Controller('weixin-platform/pay-center')

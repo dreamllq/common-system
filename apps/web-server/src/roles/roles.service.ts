@@ -5,13 +5,15 @@ import { DeleteResult, In, Like, Repository } from 'typeorm';
 import { Role } from './role.entity';
 import { ResourcesService } from 'src/resources/resources.service';
 import { User } from 'src/users/user.entity';
+import { PermissionCacheService } from 'src/iam/authz/permission-cache.service';
 
 @Injectable()
 export class RolesService {
   constructor(
     @InjectRepository(Role)
     private rolesRepository: Repository<Role>,
-    private readonly resourcesService: ResourcesService
+    private readonly resourcesService: ResourcesService,
+    private readonly permissionCache: PermissionCacheService
   ) {}
 
   findAll(): Promise<Role[]> {
@@ -36,11 +38,15 @@ export class RolesService {
     roleEntity.creator = user;
     roleEntity.resources = resources;
 
-    return this.rolesRepository.save(roleEntity);
+    const saved = await this.rolesRepository.save(roleEntity);
+    await this.permissionCache.invalidateAll();
+    return saved;
   }
 
-  remove(id:string): Promise<DeleteResult> {
-    return this.rolesRepository.delete(id);
+  async remove(id:string): Promise<DeleteResult> {
+    const result = await this.rolesRepository.delete(id);
+    await this.permissionCache.invalidateAll();
+    return result;
   }
 
   async update(id:string, roleOption) {
@@ -52,7 +58,9 @@ export class RolesService {
 
     role.desc = roleOption.desc;
     role.resources = resources;
-    return this.rolesRepository.save(role);
+    const saved = await this.rolesRepository.save(role);
+    await this.permissionCache.invalidateAll();
+    return saved;
   }
 
   async paginate(options: IPaginationOptions, filter:{name: string}): Promise<IPaginationResult<Role>> {

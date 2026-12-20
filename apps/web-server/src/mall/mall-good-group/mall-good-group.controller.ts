@@ -8,13 +8,16 @@ import { SuccessResult } from 'src/common-model';
 import { MallGoodGroupGetTreeResponse } from './responses/get-tree.res';
 import { MallGoodGroupGetAllResponse } from './responses/get-all.res';
 import { MallGoodGroupGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('mall_read')
 @ApiTags('mallGoodGroup')
 @UseInterceptors(new TransformInterceptor())
 @Controller('mall/good-group')
 export class MallGoodGroupController {
   constructor(private readonly mallGoodGroupService: MallGoodGroupService) {}
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '创建商品分组',
     operationId: 'create'
@@ -30,6 +33,7 @@ export class MallGoodGroupController {
     });
   }
 
+  @RequirePermissions('mall_delete')
   @ApiOperation({
     summary: '删除商品分组',
     operationId: 'remove'
@@ -41,6 +45,7 @@ export class MallGoodGroupController {
     return this.mallGoodGroupService.remove(id);
   }
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '更新商品分组',
     operationId: 'update'

@@ -7,13 +7,16 @@ import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { AiServiceTypeGetAllResponse } from './responses/get-all.res';
 import { DeleteSuccessResult, InsertSuccessResult, UpdateSuccessResult } from 'src/common-model';
 import { AiServiceTypeGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('ai_read')
 @ApiTags('ai-common-service-type')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/common/service-type')
 export class AiServiceTypeController {
   constructor(private readonly aiServiceTypeService: AiServiceTypeService) {}
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '新增服务类型',
     operationId: 'create'
@@ -45,6 +48,7 @@ export class AiServiceTypeController {
     return this.aiServiceTypeService.findOne(id);
   }
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '更新指定id服务类型',
     operationId: 'update'
@@ -56,6 +60,7 @@ export class AiServiceTypeController {
     return this.aiServiceTypeService.update(id, updateAiServiceTypeDto);
   }
 
+  @RequirePermissions('ai_delete')
   @ApiOperation({
     summary: '删除服务类型',
     operationId: 'remove'

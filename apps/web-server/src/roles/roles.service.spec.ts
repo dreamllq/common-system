@@ -9,12 +9,14 @@ import { RolesService } from './roles.service';
 describe('RolesService', () => {
   let rolesRepository: { find: Mock; findOne: Mock; save: Mock; delete: Mock; count: Mock };
   let resourcesService: { findByIds: Mock };
+  let permissionCache: { invalidateAll: Mock };
   let service: RolesService;
 
   beforeEach(() => {
     rolesRepository = { find: vi.fn(), findOne: vi.fn(), save: vi.fn(arg => arg), delete: vi.fn(), count: vi.fn() };
     resourcesService = { findByIds: vi.fn() };
-    service = new RolesService(rolesRepository as any, resourcesService as any);
+    permissionCache = { invalidateAll: vi.fn() };
+    service = new RolesService(rolesRepository as any, resourcesService as any, permissionCache as any);
   });
 
   it('finds roles with their resources', async () => {
@@ -34,6 +36,7 @@ describe('RolesService', () => {
     expect(role).toMatchObject({ name: 'editor', desc: 'edits content' });
     expect(role.creator).toMatchObject({ id: 'user-1' });
     expect(role.resources).toEqual([{ id: 'res-1' }]);
+    expect(permissionCache.invalidateAll).toHaveBeenCalledTimes(1);
   });
 
   it('updates the description and resources of a role', async () => {
@@ -44,6 +47,18 @@ describe('RolesService', () => {
 
     expect(rolesRepository.findOne).toHaveBeenCalledWith({ where: { id: 'r1' }, relations: { resources: true } });
     expect(role).toMatchObject({ name: 'editor', desc: 'new', resources: [{ id: 'res-2' }] });
+    expect(permissionCache.invalidateAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not touch the permission cache when reading roles', async () => {
+    rolesRepository.find.mockResolvedValue([]);
+    rolesRepository.count.mockResolvedValue(0);
+
+    await service.findAll();
+    await service.findByIds(['r1']);
+    await service.paginate({ pageNo: 1, pageSize: 5 }, { name: '' });
+
+    expect(permissionCache.invalidateAll).not.toHaveBeenCalled();
   });
 
   it('looks up roles by ids and tolerates a missing list', async () => {
@@ -80,5 +95,13 @@ describe('RolesService', () => {
 
     await expect(service.remove('r1')).resolves.toEqual({ affected: 1 });
     expect(rolesRepository.delete).toHaveBeenCalledWith('r1');
+    expect(permissionCache.invalidateAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not report a successful delete when the database fails', async () => {
+    rolesRepository.delete.mockRejectedValue(new Error('db down'));
+
+    await expect(service.remove('r1')).rejects.toThrow('db down');
+    expect(permissionCache.invalidateAll).not.toHaveBeenCalled();
   });
 });

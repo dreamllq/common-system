@@ -5,7 +5,9 @@ import { BiDataViewService } from './bi-data-view.service';
 import { CreateBiDataViewDto } from './dto/create-bi-data-view.dto';
 import { UpdateBiDataViewDto } from './dto/update-bi-data-view.dto';
 import { BiDataViewGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('bi_read')
 @ApiTags('biDataView')
 @UseInterceptors(new TransformInterceptor())
 @Controller('bi/data/view')

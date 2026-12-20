@@ -95,7 +95,9 @@ pnpm --filter web-server exec puppeteer browsers install chrome
 ## 安全模型
 
 - **认证**：全局 `JwtAuthGuard` 默认保护所有路由，公开接口用 `@Public()` 显式标注（登录、验证码、初始化、回调、静态文件、省市区等）。
-- **授权**：管理类接口用 `@RequirePermissions('users_read')` 声明权限键，`PermissionsGuard` 校验当前用户角色包含的资源键；超级管理员直通。非超管用户的角色需要绑定对应 `resource.key` 才能访问。已登记键的模块：users、roles、resources、setting、weixin（应用/公众号配置/支付/平台用户）、mall（订单分页）、file（上传）。其余模块仅要求登录。
+- **授权**：每条路由必须声明访问规则，三选一：`@Public()`（匿名可访问）、`@AuthenticatedOnly()`（登录即可，用于自助类接口）、`@RequirePermissions('users_read')`（角色需绑定对应的 `resource.key`；超级管理员直通）。`LWS_AUTH_STRICT_PERMISSIONS`（缺省 `1`）下未声明的路由一律 403（错误码 11017），所以新增接口要先声明；`GET /api/authz/routes` 返回全量清单，e2e 断言未声明数量为 0。
+- **权限键登记**：服务启动时按代码里的声明把缺失的权限键写入 `resource`（`source=code`，按 key 前缀填 `module`），中文名来自 `apps/web-server/src/iam/authz/permission-catalogue.ts`，没登记中文名的键以 key 作为名称；代码里已移除的键回落为 `manual`。控制台不能删除代码声明的键，也不能改它的 key。管理类模块统一为 `<模块>_read`（GET）、`<模块>_write`（POST/PUT/PATCH）、`<模块>_delete`（DELETE）：users、roles、resources、setting、weixin、fs、ai、bi、forum（板块）、mall；另有 `file_read`/`file_write`（上传）与 `audit_read`（审计查询、路由清单）。订单、购物车、评价、帖子、评论、聊天、AI 会话、地址、账号绑定等自助接口仅要求登录。
+- **权限缓存**：解析结果在 Redis 缓存 `LWS_AUTH_PERMISSION_CACHE_SECONDS`（缺省 60）秒；角色、用户的角色、资源的任何变更都会立即失效，不需要等待过期。
 - **密码**：argon2id 存储。历史数据里的无盐 sha256 在首次登录成功时自动重哈希，无需迁移。前端传输明文密码（TLS 保障传输安全），服务端负责哈希。
 - **限流**：全局 300 次/分钟；验证码发送 5 次/分钟，且单个验证码最多校验 5 次。
 - **上传**：单文件最大 20MB，批量最多 10 个。

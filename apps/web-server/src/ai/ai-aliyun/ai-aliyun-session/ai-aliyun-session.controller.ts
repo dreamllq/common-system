@@ -9,7 +9,10 @@ import { AiAliyunSessionGetAllResponse } from './responses/get-all.res';
 import { AiAliyunSessionPaginateResponse } from './responses/paginate.res';
 import { AiAliyunSessionPaginateDto } from './dto/paginate.dto';
 import { AiAliyunSessionGetResponse } from './responses/get.res';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
+@AuthenticatedOnly()
+@AuthenticatedOnly()
 @ApiTags('ai-aliyun-session')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/aliyun/session')

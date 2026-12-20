@@ -9,13 +9,16 @@ import { AiBaiduAccountPaginateDto } from './dto/paginate.dto';
 import { AiBaiduAccountPaginateResponse } from './responses/paginate.res';
 import { AiBaiduAccountGetResponse } from './responses/get.res';
 import { AiBaiduAccountGetAllResponse } from './responses/get-all.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('ai_read')
 @ApiTags('ai-baidu-account')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/baidu/account')
 export class AiBaiduAccountController {
   constructor(private readonly aiBaiduAccountService: AiBaiduAccountService) {}
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '新增百度账号信息',
     operationId: 'create'
@@ -60,6 +63,7 @@ export class AiBaiduAccountController {
     return this.aiBaiduAccountService.findOne(id);
   }
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '更新指定id百度账号信息',
     operationId: 'update'
@@ -71,6 +75,7 @@ export class AiBaiduAccountController {
     return this.aiBaiduAccountService.update(id, updateAiBaiduAccountDto);
   }
 
+  @RequirePermissions('ai_delete')
   @ApiOperation({
     summary: '删除百度账号信息',
     operationId: 'remove'

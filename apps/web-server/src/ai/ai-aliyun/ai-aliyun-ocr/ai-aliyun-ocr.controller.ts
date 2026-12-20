@@ -10,7 +10,9 @@ import { AiAliyunOcrPaginateDto } from './dto/paginate.dto';
 import { AiAliyunOcrPaginateResponse } from './responses/paginate.res';
 import { AiAliyunOcrGetResponse } from './responses/get.res';
 import { AiAliyunOcrSdkService } from './ai-aliyun-ocr-sdk.service';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('ai_read')
 @ApiTags('ai-aliyun-ocr')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/aliyun/ocr')
@@ -20,6 +22,7 @@ export class AiAliyunOcrController {
     private readonly aiAliyunOcrSdkService:AiAliyunOcrSdkService
   ) {}
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '新增ocr任务',
     operationId: 'create'
@@ -64,6 +67,7 @@ export class AiAliyunOcrController {
     return this.aiAliyunOcrService.findOne(id);
   }
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '执行指定id ocr任务',
     operationId: 'operate' 

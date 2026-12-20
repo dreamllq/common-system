@@ -6,7 +6,9 @@ import { BiChartSettingService } from './bi-chart-setting.service';
 import { CreateBiChartSettingDto } from './dto/create-bi-chart-setting.dto';
 import { UpdateBiChartSettingDto } from './dto/update-bi-chart-setting.dto';
 import { BiChartSettingGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('bi_read')
 @ApiTags('biChartSetting')
 @UseInterceptors(new TransformInterceptor())
 @Controller('bi/chart')
@@ -24,6 +26,7 @@ export class BiChartSettingController {
     return this.biChartSettingService.findOne(metaId);
   }
     
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'create',
     summary: '创建' 
@@ -35,6 +38,7 @@ export class BiChartSettingController {
     return this.biChartSettingService.create(metaId, { ...dto });
   }
     
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'update',
     summary: '更新指定id' 

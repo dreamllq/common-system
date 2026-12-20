@@ -7,7 +7,10 @@ import { InsertSuccessResult } from 'src/common-model';
 import { AiAliyunAccountGetHistoryResponse } from './responses/get-history.res';
 import { GetHistoryAiAliyunMessageDto } from './dto/get-history-ai-aliyun-message.dto';
 import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
+@AuthenticatedOnly()
+@AuthenticatedOnly()
 @ApiTags('ai-aliyun-message')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/aliyun/message')

@@ -9,7 +9,10 @@ import { AiBaiduSessionGetAllResponse } from './responses/get-all.res';
 import { AiBaiduSessionPaginateResponse } from './responses/paginate.res';
 import { AiBaiduSessionPaginateDto } from './dto/paginate.dto';
 import { AiBaiduSessionGetResponse } from './responses/get.res';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
+@AuthenticatedOnly()
+@AuthenticatedOnly()
 @ApiTags('ai-baidu-session')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/baidu/session')

@@ -10,7 +10,9 @@ import { BiViewMetaGetResponse } from './responses/get.res';
 import { SuccessResult } from 'src/common-model';
 import { BiViewMetaPaginateResponse } from './responses/paginate.res';
 import { PaginateBiDataMetaDto } from './dto/paginate.dto';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('bi_read')
 @ApiTags('biViewMeta')
 @UseInterceptors(new TransformInterceptor())
 @Controller('bi/view/meta')
@@ -38,6 +40,7 @@ export class BiViewMetaController {
     return this.biViewMetaService.findOne(id);
   }
 
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'create',
     summary: '创建' 
@@ -51,6 +54,7 @@ export class BiViewMetaController {
     });
   }
 
+  @RequirePermissions('bi_delete')
   @ApiOperation({
     operationId: 'remove',
     summary: '删除指定id' 
@@ -62,6 +66,7 @@ export class BiViewMetaController {
     return this.biViewMetaService.remove(id);
   }
 
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'update',
     summary: '更新指定id' 

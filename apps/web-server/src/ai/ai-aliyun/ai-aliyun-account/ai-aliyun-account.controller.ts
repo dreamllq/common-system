@@ -9,13 +9,16 @@ import { AiAliyunAccountGetAllResponse } from './responses/get-all.res';
 import { AiAliyunAccountPaginateResponse } from './responses/paginate.res';
 import { AiAliyunAccountGetResponse } from './responses/get.res';
 import { AiAliyunAccountPaginateDto } from './dto/paginate.dto';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('ai_read')
 @ApiTags('ai-aliyun-account')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/aliyun/account')
 export class AiAliyunAccountController {
   constructor(private readonly aiAliyunAccountService: AiAliyunAccountService) {}
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '新增阿里云账号信息',
     operationId: 'create'
@@ -60,6 +63,7 @@ export class AiAliyunAccountController {
     return this.aiAliyunAccountService.findOne(id);
   }
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '更新指定id阿里云账号信息',
     operationId: 'update'
@@ -71,6 +75,7 @@ export class AiAliyunAccountController {
     return this.aiAliyunAccountService.update(id, updateAiAliyunAccountDto);
   }
 
+  @RequirePermissions('ai_delete')
   @ApiOperation({
     summary: '删除阿里云账号信息',
     operationId: 'remove'

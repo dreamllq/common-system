@@ -7,7 +7,10 @@ import { SuccessResult } from 'src/common-model';
 import { AddressGetAllSessionResponse } from './responses/get-all.session.res';
 import { AddressUpdateSessionDto } from './dtos/update.session.dto';
 import { AddressGetResponse } from './responses/get.session.res';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
+@AuthenticatedOnly()
+@AuthenticatedOnly()
 @ApiTags('address')
 @UseInterceptors(new TransformInterceptor())
 @Controller('address')

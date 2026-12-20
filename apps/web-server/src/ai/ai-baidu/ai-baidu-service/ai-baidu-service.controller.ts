@@ -9,13 +9,16 @@ import { AiBaiduServiceGetAllResponse } from './responses/get-all.res';
 import { AiBaiduServicePaginateResponse } from './responses/paginate.res';
 import { AiBaiduServicePaginateDto } from './dto/paginate.dto';
 import { AiBaiduServiceGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('ai_read')
 @ApiTags('ai-baidu-service')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/baidu/service')
 export class AiBaiduServiceController {
   constructor(private readonly aiBaiduServiceService: AiBaiduServiceService) {}
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '新增服务',
     operationId: 'create'
@@ -60,6 +63,7 @@ export class AiBaiduServiceController {
     return this.aiBaiduServiceService.findOne(id);
   }
 
+  @RequirePermissions('ai_write')
   @ApiOperation({
     summary: '更新指定id服务',
     operationId: 'update'
@@ -71,6 +75,7 @@ export class AiBaiduServiceController {
     return this.aiBaiduServiceService.update(id, updateAiBaiduServiceDto);
   }
 
+  @RequirePermissions('ai_delete')
   @ApiOperation({
     summary: '删除服务',
     operationId: 'remove'

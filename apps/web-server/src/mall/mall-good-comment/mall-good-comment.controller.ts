@@ -8,6 +8,8 @@ import { MallGoodCommentPaginateWidthCursorDto } from './dtos/paginate-width-cur
 import { MallGoodCommentPaginateWidthCursorResponse } from './responses/paginate-width-cursor.res';
 import { MallGoodCommentPaginateDto } from './dtos/paginate.dto';
 import { MallGoodCommentPaginateResponse } from './responses/paginate.res';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
 @ApiTags('mallGoodComment')
 @UseInterceptors(new TransformInterceptor())
@@ -15,6 +17,7 @@ import { MallGoodCommentPaginateResponse } from './responses/paginate.res';
 export class MallGoodCommentController {
   constructor(private readonly mallGoodCommentService: MallGoodCommentService) {}
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '评论',
     operationId: 'create'
@@ -28,6 +31,7 @@ export class MallGoodCommentController {
     });
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '删除评论',
     operationId: 'remove'
@@ -39,6 +43,7 @@ export class MallGoodCommentController {
     return this.mallGoodCommentService.remove(id);
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '游标分页',
     operationId: 'paginateWidthCursor'
@@ -52,6 +57,7 @@ export class MallGoodCommentController {
     }, { goodId: dto.goodId });
   }
 
+  @RequirePermissions('mall_read')
   @ApiOperation({
     summary: '分页',
     operationId: 'paginate'

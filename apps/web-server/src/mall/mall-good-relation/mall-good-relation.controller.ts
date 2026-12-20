@@ -6,13 +6,16 @@ import { MallGoodRelationService } from './mall-good-relation.service';
 import { MallGoodRelationCreateDto } from './dtos/create.dto';
 import { MallGoodRelationGetWidthFilter } from './dtos/get-width-filter.dto';
 import { MallGoodRelationGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('mall_read')
 @ApiTags('mallGoodRelation')
 @UseInterceptors(new TransformInterceptor())
 @Controller('mall/good-relation')
 export class MallGoodRelationController {
   constructor(private readonly mallGoodRelationService: MallGoodRelationService) {}
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '创建关系',
     operationId: 'create'
@@ -27,6 +30,7 @@ export class MallGoodRelationController {
     });
   }
 
+  @RequirePermissions('mall_delete')
   @ApiOperation({
     summary: '删除关系',
     operationId: 'remove'

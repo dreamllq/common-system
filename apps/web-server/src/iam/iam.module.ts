@@ -1,10 +1,17 @@
 import { Module } from '@nestjs/common';
+import { DiscoveryService } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RedisModule } from 'src/redis/redis.module';
+import { Resource } from 'src/resources/resource.entity';
+import { User } from 'src/users/user.entity';
 import { AUTH_POLICY, loadAuthPolicy } from './auth-policy';
 import { IamAuditEvent } from './audit/iam-audit-event.entity';
 import { SecurityAuditService } from './audit/security-audit.service';
+import { AuthzController } from './authz/authz.controller';
+import { PermissionCacheService } from './authz/permission-cache.service';
+import { PermissionRegistryService } from './authz/permission-registry.service';
+import { RouteInventoryService } from './authz/route-inventory.service';
 import { jwtConstants } from './jwt.constants';
 import { LoginProtectionService } from './login-protection/login-protection.service';
 import { IamPasswordHistory } from './password/iam-password-history.entity';
@@ -14,15 +21,33 @@ import { AuthSessionService } from './session/auth-session.service';
 import { SessionStore } from './session/session.store';
 
 @Module({
-  imports: [JwtModule.register({ secret: jwtConstants.secret }), RedisModule, TypeOrmModule.forFeature([IamSession, IamAuditEvent, IamPasswordHistory])],
+  imports: [
+    JwtModule.register({ secret: jwtConstants.secret }),
+    RedisModule,
+    TypeOrmModule.forFeature([IamSession, IamAuditEvent, IamPasswordHistory, Resource, User])
+  ],
+  controllers: [AuthzController],
   providers: [
     { provide: AUTH_POLICY, useFactory: () => loadAuthPolicy() },
     SessionStore,
     AuthSessionService,
     SecurityAuditService,
     LoginProtectionService,
-    PasswordPolicyService
+    PasswordPolicyService,
+    DiscoveryService,
+    RouteInventoryService,
+    PermissionRegistryService,
+    PermissionCacheService
   ],
-  exports: [JwtModule, AUTH_POLICY, SessionStore, AuthSessionService, SecurityAuditService, LoginProtectionService, PasswordPolicyService]
+  exports: [
+    JwtModule,
+    AUTH_POLICY,
+    SessionStore,
+    AuthSessionService,
+    SecurityAuditService,
+    LoginProtectionService,
+    PasswordPolicyService,
+    PermissionCacheService
+  ]
 })
 export class IamModule {}

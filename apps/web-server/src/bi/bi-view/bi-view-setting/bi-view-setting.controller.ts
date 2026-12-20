@@ -6,23 +6,26 @@ import { BiViewSettingService } from './bi-view-setting.service';
 import { CreateBiViewSettingDto } from './dto/create-bi-view-setting.dto';
 import { UpdateBiViewSettingDto } from './dto/update-bi-view-setting.dto';
 import { BiViewSettingGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
+@RequirePermissions('bi_read')
 @ApiTags('biViewSetting')
 @UseInterceptors(new TransformInterceptor())
 @Controller('bi/view')
 export class BiViewSettingController {
   constructor(private readonly biViewSettingService: BiViewSettingService) {}
   
-    @ApiOperation({
+  @ApiOperation({
       operationId: 'get',
       summary: '获取指定id信息' 
     })
-    @ApiOkResponse({ type: BiViewSettingGetResponse })
-    @ApiParam({ name: 'metaId' })
-    @Get('meta/:metaId/setting')
+  @ApiOkResponse({ type: BiViewSettingGetResponse })
+  @ApiParam({ name: 'metaId' })
+  @Get('meta/:metaId/setting')
   get(@Param('metaId') metaId) {
     return this.biViewSettingService.findOne(metaId);
   }
       
+    @RequirePermissions('bi_write')
     @ApiOperation({
       operationId: 'create',
       summary: '创建' 
@@ -34,6 +37,7 @@ export class BiViewSettingController {
       return this.biViewSettingService.create(metaId, { ...dto });
     }
       
+    @RequirePermissions('bi_write')
     @ApiOperation({
       operationId: 'update',
       summary: '更新指定id' 

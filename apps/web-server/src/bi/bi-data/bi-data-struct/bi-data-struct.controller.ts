@@ -8,7 +8,9 @@ import { UpdateBiDataStructDto } from './dto/update-bi-data-struct.dto';
 import { BiDataStructGetAllResponse } from './responses/get-all.res';
 import { SuccessResult } from 'src/common-model';
 import { BiDataStructGetResponse } from './responses/get.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('bi_read')
 @ApiTags('biDataStruct')
 @UseInterceptors(new TransformInterceptor())
 @Controller('bi/data')
@@ -37,6 +39,7 @@ export class BiDataStructController {
     return this.biDataStructService.findOne(id);
   }
 
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'create',
     summary: '创建' 
@@ -47,6 +50,7 @@ export class BiDataStructController {
     return this.biDataStructService.create(metaId, dto);
   }
 
+  @RequirePermissions('bi_delete')
   @ApiOperation({
     operationId: 'remove',
     summary: '删除指定id' 
@@ -58,6 +62,7 @@ export class BiDataStructController {
     return this.biDataStructService.remove(id);
   }
   
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'update',
     summary: '更新指定id' 

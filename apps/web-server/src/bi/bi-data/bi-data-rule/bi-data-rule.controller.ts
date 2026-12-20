@@ -7,7 +7,9 @@ import { CreateBiDataRuleDto } from './dto/create-bi-data-rule.dto';
 import { UpdateBiDataRuleDto } from './dto/update-bi-data-rule.dto';
 import { BiDataRuleGetResponse } from './responses/get.res';
 import { SuccessResult } from 'src/common-model';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('bi_read')
 @ApiTags('biDataRule')
 @UseInterceptors(new TransformInterceptor())
 @Controller('bi/data')
@@ -25,6 +27,7 @@ export class BiDataRuleController {
     return this.biDataRuleService.findOne(metaId);
   }
 
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'create',
     summary: '创建' 
@@ -36,6 +39,7 @@ export class BiDataRuleController {
     return this.biDataRuleService.create(metaId, dto);
   }
     
+  @RequirePermissions('bi_write')
   @ApiOperation({
     operationId: 'update',
     summary: '更新指定id' 

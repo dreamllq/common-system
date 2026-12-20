@@ -10,13 +10,16 @@ import { MallGoodPaginateResponse } from './responses/paginate.res';
 import { MallGoodGetResponse } from './responses/get.res';
 import { MallGoodGetAllDto } from './dtos/get-all.dto';
 import { MallGoodGetAllResponse } from './responses/get-all.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('mall_read')
 @ApiTags('mallGood')
 @UseInterceptors(new TransformInterceptor())
 @Controller('mall/good')
 export class MallGoodController {
   constructor(private readonly mallGoodService: MallGoodService) {}
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '创建商品',
     operationId: 'create'
@@ -30,6 +33,7 @@ export class MallGoodController {
     });
   }
 
+  @RequirePermissions('mall_delete')
   @ApiOperation({
     summary: '删除商品',
     operationId: 'remove'
@@ -41,6 +45,7 @@ export class MallGoodController {
     return this.mallGoodService.remove(id);
   }
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '更新商品',
     operationId: 'update'

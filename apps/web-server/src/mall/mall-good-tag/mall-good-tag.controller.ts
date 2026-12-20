@@ -9,13 +9,16 @@ import { MallGoodTagPaginateDto } from './dtos/paginate.dto';
 import { MallGoodTagPaginateResponse } from './responses/paginate.res';
 import { MallGoodTagGetResponse } from './responses/get.res';
 import { MallGoodTabGetAllResponse } from './responses/get-all.res';
+import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 
+@RequirePermissions('mall_read')
 @ApiTags('mallGoodTag')
 @UseInterceptors(new TransformInterceptor())
 @Controller('mall/good-tag')
 export class MallGoodTagController {
   constructor(private readonly mallGoodTagService: MallGoodTagService) {} 
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '创建标签',
     operationId: 'create'
@@ -29,6 +32,7 @@ export class MallGoodTagController {
     });
   }
 
+  @RequirePermissions('mall_delete')
   @ApiOperation({
     summary: '删除标签',
     operationId: 'remove'
@@ -40,6 +44,7 @@ export class MallGoodTagController {
     return this.mallGoodTagService.remove(id);
   }
 
+  @RequirePermissions('mall_write')
   @ApiOperation({
     summary: '更新标签',
     operationId: 'remove'

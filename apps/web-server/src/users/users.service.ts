@@ -16,6 +16,7 @@ import { hashPassword } from 'src/common/password-hash';
 import { AuthSessionService } from 'src/iam/session/auth-session.service';
 import { PasswordPolicyService } from 'src/iam/password/password-policy.service';
 import { AuditActions, SecurityAuditService } from 'src/iam/audit/security-audit.service';
+import { PermissionCacheService } from 'src/iam/authz/permission-cache.service';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 
 @Injectable()
@@ -26,6 +27,7 @@ export class UsersService {
     private readonly authSessionService: AuthSessionService,
     private readonly passwordPolicyService: PasswordPolicyService,
     private readonly audit: SecurityAuditService,
+    private readonly permissionCache: PermissionCacheService,
     @InjectRepository(Password)
     private passwordRepository: Repository<Password>,
     private readonly rolesService: RolesService,
@@ -94,6 +96,7 @@ export class UsersService {
     await this.authSessionService.revokeAll(id, 'account_removed');
     await this.authSessionService.invalidateAccountStatus(id);
     await this.passwordPolicyService.forget(id);
+    await this.permissionCache.invalidateUser(id);
   }
 
   async create(userOption) {
@@ -143,6 +146,7 @@ export class UsersService {
     const saved = await this.usersRepository.save(user);
     delete saved.password;
     await this.authSessionService.invalidateAccountStatus(user.id);
+    await this.permissionCache.invalidateUser(user.id);
     if (disabling) {
       await this.authSessionService.revokeAll(user.id, 'disabled');
       await this.audit.record(request, {

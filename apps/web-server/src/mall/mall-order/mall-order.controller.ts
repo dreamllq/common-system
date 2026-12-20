@@ -11,6 +11,7 @@ import { MallOrderPaginateDto } from './dtos/paginate.dto';
 import { MallOrderPaginateResponse } from './responses/paginate.res';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { UsersService } from 'src/users/users.service';
+import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @ApiTags('mallOrder')
 @UseInterceptors(new TransformInterceptor())
@@ -21,6 +22,7 @@ export class MallOrderController {
     private readonly usersService: UsersService
   ) {}
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '创建订单',
     operationId: 'create'
@@ -35,6 +37,7 @@ export class MallOrderController {
     });
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '订单登录用户游标分页',
     operationId: 'paginateWidthCursorSession'
@@ -62,6 +65,7 @@ export class MallOrderController {
     });
   }
 
+  @AuthenticatedOnly()
   @ApiOperation({
     summary: '获取订单',
     operationId: 'get'

@@ -19,7 +19,9 @@ describe('loadAuthPolicy', () => {
         ipMaxFailures: 30,
         ipLockSeconds: 900
       },
-      password: { minLength: 8, minCharacterClasses: 3, history: 5 }
+      password: { minLength: 8, minCharacterClasses: 3, history: 5 },
+      strictPermissions: true,
+      permissionCacheSeconds: 60
     });
   });
 
