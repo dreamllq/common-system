@@ -43,6 +43,7 @@ describe('UsersService', () => {
   let service: UsersService;
   let departments: { descendantsOf: Mock };
   let dataScope: DataScopeService;
+  let systems: { setGrants: Mock; grantDefaults: Mock; grantsOf: Mock };
 
   const entityTable = new Map<any, string>([
     [User, 'user'],
@@ -87,6 +88,7 @@ describe('UsersService', () => {
 
     departments = { descendantsOf: vi.fn().mockResolvedValue([]) };
     dataScope = new DataScopeService(departments as any);
+    systems = { setGrants: vi.fn(async () => []), grantDefaults: vi.fn(async () => []), grantsOf: vi.fn(async () => []) };
     service = new UsersService(
       usersRepository as any,
       authSessionService as any,
@@ -101,7 +103,8 @@ describe('UsersService', () => {
       smsService as any,
       weixinMiniProgramService as any,
       dataSource as any,
-      dataScope as any
+      dataScope as any,
+      systems as any
     );
     (hashPassword as Mock).mockClear();
     (hashPassword as Mock).mockImplementation(async (plain: string) => `hashed(${plain})`);
@@ -115,7 +118,7 @@ describe('UsersService', () => {
       await expect(service.findOne('u1')).resolves.toEqual({ id: 'u1' });
       expect(usersRepository.findOne).toHaveBeenCalledWith({
         where: { id: 'u1' },
-        relations: { roles: { resources: true }, dept: true }
+        relations: { roles: { resources: true }, dept: true, systems: true }
       });
     });
 
@@ -602,7 +605,7 @@ describe('UsersService', () => {
       expect(args.skip).toBe(10);
       expect(args.take).toBe(10);
       expect(args.order).toEqual({ createDate: 'DESC' });
-      expect(args.relations).toEqual({ roles: true, dept: true });
+      expect(args.relations).toEqual({ roles: true, dept: true, systems: true });
     });
 
     it('does not filter by username when the filter is empty', async () => {
@@ -740,6 +743,7 @@ describe('UsersService data range', () => {
   let usersRepository: { find: Mock; findOne: Mock; findAndCount: Mock; save: Mock };
   let rolesService: { findByIds: Mock };
   let departments: { descendantsOf: Mock };
+  let systems: { setGrants: Mock; grantDefaults: Mock; grantsOf: Mock };
   let service: UsersService;
   let managerRepos: Record<string, Record<string, Mock>>;
 
@@ -761,6 +765,7 @@ describe('UsersService data range', () => {
     };
     rolesService = { findByIds: vi.fn().mockResolvedValue([]) };
     departments = { descendantsOf: vi.fn().mockResolvedValue([{ id: 'd11' }]) };
+    systems = { setGrants: vi.fn(async () => []), grantDefaults: vi.fn(async () => []), grantsOf: vi.fn(async () => []) };
     managerRepos = { user: { findOne: vi.fn(), delete: vi.fn() }, password: { delete: vi.fn() }, address: { delete: vi.fn() }, weixinPlatformUser: { delete: vi.fn() } };
     const manager = { getRepository: vi.fn((entity: any) => managerRepos[entityTable.get(entity) || entity]) };
     service = new UsersService(
@@ -777,13 +782,14 @@ describe('UsersService data range', () => {
       {} as any,
       {} as any,
       { transaction: vi.fn(async (cb: (mgr: any) => Promise<any>) => cb(manager)) } as any,
-      new DataScopeService(departments as any)
+      new DataScopeService(departments as any),
+      systems as any
     );
   });
 
   it('lists every account for an unrestricted range and only the own department otherwise', async () => {
     await service.findAll();
-    expect(usersRepository.find).toHaveBeenCalledWith({ relations: { roles: true, dept: true } });
+    expect(usersRepository.find).toHaveBeenCalledWith({ relations: { roles: true, dept: true, systems: true } });
 
     await service.findAll(scopedRequest({ ownDept: true, ownDeptAndBelow: true }, 'd1'));
 

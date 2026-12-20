@@ -16,6 +16,10 @@ import { GrantLoaderService } from './authz/abac/grant-loader.service';
 import { AuthzExplainService } from './authz/abac/authz-explain.service';
 import { DataScopeService } from './authz/data-scope.service';
 import { SensitiveFieldsInterceptor } from './authz/sensitive-fields.interceptor';
+import { SystemService } from './authz/system/system.service';
+import { IamSystem } from './authz/system/iam-system.entity';
+import { SystemController } from './authz/system/system.controller';
+import { Role } from 'src/roles/role.entity';
 import { DepartmentModule } from 'src/department/department.module';
 import { PermissionRegistryService } from './authz/permission-registry.service';
 import { RouteInventoryService } from './authz/route-inventory.service';
@@ -39,9 +43,11 @@ import { SessionStore } from './session/session.store';
       Resource,
       User,
       IamGrantRule,
+      IamSystem,
+      Role,
     ]),
   ],
-  controllers: [AuthzController],
+  controllers: [AuthzController, SystemController],
   providers: [
     { provide: AUTH_POLICY, useFactory: () => loadAuthPolicy() },
     SessionStore,
@@ -58,6 +64,7 @@ import { SessionStore } from './session/session.store';
     AuthzExplainService,
     DataScopeService,
     SensitiveFieldsInterceptor,
+    SystemService,
   ],
   exports: [
     JwtModule,
@@ -71,6 +78,7 @@ import { SessionStore } from './session/session.store';
     GrantRuleService,
     GrantLoaderService,
     DataScopeService,
+    SystemService,
   ],
 })
 export class IamModule {}

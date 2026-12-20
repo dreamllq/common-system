@@ -1,8 +1,10 @@
 <template>
   <el-dialog
     v-model='dialogVisible'
+    class='scroll-body'
     title='创建'
     width='500px'
+    top='5vh'
     @closed='onClosed'
   >
     <biz-form v-if='dialogVisible' ref='formRef' />
@@ -37,6 +39,7 @@ const onSubmit = async () => {
       username: data.username,
       password: data.password,
       mustChangePassword: data.password ? data.mustChangePassword : undefined,
+    systemCodes: data.systemCodes,
       deptId: data.deptId || undefined,
       roleIds: data.roleIds,
       nickName: data.nickName,

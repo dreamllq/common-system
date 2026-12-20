@@ -6,6 +6,7 @@ import { Address } from 'src/address/address.entity';
 import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.entity';
 import { Department } from 'src/department/department.entity';
 import type { AccountKind } from 'src/iam/auth-policy';
+import { IamSystem } from 'src/iam/authz/system/iam-system.entity';
 
 @Entity()
 export class User {
@@ -24,6 +25,15 @@ export class User {
   @ApiPropertyOptional({ description: '所属部门id' })
   @Column({ type: 'varchar', length: 36, nullable: true })
     deptId: string | null;
+
+  @ApiProperty({ type: () => [IamSystem], description: '可以登录的系统' })
+  @ManyToMany(() => IamSystem)
+  @JoinTable({
+    name: 'iam_account_system',
+    joinColumn: { name: 'userId', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'systemId', referencedColumnName: 'id' }
+  })
+    systems: IamSystem[];
 
   @ApiPropertyOptional({ type: () => Department, description: '所属部门' })
   @ManyToOne(() => Department, (department) => department.members, { nullable: true })

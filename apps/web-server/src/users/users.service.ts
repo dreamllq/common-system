@@ -23,6 +23,7 @@ import { AuthSessionService } from 'src/iam/session/auth-session.service';
 import { AuditActions, SecurityAuditService } from 'src/iam/audit/security-audit.service';
 import { PermissionCacheService } from 'src/iam/authz/permission-cache.service';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
+import { defaultSystemCodes, SystemService } from 'src/iam/authz/system/system.service';
 
 const operatorOf = (request?: Request): string | null => (request?.user as AuthenticatedRequest['user'] | undefined)?.id ?? null;
 
@@ -44,12 +45,13 @@ export class UsersService {
     private readonly smsService: SmsService,
     private readonly weixinMiniProgramService: WeixinMiniProgramService,
     private readonly dataSource: DataSource,
-    private readonly dataScope: DataScopeService
+    private readonly dataScope: DataScopeService,
+  private readonly systems: SystemService
   ) {}
 
   async findAll(request?: Request): Promise<User[]> {
     const where = this.dataScope.selfFragments(await this.dataScope.of(request as AuthenticatedRequest));
-    return this.usersRepository.find({ relations: { roles: true, dept: true }, ...(where.length > 0 ? { where } : {}) });
+    return this.usersRepository.find({ relations: { roles: true, dept: true, systems: true }, ...(where.length > 0 ? { where } : {}) });
   }
 
   async findScoped(id: string, request?: Request): Promise<User> {
@@ -61,7 +63,7 @@ export class UsersService {
     return user;
   }
 
-  findOne(id, options: {relations?: FindOptionsRelations<User>} = { relations: { roles: { resources: true }, dept: true } }): Promise<User> {
+  findOne(id, options: {relations?: FindOptionsRelations<User>} = { relations: { roles: { resources: true }, dept: true, systems: true } }): Promise<User> {
     return this.usersRepository.findOne({
       where: { id },
       relations: options.relations
@@ -154,6 +156,7 @@ export class UsersService {
     const saved = await this.usersRepository.save(user);
     delete saved.password;
     await this.passwordPolicyService.record(saved.id, password.password);
+    saved.systems = await this.systems.setGrants(saved.id, userOption.systemCodes ?? defaultSystemCodes(kind));
     return saved;
   }
 
@@ -192,6 +195,9 @@ export class UsersService {
     delete saved.password;
     await this.authSessionService.invalidateAccountStatus(user.id);
     await this.permissionCache.invalidateUser(user.id);
+    if (userOption.systemCodes !== undefined) {
+      saved.systems = await this.systems.setGrants(user.id, userOption.systemCodes);
+    }
     if (disabling) {
       await this.authSessionService.revokeAll(user.id, 'disabled');
       await this.audit.record(request, {
@@ -274,7 +280,7 @@ export class UsersService {
       order: { createDate: 'DESC' },
       skip: (options.pageNo - 1) * options.pageSize,
       take: options.pageSize,
-      relations: { roles: true, dept: true }
+      relations: { roles: true, dept: true, systems: true }
     });
     return {
       list,
@@ -290,7 +296,9 @@ export class UsersService {
       const newUser = new User();
       newUser.mobile = mobile;
       newUser.nickName = '手机用户';
-      return await this.usersRepository.save(newUser);
+      const saved = await this.usersRepository.save(newUser);
+      await this.systems.grantDefaults(saved.id, 'customer');
+      return saved;
     }
   }
 
@@ -298,6 +306,7 @@ export class UsersService {
     const weixinPlatformUser = await this.weixinPlatformUserService.getByAppidAndCode(appid, code);
     if (!weixinPlatformUser.user) {
       const user = await this.usersRepository.save(new User());
+      await this.systems.grantDefaults(user.id, 'customer');
       await this.weixinPlatformUserService.bindUser(weixinPlatformUser, user);
       return user;
     }

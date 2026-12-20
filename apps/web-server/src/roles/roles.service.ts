@@ -1,3 +1,5 @@
+import { SYSTEM_CONSOLE, SystemService } from 'src/iam/authz/system/system.service';
+import type { IamSystem } from 'src/iam/authz/system/iam-system.entity';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IPaginationOptions, IPaginationResult } from 'src/types';
@@ -20,18 +22,19 @@ export class RolesService {
     private readonly permissionCache: PermissionCacheService,
     private readonly grantRules: GrantRuleService,
     private readonly departmentsService: DepartmentService,
+    private readonly systems: SystemService,
   ) {}
 
   findAll(): Promise<Role[]> {
     return this.rolesRepository.find({
-      relations: { resources: true, rules: { resource: true } },
+      relations: { resources: true, rules: { resource: true }, system: true },
     });
   }
 
   findOne(id: string): Promise<Role> {
     return this.rolesRepository.findOne({
       where: { id },
-      relations: { resources: true, rules: { resource: true } },
+      relations: { resources: true, rules: { resource: true }, system: true },
     });
   }
 
@@ -51,6 +54,9 @@ export class RolesService {
     roleEntity.resources = resources;
     roleEntity.conditions = role.conditions ?? null;
     roleEntity.scope = scope;
+    roleEntity.system = await this.systemOf(
+      role.system === undefined ? SYSTEM_CONSOLE : role.system,
+    );
 
     const saved = await this.rolesRepository.save(roleEntity);
     if (role.rules) {
@@ -84,6 +90,9 @@ export class RolesService {
     const scope = await this.scopeOf(roleOption.scope);
 
     role.desc = roleOption.desc;
+    if (roleOption.system !== undefined) {
+      role.system = await this.systemOf(roleOption.system);
+    }
     role.resources = resources;
     if (roleOption.conditions !== undefined) {
       role.conditions = roleOption.conditions;
@@ -128,6 +137,10 @@ export class RolesService {
 
   findByIds(ids) {
     return this.rolesRepository.find({ where: { id: In(ids || []) } });
+  }
+
+  private async systemOf(code: string | null): Promise<IamSystem | null> {
+    return code ? (await this.systems.assertUsable([code]))[0] : null;
   }
 
   private async scopeOf(

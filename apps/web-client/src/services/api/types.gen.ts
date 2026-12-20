@@ -149,6 +149,74 @@ export type AuthzPermissionCatalogueResponse = {
     data: Array<Resource>;
 };
 
+export type IamSystem = {
+    id: string;
+    /**
+     * 系统代码，登录时用它指定目标系统
+     */
+    code: string;
+    /**
+     * 系统名称
+     */
+    name: string;
+    /**
+     * console 控制台，client 客户端（小程序、H5），external 接入的外部系统
+     */
+    kind: 'console' | 'client' | 'external';
+    /**
+     * 描述
+     */
+    desc: string;
+    /**
+     * 是否启用；停用后不能再登录，也不能把账号或角色归入其中
+     */
+    isActive: boolean;
+    /**
+     * 内置系统不能删除，控制台也不能停用
+     */
+    builtin: boolean;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate?: string;
+};
+
+export type SystemListResponse = {
+    code: number;
+    data: Array<IamSystem>;
+};
+
+export type SystemCreateDto = {
+    /**
+     * 系统代码，小写字母、数字、中划线
+     */
+    code: string;
+    /**
+     * 系统名称
+     */
+    name: string;
+    kind: 'console' | 'client' | 'external';
+    desc?: string;
+};
+
+export type SystemResponse = {
+    code: number;
+    data: IamSystem;
+};
+
+export type SystemUpdateDto = {
+    name?: string;
+    desc?: string;
+    /**
+     * 停用后不能再登录，也不能把账号或角色归入其中
+     */
+    isActive?: boolean;
+};
+
 export type Department = {
     /**
      * 部门id
@@ -308,6 +376,10 @@ export type LoginDto = {
      * 用户密码
      */
     password: string;
+    /**
+     * 要登录的系统代码；缺省时取账号有权登录的第一个系统，密码登录优先控制台，其它登录优先客户端
+     */
+    system?: string;
 };
 
 export type LoginBySmsCodeDto = {
@@ -319,15 +391,27 @@ export type LoginBySmsCodeDto = {
      * 验证码
      */
     code: string;
+    /**
+     * 要登录的系统代码；缺省时取账号有权登录的第一个系统，密码登录优先控制台，其它登录优先客户端
+     */
+    system?: string;
 };
 
 export type LoginByWeixinDto = {
     appid: string;
     code: string;
+    /**
+     * 要登录的系统代码；缺省时取账号有权登录的第一个系统，密码登录优先控制台，其它登录优先客户端
+     */
+    system?: string;
 };
 
 export type LoginByCodeDto = {
     code: string;
+    /**
+     * 要登录的系统代码；缺省时取账号有权登录的第一个系统，密码登录优先控制台，其它登录优先客户端
+     */
+    system?: string;
 };
 
 export type Password = {
@@ -404,6 +488,10 @@ export type Role = {
     scope?: {
         [key: string]: unknown;
     };
+    /**
+     * 角色所属的系统；为空时对所有系统生效
+     */
+    system?: IamSystem | null;
     rules?: Array<IamGrantRule>;
     creator: User;
     /**
@@ -497,6 +585,10 @@ export type User = {
      */
     deptId?: string;
     /**
+     * 可以登录的系统
+     */
+    systems: Array<IamSystem>;
+    /**
      * 所属部门
      */
     dept?: Department;
@@ -584,6 +676,10 @@ export type CreateUsersDto = {
      * 首次登录是否必须修改密码，设置了密码时缺省为 true
      */
     mustChangePassword?: boolean;
+    /**
+     * 可以登录的系统代码；创建时不传则按账号类型给默认值（员工：控制台和客户端，客户：客户端）
+     */
+    systemCodes?: Array<string>;
 };
 
 export type InsertResult = {
@@ -630,6 +726,10 @@ export type UserUpdateDto = {
      * 账号类型；改为客户时不能带角色
      */
     kind?: 'staff' | 'customer';
+    /**
+     * 可以登录的系统代码；创建时不传则按账号类型给默认值（员工：控制台和客户端，客户：客户端）
+     */
+    systemCodes?: Array<string>;
 };
 
 export type UpdateResult = {
@@ -781,6 +881,10 @@ export type CreateRolesDto = {
      * 授权级规则，传了就整体替换该角色已有的规则
      */
     rules?: Array<GrantRuleDto>;
+    /**
+     * 角色所属的系统代码，缺省为 console；传 null 表示对所有系统生效
+     */
+    system?: string | null;
 };
 
 export type RoleGetSuccessResponse = {
@@ -809,6 +913,10 @@ export type UpdateRoleDto = {
      * 授权级规则，传了就整体替换该角色已有的规则
      */
     rules?: Array<GrantRuleDto>;
+    /**
+     * 角色所属的系统代码，缺省为 console；传 null 表示对所有系统生效
+     */
+    system?: string | null;
 };
 
 export type ResourceGetAllSuccessResult = {
@@ -3557,6 +3665,75 @@ export type InvalidatePermissionCacheResponses = {
 };
 
 export type InvalidatePermissionCacheResponse = InvalidatePermissionCacheResponses[keyof InvalidatePermissionCacheResponses];
+
+export type ListSystemsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/authz/systems';
+};
+
+export type ListSystemsResponses = {
+    200: SystemListResponse;
+};
+
+export type ListSystemsResponse = ListSystemsResponses[keyof ListSystemsResponses];
+
+export type CreateSystemData = {
+    body: SystemCreateDto;
+    path?: never;
+    query?: never;
+    url: '/api/authz/systems';
+};
+
+export type CreateSystemResponses = {
+    200: SystemResponse;
+};
+
+export type CreateSystemResponse = CreateSystemResponses[keyof CreateSystemResponses];
+
+export type MySystemsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/authz/systems/mine';
+};
+
+export type MySystemsResponses = {
+    200: SystemListResponse;
+};
+
+export type MySystemsResponse = MySystemsResponses[keyof MySystemsResponses];
+
+export type RemoveSystemData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/authz/systems/{id}';
+};
+
+export type RemoveSystemResponses = {
+    200: SuccessResult;
+};
+
+export type RemoveSystemResponse = RemoveSystemResponses[keyof RemoveSystemResponses];
+
+export type UpdateSystemData = {
+    body: SystemUpdateDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/authz/systems/{id}';
+};
+
+export type UpdateSystemResponses = {
+    200: SystemResponse;
+};
+
+export type UpdateSystemResponse = UpdateSystemResponses[keyof UpdateSystemResponses];
 
 export type GetTreeData = {
     body?: never;

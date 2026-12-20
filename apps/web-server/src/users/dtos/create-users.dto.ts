@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { AccountKind } from 'src/iam/auth-policy';
-import { IsArray, IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsIn, IsOptional, IsString, ArrayUnique } from 'class-validator';
 
 export class CreateUsersDto {
 
@@ -54,4 +54,11 @@ export class CreateUsersDto {
   @IsOptional()
   @IsBoolean()
     mustChangePassword?: boolean;
+
+  @ApiPropertyOptional({ type: [String], description: '可以登录的系统代码；创建时不传则按账号类型给默认值（员工：控制台和客户端，客户：客户端）' })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsString({ each: true })
+    systemCodes?: string[];
 }

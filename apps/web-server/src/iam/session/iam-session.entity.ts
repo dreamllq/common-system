@@ -32,6 +32,9 @@ export class IamSession {
   @Column({ type: 'datetime', nullable: true })
     authenticatedAt: Date | null;
 
+  @Column({ type: 'varchar', length: 64, nullable: true })
+    systemCode: string | null;
+
   @CreateDateColumn({ type: 'datetime' })
     createDate: Date;
 

@@ -24,6 +24,7 @@ describe('GrantLoaderService', () => {
           conditions: { ip: { allow: ['10.0.0.0/8'] } },
           scope: { dept: 'dept' },
           resources: [{ id: 'res-1', key: 'mall_read' }],
+          system: { code: 'crm' },
         },
       ],
     });
@@ -41,13 +42,14 @@ describe('GrantLoaderService', () => {
           conditions: { ip: { allow: ['10.0.0.0/8'] } },
           scope: { dept: 'dept' },
           rules: { mall_read: { scope: { dept: 'self' } } },
+          system: 'crm',
         },
       ],
       deptId: 'd1',
     });
     expect(users.findOne).toHaveBeenCalledWith({
       where: { id: 'u1' },
-      relations: { roles: { resources: true } },
+      relations: { roles: { resources: true, system: true } },
     });
     expect(rules.findByRoleIds).toHaveBeenCalledWith(['r1']);
   });

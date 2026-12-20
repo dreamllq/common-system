@@ -22,7 +22,7 @@ export class GrantLoaderService {
   async load(userId: string): Promise<ResolvedPermissions> {
     const user = await this.users.findOne({
       where: { id: userId },
-      relations: { roles: { resources: true } },
+      relations: { roles: { resources: true, system: true } },
     });
     if (!user) {
       return NO_GRANTS;

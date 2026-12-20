@@ -46,6 +46,7 @@ type RoleDefaultData = {
   conditions: Conditions | null;
   scope: DataScope | null;
   rules: GrantRule[];
+  system: unknown;
 };
 
 type RoleFormData = {
@@ -55,6 +56,7 @@ type RoleFormData = {
   conditions: Conditions | null;
   scope: DataScope | null;
   rules: GrantRule[];
+  system?: string | null;
 };
 
 const dialogVisible = ref(false);
@@ -85,7 +87,8 @@ const onSubmit = async () => {
       desc: data.desc,
       conditions: data.conditions,
       scope: data.scope,
-      rules: data.rules
+      rules: data.rules,
+      system: data.system
     }
   });
   success = true;
@@ -102,7 +105,16 @@ const onClosed = () => {
   deferred = null;
 };
 
-const editDefaultData = ref<RoleDefaultData>({ id: '', name: '', desc: '', resourceIds: [], conditions: null, scope: null, rules: [] });
+const editDefaultData = ref<RoleDefaultData>({
+  id: '',
+  name: '',
+  desc: '',
+  resourceIds: [],
+  conditions: null,
+  scope: null,
+  rules: [],
+  system: null,
+});
 const loadingDataFlag = ref(false);
 
 const edit = async ({ id }: { id: string }): Promise<void> => {
@@ -120,7 +132,8 @@ const edit = async ({ id }: { id: string }): Promise<void> => {
     resourceIds: (role.resources ?? []).map(item => item.id),
     conditions: (role.conditions as Conditions | null | undefined) ?? null,
     scope: (role.scope as unknown as DataScope | null | undefined) ?? null,
-    rules: (role.rules ?? []).map(toRule)
+    rules: (role.rules ?? []).map(toRule),
+    system: role.system ?? null,
   };
   loadingDataFlag.value = false;
   return deferred.promise;

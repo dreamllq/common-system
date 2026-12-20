@@ -99,6 +99,7 @@ describe('AuthSessionService', () => {
   let dataSource: { getRepository: Mock };
   let audit: { record: Mock };
   let loginProtection: { recordFailure: Mock; recordSuccess: Mock };
+  let systems: { resolveTarget: Mock };
   let service: AuthSessionService;
   let userRow: Record<string, unknown> | null;
 
@@ -115,7 +116,8 @@ describe('AuthSessionService', () => {
     dataSource = { getRepository: vi.fn(() => ({ findOne: vi.fn(async () => userRow) })) };
     audit = { record: vi.fn(async () => undefined) };
     loginProtection = { recordFailure: vi.fn(async () => ({ locked: false })), recordSuccess: vi.fn() };
-    service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any);
+    systems = { resolveTarget: vi.fn(async () => ({ code: 'console', isActive: true })) };
+    service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any, systems as any);
   });
 
   afterEach(() => {
@@ -149,7 +151,7 @@ describe('AuthSessionService', () => {
       expect(await store.list('u1')).toHaveLength(1);
       expect(audit.record).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ action: 'login.success', result: 'success', userId: 'u1', target: 'password', details: { mode: 'bearer', kind: 'staff' } })
+        expect.objectContaining({ action: 'login.success', result: 'success', userId: 'u1', target: 'password', details: { mode: 'bearer', kind: 'staff', system: 'console' } })
       );
     });
 
@@ -197,7 +199,7 @@ describe('AuthSessionService', () => {
 
     it('does not mark cookies as secure outside production unless told to', async () => {
       policy = loadAuthPolicy({ NODE_ENV: 'development' });
-      service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any);
+      service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any, systems as any);
 
       const { res } = await issueCookie();
 
@@ -211,7 +213,7 @@ describe('AuthSessionService', () => {
 
       expect(audit.record).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ action: 'login.success', details: { mode: 'bearer', kind: 'customer' } })
+        expect.objectContaining({ action: 'login.success', details: { mode: 'bearer', kind: 'customer', system: 'console' } })
       );
       expect(tokens.expires_in).toBe(12 * 60 * 60);
     });
@@ -236,6 +238,30 @@ describe('AuthSessionService', () => {
       expect(smsSession?.authenticatedAt).toBe(0);
       expect(repository.insert.mock.calls[0][0]).toMatchObject({ authenticatedAt: new Date(START) });
       expect(repository.insert.mock.calls[1][0]).toMatchObject({ authenticatedAt: null });
+    });
+
+    it('binds the session to the system it was opened for', async () => {
+      systems.resolveTarget.mockResolvedValueOnce({ code: 'client', isActive: true });
+
+      const { access_token } = await issueBearer();
+
+      expect(systems.resolveTarget).toHaveBeenCalledWith('u1', undefined, ['console', 'client']);
+      await expect(service.verifyAccessToken(access_token)).resolves.toMatchObject({ system: 'client' });
+      expect(repository.insert.mock.calls[0][0]).toMatchObject({ systemCode: 'client' });
+      expect(audit.record).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ details: { mode: 'bearer', kind: 'staff', system: 'client' } }));
+
+      await issueCookie('u2');
+      expect(systems.resolveTarget).toHaveBeenLastCalledWith('u2', undefined, ['client', 'console']);
+    });
+
+    it('passes an explicitly requested system on and opens nothing when the account may not enter it', async () => {
+      systems.resolveTarget.mockRejectedValueOnce(Object.assign(new Error('denied'), { status: 403 }));
+
+      await expect(service.issue('u1', { req: request(), methods: ['password'], system: 'crm' })).rejects.toThrow('denied');
+
+      expect(systems.resolveTarget).toHaveBeenCalledWith('u1', 'crm', ['console', 'client']);
+      expect(repository.insert).not.toHaveBeenCalled();
+      expect(await store.list('u1')).toEqual([]);
     });
 
     it('refuses to open a session for a disabled account', async () => {
@@ -265,7 +291,7 @@ describe('AuthSessionService', () => {
           findOne: vi.fn(async () => ({ id: 'u1', username: 'bob', password: { password: 'hashed(old)' }, ...overrides }))
         }))
       };
-      service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any);
+      service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any, loginProtection as any, systems as any);
     };
 
     it('marks the current session as freshly verified', async () => {
@@ -361,7 +387,8 @@ describe('AuthSessionService', () => {
         sessionId: expect.any(String),
         authMode: 'bearer',
         mustChangePassword: false,
-        authenticatedAt: START
+        authenticatedAt: START,
+        system: 'console',
       });
     });
 
@@ -635,7 +662,7 @@ describe('AuthSessionService', () => {
     const stored = (await store.get(sid)) as StoredSession;
 
     expect(Object.keys(stored).sort()).toEqual(
-      ['absoluteExpiresAt', 'authenticatedAt', 'idleExpiresAt', 'idleSeconds', 'mode', 'mustChangePassword', 'previousRefreshTokenHash', 'previousValidUntil', 'refreshTokenHash', 'sid', 'userId'].sort()
+      ['absoluteExpiresAt', 'authenticatedAt', 'idleExpiresAt', 'idleSeconds', 'mode', 'mustChangePassword', 'previousRefreshTokenHash', 'previousValidUntil', 'refreshTokenHash', 'sid', 'system', 'userId'].sort()
     );
     expect(stored.sid).toBe(sid);
   });

@@ -108,7 +108,7 @@ export class AuthController {
   @Public()
   @Post('login')
   async login(@Request() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response) {
-    return this.authService.login(req.user, { req, res });
+    return this.authService.login(req.user, { req, res, system: req.body.system });
   }
 
   @ApiOperation({
@@ -119,7 +119,7 @@ export class AuthController {
   @Public()
   @Post('loginBySmsCode')
   async loginBySmsCode(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() loginDto: LoginBySmsCodeDto) {
-    return this.authService.loginBySmsCode(loginDto.mobile, loginDto.code, { req, res });
+    return this.authService.loginBySmsCode(loginDto.mobile, loginDto.code, { req, res, system: loginDto.system });
   }
 
   @ApiOperation({
@@ -130,7 +130,7 @@ export class AuthController {
   @Public()
   @Post('loginByWeixin')
   async loginByWeixin(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() loginDto: LoginByWeixinDto) {
-    return this.authService.loginByWeixin(loginDto, { req, res });
+    return this.authService.loginByWeixin(loginDto, { req, res, system: loginDto.system });
   }
 
   @ApiOperation({
@@ -141,7 +141,7 @@ export class AuthController {
   @Public()
   @Post('loginByWeixinMobile')
   async loginByWeixinMobile(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() loginDto: LoginByWeixinDto) {
-    return this.authService.loginByWeixinMobile(loginDto, { req, res });
+    return this.authService.loginByWeixinMobile(loginDto, { req, res, system: loginDto.system });
   }
 
   @ApiOperation({
@@ -152,7 +152,7 @@ export class AuthController {
   @Public()
   @Post('loginByCode')
   async loginByCode(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response, @Body() loginDto: LoginByCodeDto) {
-    return this.authService.loginByCode(loginDto.code, { req, res });
+    return this.authService.loginByCode(loginDto.code, { req, res, system: loginDto.system });
   }
 
   @AuthenticatedOnly()

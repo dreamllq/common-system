@@ -31,10 +31,12 @@ import {
   type GrantView,
 } from 'src/iam/authz/abac/decide';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
+import { SYSTEM_CONSOLE } from 'src/iam/authz/system/system.service';
 
 export const PERMISSION_DENIED_CODE = 11016;
 export const PERMISSION_UNDECLARED_CODE = 11017;
 export const PERMISSION_CONDITIONS_CODE = 11023;
+export const CONSOLE_ONLY_CODE = 11028;
 
 const DEFAULT_SYSTEM = 'console';
 
@@ -78,6 +80,22 @@ export class PermissionsGuard implements CanActivate {
       [];
     if (required.length === 0) {
       return this.handleUndeclared(request, userId, targets);
+    }
+
+    if (request.user?.system && request.user.system !== SYSTEM_CONSOLE) {
+      await this.audit.record(request, {
+        action: AuditActions.accessDenied,
+        result: 'denied',
+        userId,
+        sessionId: request.user.sessionId,
+        reason: `a session of the system "${request.user.system}" may not call console routes`,
+        target: `${request.method} ${request.path}`,
+        details: { required, route: `${request.method} ${this.routePattern(request)}` },
+      });
+      throw new ForbiddenException({
+        message: '该接口属于控制台，请从控制台登录',
+        code: CONSOLE_ONLY_CODE,
+      });
     }
 
     const resolved = await this.cache.resolve(userId, () =>
@@ -141,7 +159,7 @@ export class PermissionsGuard implements CanActivate {
     return {
       now: new Date(),
       ip: clientAddress(request),
-      system: DEFAULT_SYSTEM,
+      system: request.user?.system ?? DEFAULT_SYSTEM,
       timeZone: this.policy.timeZone,
     };
   }

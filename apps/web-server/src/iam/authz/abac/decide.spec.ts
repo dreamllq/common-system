@@ -33,6 +33,7 @@ describe('resolveRoles', () => {
           name: '运营',
           conditions: WORK_HOURS,
           scope: { dept: 'custom', deptIds: ['d1', 'd1'] },
+          system: { code: 'crm' },
           resources: [
             { id: 'res-1', key: 'mall_read' },
             { id: 'res-2', key: 'mall_write' },
@@ -64,6 +65,7 @@ describe('resolveRoles', () => {
           scope: { dept: 'self' },
         },
       },
+      system: 'crm',
     });
   });
 
@@ -142,6 +144,19 @@ describe('decide', () => {
     expect(
       blocked.blocked[0].failures.map((failure) => failure.dimension),
     ).toEqual(['time']);
+  });
+
+  it('only counts the roles that belong to the system the request comes from', () => {
+    const roles = {
+      ...base,
+      roles: [{ ...base.roles[0], system: 'crm' }, base.roles[1]],
+    };
+
+    expect(decide(roles, ['mall_write'], monday).allowed).toBe(false);
+    expect(
+      decide(roles, ['mall_write'], { ...monday, system: 'crm' }).allowed,
+    ).toBe(true);
+    expect(decide(roles, ['mall_read'], monday).allowed).toBe(true);
   });
 
   it('needs every required permission and says which ones are missing', () => {

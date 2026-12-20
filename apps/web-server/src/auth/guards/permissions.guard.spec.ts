@@ -10,6 +10,7 @@ import type {
 import { ALL_DATA, type DataScope } from 'src/iam/authz/abac/scope';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 import {
+  CONSOLE_ONLY_CODE,
   PERMISSION_CONDITIONS_CODE,
   PERMISSION_DENIED_CODE,
   PERMISSION_UNDECLARED_CODE,
@@ -499,6 +500,40 @@ describe('PermissionsGuard', () => {
         },
       }),
     );
+  });
+
+  it('refuses console routes for a session of another system, whoever the account is', async () => {
+    grant([], true);
+    const request = { user: { ...account, system: 'client' }, method: 'GET', path: '/api/users' };
+    declare({ [PERMISSIONS_KEY]: ['users_read'] });
+
+    const error = await guard.canActivate(createContext(request as AuthenticatedRequest)).catch(e => e);
+
+    expect(error.getStatus()).toBe(403);
+    expect(error.getResponse()).toEqual({ message: '该接口属于控制台，请从控制台登录', code: 11028 });
+    expect(grants.load).not.toHaveBeenCalled();
+    expect(audit.record).toHaveBeenCalledWith(
+      request,
+      expect.objectContaining({ action: 'access.denied', result: 'denied', userId: 'u1', reason: 'a session of the system "client" may not call console routes' })
+    );
+  });
+
+  it('reads the public and self service routes with a session of any system', async () => {
+    declare({ [IS_AUTHENTICATED_ONLY_KEY]: true });
+
+    await expect(guard.canActivate(createContext({ user: { ...account, system: 'client' } } as AuthenticatedRequest))).resolves.toBe(true);
+  });
+
+  it('judges the source-system condition against the system of the session', async () => {
+    grant([role('r1', '本系统', ['users_read'], { conditions: { systems: ['client'] } })]);
+    declare({ [PERMISSIONS_KEY]: ['users_read'] });
+
+    const error = await guard.canActivate(createContext({ user: account } as AuthenticatedRequest)).catch(e => e);
+
+    expect(error.getResponse()).toMatchObject({ code: 11023, details: { reason: '本系统（来源系统：仅允许从 client 访问，当前来自 console）' } });
+
+    grant([role('r1', '本系统', ['users_read'], { conditions: { systems: ['console'] } })]);
+    await expect(guard.canActivate(createContext({ user: account } as AuthenticatedRequest))).resolves.toBe(true);
   });
 
   describe('undeclared routes', () => {

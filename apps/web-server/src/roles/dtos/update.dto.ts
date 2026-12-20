@@ -54,4 +54,9 @@ export class UpdateRoleDto {
   @ValidateNested({ each: true })
   @Type(() => GrantRuleDto)
   rules?: GrantRuleDto[];
+
+  @ApiPropertyOptional({ nullable: true, description: '角色所属的系统代码，缺省为 console；传 null 表示对所有系统生效' })
+  @IsOptional()
+  @IsString()
+    system?: string | null;
 }

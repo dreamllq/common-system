@@ -47,7 +47,7 @@ export class SensitiveFieldsInterceptor implements NestInterceptor {
         const contextNow = {
           now: new Date(),
           ip: request.ip ?? null,
-          system: 'console',
+          system: request.user?.system ?? 'console',
           timeZone: 'Asia/Shanghai',
         };
         const allowed = (permission: string) =>

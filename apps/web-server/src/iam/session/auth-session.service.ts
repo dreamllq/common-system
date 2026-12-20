@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { verifyPassword } from 'src/common/password-hash';
 import { loginAttemptFrom, LoginProtectionService } from '../login-protection/login-protection.service';
+import { SYSTEM_CONSOLE, SystemService } from '../authz/system/system.service';
 import { BadRequestException, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
@@ -21,6 +22,7 @@ export interface RequestUser {
   authMode: AuthMode;
   mustChangePassword?: boolean;
   authenticatedAt?: number;
+  system?: string;
 }
 
 export interface IssuedTokens {
@@ -32,6 +34,7 @@ export interface IssuedTokens {
 export interface SessionContext {
   req?: Request;
   res?: Response;
+  system?: string;
 }
 
 export const AUTH_ERROR_CODES = {
@@ -62,10 +65,11 @@ export class AuthSessionService {
     private readonly audit: SecurityAuditService,
     @InjectRepository(IamSession) private readonly repository: Repository<IamSession>,
     @InjectDataSource() private readonly dataSource: DataSource,
-    private readonly loginProtection: LoginProtectionService
+    private readonly loginProtection: LoginProtectionService,
+    private readonly systems: SystemService
   ) {}
 
-  async issue(userId: string, context: { req: Request; res?: Response; methods: string[] }): Promise<IssuedTokens> {
+  async issue(userId: string, context: SessionContext & { req: Request; methods: string[] }): Promise<IssuedTokens> {
     const { req } = context;
     const mode = this.resolveMode(req);
     if (!(await this.assertAccountActive(userId, req))) {
@@ -73,6 +77,11 @@ export class AuthSessionService {
     }
     const flags = await this.accountFlags(userId);
     const kind = flags.kind;
+    const system = await this.systems.resolveTarget(
+      userId,
+      context.system,
+      context.methods.includes('password') ? [SYSTEM_CONSOLE, 'client'] : ['client', SYSTEM_CONSOLE]
+    );
     const ttl = this.policy.accessTokenTtl[mode];
     const idleSeconds = Math.max(this.policy.idle[kind], ttl);
     const now = Date.now();
@@ -89,7 +98,8 @@ export class AuthSessionService {
       idleExpiresAt: now + idleSeconds * 1000,
       absoluteExpiresAt: now + Math.max(this.policy.absolute[kind], idleSeconds) * 1000,
       mustChangePassword: flags.mustChangePassword,
-      authenticatedAt: context.methods.includes('password') ? now : 0
+      authenticatedAt: context.methods.includes('password') ? now : 0,
+      system: system.code
     };
     await this.store.save(session);
     try {
@@ -103,6 +113,7 @@ export class AuthSessionService {
         userAgent: this.userAgent(req),
         mustChangePassword: flags.mustChangePassword,
         authenticatedAt: context.methods.includes('password') ? new Date(now) : null,
+        systemCode: system.code,
         lastRefreshedAt: new Date(now),
         idleExpiresAt: new Date(session.idleExpiresAt),
         absoluteExpiresAt: new Date(session.absoluteExpiresAt),
@@ -123,7 +134,7 @@ export class AuthSessionService {
       userId,
       sessionId: sid,
       target: context.methods.join('+'),
-      details: { mode, kind }
+      details: { mode, kind, system: system.code }
     });
     return mode === 'cookie' ? { expires_in: ttl } : { access_token: accessToken, refresh_token: refreshToken, expires_in: ttl };
   }
@@ -161,7 +172,8 @@ export class AuthSessionService {
       sessionId: payload.sid,
       authMode: payload.am ?? 'bearer',
       mustChangePassword: session.mustChangePassword === true,
-      authenticatedAt: session.authenticatedAt ?? 0
+      authenticatedAt: session.authenticatedAt ?? 0,
+      system: session.system ?? SYSTEM_CONSOLE
     };
   }
 

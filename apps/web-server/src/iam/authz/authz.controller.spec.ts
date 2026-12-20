@@ -19,7 +19,7 @@ describe('AuthzController', () => {
       holdsPermission: vi.fn(),
       explain: vi.fn(),
       context: vi.fn(() => ({
-        now: new Date(),
+        now: new Date('2026-12-19T02:00:00Z'),
         ip: '127.0.0.1',
         system: 'console',
         timeZone: 'Asia/Shanghai',

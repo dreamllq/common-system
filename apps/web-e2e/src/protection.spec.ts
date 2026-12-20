@@ -114,7 +114,7 @@ test.describe('@smoke', () => {
 
     const code = ((await (await admin.get('/api/auth/authenticate', { headers: operatorHeaders })).json()).data) as string;
     const anonymous = await newContext();
-    const codeLogin = await anonymous.post('/api/auth/loginByCode', { data: { code } });
+    const codeLogin = await anonymous.post('/api/auth/loginByCode', { data: { code, system: 'console' } });
     expect(codeLogin.status()).toBe(201);
     const codedHeaders = { Authorization: `Bearer ${(await codeLogin.json()).data.access_token as string}` };
     await anonymous.dispose();
@@ -179,7 +179,7 @@ test.describe('@smoke', () => {
     const code = ((await (await admin.get('/api/auth/authenticate')).json()).data) as string;
 
     const coded = await playwright.request.newContext({ baseURL: e2eEnv.apiUrl, storageState: { cookies: [], origins: [] } });
-    expect((await coded.post('/api/auth/loginByCode', { headers: { 'x-auth-mode': 'cookie' }, data: { code } })).status()).toBe(201);
+    expect((await coded.post('/api/auth/loginByCode', { headers: { 'x-auth-mode': 'cookie' }, data: { code, system: 'console' } })).status()).toBe(201);
     const storageState = await coded.storageState();
     await coded.dispose();
 

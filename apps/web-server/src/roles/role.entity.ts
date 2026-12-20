@@ -4,6 +4,7 @@ import { User } from 'src/users/user.entity';
 import { IamGrantRule } from 'src/iam/authz/iam-grant-rule.entity';
 import type { Conditions } from 'src/iam/authz/abac/conditions';
 import type { DataScope } from 'src/iam/authz/abac/scope';
+import { IamSystem } from 'src/iam/authz/system/iam-system.entity';
 import {
   Column,
   CreateDateColumn,
@@ -56,6 +57,11 @@ export class Role {
   })
   @Column({ type: 'json', nullable: true })
   scope: DataScope | null;
+
+  @ApiPropertyOptional({ type: () => IamSystem, nullable: true, description: '角色所属的系统；为空时对所有系统生效' })
+  @ManyToOne(() => IamSystem, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'systemId' })
+    system: IamSystem | null;
 
   @ApiPropertyOptional({ type: () => [IamGrantRule] })
   @OneToMany(() => IamGrantRule, (rule) => rule.role)

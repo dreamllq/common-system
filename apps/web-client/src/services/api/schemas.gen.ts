@@ -323,6 +323,146 @@ export const AuthzPermissionCatalogueResponseSchema = {
     ]
 } as const;
 
+export const IamSystemSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        code: {
+            type: 'string',
+            description: '系统代码，登录时用它指定目标系统'
+        },
+        name: {
+            type: 'string',
+            description: '系统名称'
+        },
+        kind: {
+            type: 'string',
+            enum: [
+                'console',
+                'client',
+                'external'
+            ],
+            description: 'console 控制台，client 客户端（小程序、H5），external 接入的外部系统'
+        },
+        desc: {
+            type: 'string',
+            description: '描述'
+        },
+        isActive: {
+            type: 'boolean',
+            description: '是否启用；停用后不能再登录，也不能把账号或角色归入其中'
+        },
+        builtin: {
+            type: 'boolean',
+            description: '内置系统不能删除，控制台也不能停用'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'code',
+        'name',
+        'kind',
+        'desc',
+        'isActive',
+        'builtin',
+        'createDate'
+    ]
+} as const;
+
+export const SystemListResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/IamSystem'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const SystemCreateDtoSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'string',
+            description: '系统代码，小写字母、数字、中划线',
+            example: 'crm'
+        },
+        name: {
+            type: 'string',
+            description: '系统名称'
+        },
+        kind: {
+            type: 'string',
+            enum: [
+                'console',
+                'client',
+                'external'
+            ]
+        },
+        desc: {
+            type: 'string'
+        }
+    },
+    required: [
+        'code',
+        'name',
+        'kind'
+    ]
+} as const;
+
+export const SystemResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/IamSystem'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const SystemUpdateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string'
+        },
+        desc: {
+            type: 'string'
+        },
+        isActive: {
+            type: 'boolean',
+            description: '停用后不能再登录，也不能把账号或角色归入其中'
+        }
+    }
+} as const;
+
 export const DepartmentSchema = {
     type: 'object',
     properties: {
@@ -598,6 +738,10 @@ export const LoginDtoSchema = {
         password: {
             type: 'string',
             description: '用户密码'
+        },
+        system: {
+            type: 'string',
+            description: '要登录的系统代码；缺省时取账号有权登录的第一个系统，密码登录优先控制台，其它登录优先客户端'
         }
     },
     required: [
@@ -616,6 +760,10 @@ export const LoginBySmsCodeDtoSchema = {
         code: {
             type: 'string',
             description: '验证码'
+        },
+        system: {
+            type: 'string',
+            description: '要登录的系统代码；缺省时取账号有权登录的第一个系统，密码登录优先控制台，其它登录优先客户端'
         }
     },
     required: [
@@ -632,6 +780,10 @@ export const LoginByWeixinDtoSchema = {
         },
         code: {
             type: 'string'
+        },
+        system: {
+            type: 'string',
+            description: '要登录的系统代码；缺省时取账号有权登录的第一个系统，密码登录优先控制台，其它登录优先客户端'
         }
     },
     required: [
@@ -645,6 +797,10 @@ export const LoginByCodeDtoSchema = {
     properties: {
         code: {
             type: 'string'
+        },
+        system: {
+            type: 'string',
+            description: '要登录的系统代码；缺省时取账号有权登录的第一个系统，密码登录优先控制台，其它登录优先客户端'
         }
     },
     required: [
@@ -749,6 +905,16 @@ export const RoleSchema = {
         scope: {
             type: 'object',
             description: '数据范围：all 全部，custom 自定义部门，dept 本部门，dept_and_below 本部门及以下，self 仅本人'
+        },
+        system: {
+            nullable: true,
+            description: '角色所属的系统；为空时对所有系统生效',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/IamSystem'
+                }
+            ]
         },
         rules: {
             type: 'array',
@@ -986,6 +1152,13 @@ export const UserSchema = {
             type: 'string',
             description: '所属部门id'
         },
+        systems: {
+            description: '可以登录的系统',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/IamSystem'
+            }
+        },
         dept: {
             description: '所属部门',
             allOf: [
@@ -1058,6 +1231,7 @@ export const UserSchema = {
         'id',
         'kind',
         'mustChangePassword',
+        'systems',
         'username',
         'password',
         'nickName',
@@ -1170,6 +1344,13 @@ export const CreateUsersDtoSchema = {
         mustChangePassword: {
             type: 'boolean',
             description: '首次登录是否必须修改密码，设置了密码时缺省为 true'
+        },
+        systemCodes: {
+            description: '可以登录的系统代码；创建时不传则按账号类型给默认值（员工：控制台和客户端，客户：客户端）',
+            type: 'array',
+            items: {
+                type: 'string'
+            }
         }
     }
 } as const;
@@ -1270,6 +1451,13 @@ export const UserUpdateDtoSchema = {
                 'customer'
             ],
             description: '账号类型；改为客户时不能带角色'
+        },
+        systemCodes: {
+            description: '可以登录的系统代码；创建时不传则按账号类型给默认值（员工：控制台和客户端，客户：客户端）',
+            type: 'array',
+            items: {
+                type: 'string'
+            }
         }
     },
     required: [
@@ -1621,6 +1809,11 @@ export const CreateRolesDtoSchema = {
             items: {
                 $ref: '#/components/schemas/GrantRuleDto'
             }
+        },
+        system: {
+            type: 'string',
+            nullable: true,
+            description: '角色所属的系统代码，缺省为 console；传 null 表示对所有系统生效'
         }
     },
     required: [
@@ -1685,6 +1878,11 @@ export const UpdateRoleDtoSchema = {
             items: {
                 $ref: '#/components/schemas/GrantRuleDto'
             }
+        },
+        system: {
+            type: 'string',
+            nullable: true,
+            description: '角色所属的系统代码，缺省为 console；传 null 表示对所有系统生效'
         }
     },
     required: [

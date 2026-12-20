@@ -39,6 +39,7 @@ type RoleFormData = {
   conditions: Conditions | null;
   scope: DataScope | null;
   rules: GrantRule[];
+  system?: string | null;
 };
 
 const dialogVisible = ref(false);
@@ -58,7 +59,8 @@ const onSubmit = async () => {
       resourceIds: data.resourceIds,
       conditions: data.conditions,
       scope: data.scope,
-      rules: data.rules
+      rules: data.rules,
+      system: data.system
     }
   });
   success = true;

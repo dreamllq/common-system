@@ -38,6 +38,14 @@
       </el-checkbox>
     </el-form-item>
     <el-form-item
+      v-if='canAssignSystems'
+      label='可登录系统'
+      prop='systemCodes'>
+      <biz-system-select
+        v-model='form.systemCodes'
+        multiple />
+    </el-form-item>
+    <el-form-item
       v-if='canAssignDepartment'
       label='部门'
       prop='deptId'>
@@ -66,6 +74,7 @@ import RoleSelect from '@/views/components/sys/roles/role-select.vue';
 import { cloneDeep } from 'lodash';
 import BizSingleUpload from '@/views/components/common/single-upload.vue';
 import BizDeptSelect from '@/views/components/sys/department/dept-select.vue';
+import BizSystemSelect from '@/views/components/sys/system/system-select.vue';
 import { checkPermission } from '@/services/permission';
 
 const props = defineProps({
@@ -93,6 +102,7 @@ type UserForm = {
   nickName: string;
   mobile: string;
   headimg: string;
+  systemCodes: string[];
 };
 
 const form = reactive<UserForm>({
@@ -104,12 +114,14 @@ const form = reactive<UserForm>({
   roleIds: [],
   nickName: '',
   mobile: '',
-  headimg: ''
+  headimg: '',
+  systemCodes: []
 });
 
 const rules = reactive<FormRules>({});
 
 const canAssignDepartment = checkPermission('department_read');
+const canAssignSystems = checkPermission('system_read');
 
 onBeforeMount(() => {
   form.kind = props.defaultData?.kind === 'customer' ? 'customer' : 'staff';
@@ -119,6 +131,7 @@ onBeforeMount(() => {
   form.mobile = props.defaultData?.mobile || '';
   form.headimg = props.defaultData?.headimg || '';
   form.deptId = props.defaultData?.deptId || null;
+  form.systemCodes = (props.defaultData?.systems ?? []).map((system: { code: string }) => system.code);
 });
 
 const formRef = ref<FormInstance>();
@@ -135,7 +148,8 @@ const getData = async () => {
       deptId: form.deptId,
       roleIds: cloneDeep(form.roleIds),
       mobile: form.mobile,
-      headimg: form.headimg
+      headimg: form.headimg,
+      systemCodes: canAssignSystems ? cloneDeep(form.systemCodes) : undefined
     };
   }
 };

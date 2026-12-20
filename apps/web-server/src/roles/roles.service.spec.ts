@@ -18,6 +18,7 @@ describe('RolesService', () => {
   let permissionCache: { invalidateAll: Mock };
   let grantRules: { resolve: Mock; replaceForRole: Mock; pruneForRole: Mock };
   let departmentsService: { assertExist: Mock };
+  let systems: { assertUsable: Mock };
   let service: RolesService;
 
   const stored = (overrides: Record<string, unknown> = {}) => ({
@@ -47,12 +48,14 @@ describe('RolesService', () => {
       pruneForRole: vi.fn(),
     };
     departmentsService = { assertExist: vi.fn() };
+    systems = { assertUsable: vi.fn(async (codes: string[]) => [{ code: codes[0] }]) };
     service = new RolesService(
       rolesRepository as any,
       resourcesService as any,
       permissionCache as any,
       grantRules as any,
       departmentsService as any,
+      systems as any,
     );
   });
 
@@ -61,7 +64,7 @@ describe('RolesService', () => {
 
     await expect(service.findAll()).resolves.toEqual([{ id: 'r1' }]);
     expect(rolesRepository.find).toHaveBeenCalledWith({
-      relations: { resources: true, rules: { resource: true } },
+      relations: { resources: true, rules: { resource: true }, system: true },
     });
   });
 

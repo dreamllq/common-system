@@ -1,8 +1,10 @@
 <template>
   <el-dialog
     v-model='dialogVisible'
+    class='scroll-body'
     title='编辑'
     width='500px'
+    top='5vh'
     @closed='onClosed'
   >
     <biz-form
@@ -69,6 +71,7 @@ const editDefaultData = ref<{
   nickName: string;
   mobile: string;
   headimg: string;
+  systems: { code: string }[];
 }>({
   id: '',
   kind: 'staff',
@@ -77,7 +80,8 @@ const editDefaultData = ref<{
   roleIds: [],
   nickName: '',
   mobile: '',
-  headimg: ''
+  headimg: '',
+  systems: []
 });
 const loadingDataFlag = ref(false);
 
@@ -97,6 +101,7 @@ const edit = async ({ id }) => {
   editDefaultData.value.nickName = res.data?.data.nickName;
   editDefaultData.value.mobile = res.data?.data.mobile;
   editDefaultData.value.headimg = res.data?.data.headimg;
+  editDefaultData.value.systems = res.data?.data.systems ?? [];
 
   loadingDataFlag.value = false;
   return deferred.promise;

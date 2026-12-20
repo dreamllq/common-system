@@ -26,6 +26,7 @@ export interface ResolvedRole {
   conditions: Conditions | null;
   scope: DataScope;
   rules: Record<string, ResolvedRule>;
+  system?: string | null;
 }
 
 export interface ResolvedPermissions {
@@ -71,6 +72,7 @@ export function resolveRoles(
     conditions?: Conditions | null;
     scope?: DataScope | null;
     resources?: Array<{ id: string; key: string }>;
+    system?: { code: string } | null;
   }>,
   rules: Array<{
     roleId: string;
@@ -107,6 +109,7 @@ export function resolveRoles(
       conditions: role.conditions ?? null,
       scope: normalizeScope(role.scope ?? ALL_DATA),
       rules: resolvedRules,
+      system: role.system?.code ?? null,
     };
   });
 }
@@ -129,8 +132,10 @@ export function decide(
   const blocked: GrantView[] = [];
   const missing: string[] = [];
   for (const permission of required) {
-    const candidates = resolved.roles.filter((role) =>
-      role.permissions.includes(permission),
+    const candidates = resolved.roles.filter(
+      (role) =>
+        role.permissions.includes(permission) &&
+        (!role.system || role.system === context.system),
     );
     if (candidates.length === 0) {
       missing.push(permission);

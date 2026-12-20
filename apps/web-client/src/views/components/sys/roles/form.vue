@@ -28,6 +28,15 @@
         multiple />
     </el-form-item>
 
+    <el-form-item
+      v-if='canPickSystem'
+      label='所属系统'>
+      <biz-system-select
+        v-model='form.system'
+        clearable
+        placeholder='缺省为控制台；清空表示对所有系统生效' />
+    </el-form-item>
+
     <el-form-item label='数据范围'>
       <biz-scope-fields v-model='form.scope' />
       <div class='hint'>
@@ -73,6 +82,8 @@ import type { FormInstance, FormRules } from 'element-plus';
 import { ResourcesService, type Resource } from '@/services/api';
 import { type Conditions, type DataScope, type GrantRule, type TimeWindow } from '@/services/authz-model';
 import ResourceSelect from '@/views/components/sys/resources/resource-select.vue';
+import BizSystemSelect from '@/views/components/sys/system/system-select.vue';
+import { checkPermission } from '@/services/permission';
 import BizScopeFields from './scope-fields.vue';
 import BizTimeWindows from './time-windows-editor.vue';
 import BizIpEditor from './ip-editor.vue';
@@ -110,7 +121,8 @@ const form = reactive({
   scope: { dept: 'all' } as DataScope,
   windows: [] as TimeWindow[],
   networks: { allow: [], deny: [] } as { allow: string[]; deny: string[] },
-  rules: [] as GrantRule[]
+  rules: [] as GrantRule[],
+  system: null as string | null
 });
 
 const rules = reactive<FormRules>({
@@ -134,6 +146,11 @@ const builtConditions = computed<Conditions | null>(() => {
   return Object.keys(conditions).length > 0 ? conditions : null;
 });
 
+const canPickSystem = checkPermission('system_read');
+
+const systemCode = (value: unknown): string | null =>
+  value && typeof value === 'object' && 'code' in (value as Record<string, unknown>) ? String((value as { code: string }).code) : null;
+
 const builtScope = computed<DataScope | null>(() => (form.scope.dept === 'all' ? null : form.scope));
 
 onBeforeMount(async () => {
@@ -145,6 +162,7 @@ onBeforeMount(async () => {
   form.windows = data.conditions?.time ? data.conditions.time.windows : [];
   form.networks = { allow: data.conditions?.ip?.allow ?? [], deny: data.conditions?.ip?.deny ?? [] };
   form.rules = cloneDeep(data.rules ?? []);
+  form.system = systemCode((data as { system?: unknown }).system) ?? 'console';
   if (form.windows.length > 0 || form.rules.length > 0) {
     opened.value = ['time'];
   }
@@ -163,7 +181,8 @@ const getData = async () => {
     resourceIds: cloneDeep(form.resourceIds),
     conditions: builtConditions.value,
     scope: builtScope.value,
-    rules: cloneDeep(form.rules)
+    rules: cloneDeep(form.rules),
+    system: canPickSystem ? form.system : undefined
   };
 };
 

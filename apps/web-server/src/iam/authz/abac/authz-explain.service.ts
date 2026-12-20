@@ -16,6 +16,7 @@ import {
 } from './decide';
 import { EVERYTHING, type DataScope, type EffectiveScope } from './scope';
 import { GrantLoaderService } from './grant-loader.service';
+import type { AuthenticatedRequest } from '../../guards/request-guards';
 
 export interface ExplanationRole {
   roleId: string;
@@ -80,7 +81,7 @@ export class AuthzExplainService {
     return {
       now: new Date(),
       ip: clientAddress(request),
-      system: DEFAULT_SYSTEM,
+      system: (request as AuthenticatedRequest | undefined)?.user?.system || DEFAULT_SYSTEM,
       timeZone: this.policy.timeZone,
     };
   }
