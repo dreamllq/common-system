@@ -10,6 +10,7 @@ const menuPages = [
   '/sys/resources',
   '/sys/setting',
   '/sys/audit',
+  '/sys/authz-explain',
   '/fs',
   '/bi',
   '/bi/data',

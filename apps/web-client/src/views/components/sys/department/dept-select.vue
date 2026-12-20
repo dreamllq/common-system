@@ -2,10 +2,11 @@
   <el-tree-select
     v-if='ready'
     style='width: 100%;'
-    :model-value='props.modelValue ?? undefined'
+    :model-value='props.modelValue === null || props.modelValue === undefined ? undefined : props.modelValue'
     :data='data'
     :props='propsConfig'
     :disabled='props.disabled'
+    :multiple='props.multiple'
     filterable
     clearable
     check-strictly
@@ -20,12 +21,13 @@ import { Department, DepartmentService } from '@/services/api';
 
 const props = withDefaults(
   defineProps<{
-    modelValue?: string | null;
+    modelValue?: string | string[] | null;
     disabled?: boolean;
+    multiple?: boolean;
   }>(),
-  { modelValue: null, disabled: false }
+  { modelValue: null, disabled: false, multiple: false }
 );
-const emit = defineEmits<{ 'update:modelValue': [value: string | null] }>();
+const emit = defineEmits<{ 'update:modelValue': [value: string | string[] | null] }>();
 
 const data = ref<Department[]>([]);
 const ready = ref(false);
@@ -42,7 +44,11 @@ onMounted(async () => {
   ready.value = true;
 });
 
-const onUpdateModelValue = (value?: string) => {
+const onUpdateModelValue = (value?: string | string[]) => {
+  if (Array.isArray(value)) {
+    emit('update:modelValue', value);
+    return;
+  }
   emit('update:modelValue', value || null);
 };
 </script>

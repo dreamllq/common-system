@@ -4,6 +4,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { parseTrustedProxies } from './common/trusted-proxies';
 import { AllExceptionsFilter } from './filters/all-exceptions.filter';
 
 async function bootstrap() {
@@ -18,6 +19,9 @@ async function bootstrap() {
   if (corsOrigins.length > 0) {
     app.enableCors({ origin: corsOrigins, credentials: true });
   }
+
+  const trustedProxies = parseTrustedProxies(process.env.LWS_TRUSTED_PROXIES);
+  app.set('trust proxy', trustedProxies.length > 0 ? trustedProxies : false);
 
   app.setGlobalPrefix('/api');
   app.useGlobalFilters(new AllExceptionsFilter());

@@ -4,73 +4,177 @@
     :model='form'
     label-position='top'
     :rules='rules'>
-    <el-form-item label='角色名称' prop='name'>
-      <el-input v-model='form.name' placeholder='请输入角色名称' :disabled='disabledKeys.includes("name")' />
+    <el-form-item
+      label='角色名称'
+      prop='name'>
+      <el-input
+        v-model='form.name'
+        placeholder='请输入角色名称'
+        :disabled='disabledKeys.includes("name")' />
     </el-form-item>
-    <el-form-item label='角色描述' prop='desc'>
-      <el-input v-model='form.desc' placeholder='请输入角色描述' type='textarea' />
+    <el-form-item
+      label='角色描述'
+      prop='desc'>
+      <el-input
+        v-model='form.desc'
+        placeholder='请输入角色描述'
+        type='textarea' />
+    </el-form-item>
+    <el-form-item
+      label='资源'
+      prop='resourceIds'>
+      <resource-select
+        v-model='form.resourceIds'
+        multiple />
     </el-form-item>
 
-    <el-form-item label='资源' prop='resourceIds'>
-      <resource-select v-model='form.resourceIds' multiple />
+    <el-form-item label='数据范围'>
+      <biz-scope-fields v-model='form.scope' />
+      <div class='hint'>
+        决定这个角色能看到的业务数据。没有接入数据范围的接口不受它影响，默认能看全部。
+      </div>
+    </el-form-item>
+
+    <el-form-item label='访问条件'>
+      <el-collapse v-model='opened'>
+        <el-collapse-item
+          title='访问时段'
+          name='time'>
+          <biz-time-windows v-model='form.windows' />
+          <div class='hint'>
+            不添加时段表示不限制；结束时间早于开始时间表示跨夜；不勾选星期表示每天。
+          </div>
+        </el-collapse-item>
+        <el-collapse-item
+          title='来源网络'
+          name='ip'>
+          <biz-ip-editor v-model='form.networks' />
+        </el-collapse-item>
+      </el-collapse>
+    </el-form-item>
+
+    <el-form-item label='单独规则'>
+      <div class='hint'>
+        给某个权限单独放宽或收紧条件和数据范围：时段、网络可以选“继承角色 / 不限制 / 单独设置”，没写的维度沿用角色级的设置。
+      </div>
+      <biz-rules-editor
+        v-model='form.rules'
+        :permissions='selectedPermissions'
+        :role-conditions='builtConditions'
+        :role-scope='builtScope' />
     </el-form-item>
   </el-form>
 </template>
 
-<script setup lang="ts">
+<script setup lang='ts'>
+import { computed, onBeforeMount, reactive, ref } from 'vue';
 import { cloneDeep } from 'lodash';
-import { reactive, ref, onBeforeMount } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
+import { ResourcesService, type Resource } from '@/services/api';
+import { type Conditions, type DataScope, type GrantRule, type TimeWindow } from '@/services/authz-model';
 import ResourceSelect from '@/views/components/sys/resources/resource-select.vue';
+import BizScopeFields from './scope-fields.vue';
+import BizTimeWindows from './time-windows-editor.vue';
+import BizIpEditor from './ip-editor.vue';
+import BizRulesEditor from './rules-editor.vue';
+
+type RoleDefaultData = {
+  id?: string;
+  name?: string;
+  desc?: string;
+  resourceIds?: string[];
+  conditions?: Conditions | null;
+  scope?: DataScope | null;
+  rules?: GrantRule[];
+};
 
 const props = defineProps({
   defaultData: {
-    type: Object,
+    type: Object as () => RoleDefaultData,
     default: () => ({})
   },
   disabledKeys: {
-    type: Array,
+    type: Array as () => string[],
     default: () => []
   },
   hiddenKeys: {
-    type: Array,
+    type: Array as () => string[],
     default: () => []
   }
 });
 
 const form = reactive({
   name: '',
-  resourceIds: [],
-  desc: ''
+  desc: '',
+  resourceIds: [] as string[],
+  scope: { dept: 'all' } as DataScope,
+  windows: [] as TimeWindow[],
+  networks: { allow: [], deny: [] } as { allow: string[]; deny: string[] },
+  rules: [] as GrantRule[]
 });
 
 const rules = reactive<FormRules>({
-  name: [
-    {
-      required: true,
-      message: '请输入资源名称' 
-    }
-  ]
-});
-
-onBeforeMount(() => {
-  form.name = props.defaultData?.name || '';
-  form.desc = props.defaultData?.desc || '';
-  form.resourceIds = props.defaultData?.resourceIds || [];
+  name: [{ required: true, message: '请输入角色名称' }]
 });
 
 const formRef = ref<FormInstance>();
+const opened = ref<string[]>([]);
+const resources = ref<Resource[]>([]);
+
+const selectedPermissions = computed(() => resources.value.filter(resource => form.resourceIds.includes(resource.id)));
+
+const builtConditions = computed<Conditions | null>(() => {
+  const conditions: Conditions = {};
+  if (form.windows.length > 0) {
+    conditions.time = { windows: form.windows };
+  }
+  if (form.networks.allow.length > 0 || form.networks.deny.length > 0) {
+    conditions.ip = form.networks;
+  }
+  return Object.keys(conditions).length > 0 ? conditions : null;
+});
+
+const builtScope = computed<DataScope | null>(() => (form.scope.dept === 'all' ? null : form.scope));
+
+onBeforeMount(async () => {
+  const data = props.defaultData;
+  form.name = data.name || '';
+  form.desc = data.desc || '';
+  form.resourceIds = data.resourceIds || [];
+  form.scope = data.scope ? { ...data.scope } : { dept: 'all' };
+  form.windows = data.conditions?.time ? data.conditions.time.windows : [];
+  form.networks = { allow: data.conditions?.ip?.allow ?? [], deny: data.conditions?.ip?.deny ?? [] };
+  form.rules = cloneDeep(data.rules ?? []);
+  if (form.windows.length > 0 || form.rules.length > 0) {
+    opened.value = ['time'];
+  }
+  const res = await ResourcesService.getAll();
+  resources.value = res.data?.data ?? [];
+});
 
 const getData = async () => {
   const valid = await formRef.value?.validate();
-  if (valid) {
-    return cloneDeep(form);
+  if (!valid) {
+    return undefined;
   }
+  return {
+    name: form.name,
+    desc: form.desc,
+    resourceIds: cloneDeep(form.resourceIds),
+    conditions: builtConditions.value,
+    scope: builtScope.value,
+    rules: cloneDeep(form.rules)
+  };
 };
 
 defineExpose({ getData });
 </script>
 
 <style scoped>
-
+.hint {
+  width: 100%;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
 </style>

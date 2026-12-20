@@ -79,6 +79,148 @@ export const AuthzRouteInventoryResponseSchema = {
     ]
 } as const;
 
+export const ExplanationContextResultSchema = {
+    type: 'object',
+    properties: {
+        ip: {
+            type: 'string',
+            nullable: true
+        },
+        system: {
+            type: 'string'
+        },
+        timeZone: {
+            type: 'string'
+        }
+    },
+    required: [
+        'ip',
+        'system',
+        'timeZone'
+    ]
+} as const;
+
+export const ExplanationFailureResultSchema = {
+    type: 'object',
+    properties: {
+        dimension: {
+            type: 'string'
+        },
+        reason: {
+            type: 'string'
+        }
+    },
+    required: [
+        'dimension',
+        'reason'
+    ]
+} as const;
+
+export const ExplanationRoleResultSchema = {
+    type: 'object',
+    properties: {
+        roleId: {
+            type: 'string'
+        },
+        roleName: {
+            type: 'string'
+        },
+        granted: {
+            type: 'boolean',
+            description: '该角色是否授予了这个权限'
+        },
+        conditions: {
+            type: 'object',
+            nullable: true,
+            description: '合并后的访问条件'
+        },
+        scope: {
+            type: 'object',
+            nullable: true,
+            description: '生效的数据范围'
+        },
+        allowed: {
+            type: 'boolean',
+            description: '该角色当前是否放行'
+        },
+        failures: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/ExplanationFailureResult'
+            }
+        }
+    },
+    required: [
+        'roleId',
+        'roleName',
+        'granted',
+        'conditions',
+        'scope',
+        'allowed',
+        'failures'
+    ]
+} as const;
+
+export const AuthzExplanationResultSchema = {
+    type: 'object',
+    properties: {
+        userId: {
+            type: 'string'
+        },
+        permission: {
+            type: 'string'
+        },
+        allowed: {
+            type: 'boolean'
+        },
+        super: {
+            type: 'boolean'
+        },
+        evaluatedAt: {
+            type: 'string'
+        },
+        context: {
+            $ref: '#/components/schemas/ExplanationContextResult'
+        },
+        scope: {
+            type: 'object',
+            description: '该权限当前生效的数据范围'
+        },
+        roles: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/ExplanationRoleResult'
+            }
+        }
+    },
+    required: [
+        'userId',
+        'permission',
+        'allowed',
+        'super',
+        'evaluatedAt',
+        'context',
+        'scope',
+        'roles'
+    ]
+} as const;
+
+export const AuthzExplainResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/AuthzExplanationResult'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
 export const SuccessResultSchema = {
     type: 'object',
     properties: {
@@ -393,6 +535,56 @@ export const PasswordSchema = {
     ]
 } as const;
 
+export const IamGrantRuleSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        roleId: {
+            type: 'string',
+            description: '角色id'
+        },
+        resourceId: {
+            type: 'string',
+            description: '资源id'
+        },
+        conditions: {
+            type: 'object',
+            description: '授权级条件，按维度覆盖角色级条件；某个维度传 null 表示该维度不限制'
+        },
+        scope: {
+            type: 'object',
+            description: '授权级数据范围，整体替换角色级数据范围'
+        },
+        role: {
+            $ref: '#/components/schemas/Role'
+        },
+        resource: {
+            $ref: '#/components/schemas/Resource'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'roleId',
+        'resourceId',
+        'role',
+        'resource',
+        'createDate',
+        'updateDate'
+    ]
+} as const;
+
 export const RoleSchema = {
     type: 'object',
     properties: {
@@ -413,6 +605,20 @@ export const RoleSchema = {
             type: 'array',
             items: {
                 $ref: '#/components/schemas/Resource'
+            }
+        },
+        conditions: {
+            type: 'object',
+            description: '角色级访问条件（访问时段、来源网络、来源系统），对该角色的所有授权生效'
+        },
+        scope: {
+            type: 'object',
+            description: '数据范围：all 全部，custom 自定义部门，dept 本部门，dept_and_below 本部门及以下，self 仅本人'
+        },
+        rules: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/IamGrantRule'
             }
         },
         creator: {
@@ -1072,6 +1278,170 @@ export const RolesPaginateSuccessResponseSchema = {
     ]
 } as const;
 
+export const TimeWindowDtoSchema = {
+    type: 'object',
+    properties: {
+        days: {
+            type: 'array',
+            description: '生效的星期，1 是周一、7 是周日，缺省为每天',
+            items: {
+                type: 'number',
+                enum: [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                ]
+            }
+        },
+        from: {
+            type: 'string',
+            description: '开始时间 HH:mm'
+        },
+        to: {
+            type: 'string',
+            description: '结束时间 HH:mm，早于开始时间表示跨夜，相同表示全天'
+        }
+    },
+    required: [
+        'from',
+        'to'
+    ]
+} as const;
+
+export const TimeConditionDtoSchema = {
+    type: 'object',
+    properties: {
+        windows: {
+            description: '允许访问的时段，命中任意一个即通过',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/TimeWindowDto'
+            }
+        },
+        timeZone: {
+            type: 'string',
+            description: '时区，缺省取服务配置 LWS_AUTH_TIMEZONE'
+        }
+    },
+    required: [
+        'windows'
+    ]
+} as const;
+
+export const IpConditionDtoSchema = {
+    type: 'object',
+    properties: {
+        allow: {
+            description: '允许的地址或网段；为空表示不限制',
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        },
+        deny: {
+            description: '禁止的地址或网段，优先于允许列表',
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        }
+    }
+} as const;
+
+export const ConditionsDtoSchema = {
+    type: 'object',
+    properties: {
+        time: {
+            nullable: true,
+            description: '访问时段',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/TimeConditionDto'
+                }
+            ]
+        },
+        ip: {
+            nullable: true,
+            description: '来源网络',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/IpConditionDto'
+                }
+            ]
+        },
+        systems: {
+            nullable: true,
+            description: '来源系统代码',
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        }
+    }
+} as const;
+
+export const DataScopeDtoSchema = {
+    type: 'object',
+    properties: {
+        dept: {
+            type: 'string',
+            enum: [
+                'all',
+                'custom',
+                'dept',
+                'dept_and_below',
+                'self'
+            ],
+            description: 'all 全部数据，custom 自定义部门，dept 本部门数据，dept_and_below 本部门及以下数据，self 仅本人数据'
+        },
+        deptIds: {
+            description: '自定义部门 id，dept 为 custom 时必填',
+            type: 'array',
+            items: {
+                type: 'string'
+            }
+        }
+    },
+    required: [
+        'dept'
+    ]
+} as const;
+
+export const GrantRuleDtoSchema = {
+    type: 'object',
+    properties: {
+        resourceKey: {
+            type: 'string',
+            description: '权限键，必须在该角色的权限列表中'
+        },
+        conditions: {
+            description: '授权级条件：只写需要覆盖的维度，某个维度传 null 表示该维度不限制，不写的维度沿用角色级条件',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ConditionsDto'
+                }
+            ]
+        },
+        scope: {
+            description: '授权级数据范围，整体替换角色级数据范围',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/DataScopeDto'
+                }
+            ]
+        }
+    },
+    required: [
+        'resourceKey'
+    ]
+} as const;
+
 export const CreateRolesDtoSchema = {
     type: 'object',
     properties: {
@@ -1088,6 +1458,33 @@ export const CreateRolesDtoSchema = {
             type: 'array',
             items: {
                 type: 'string'
+            }
+        },
+        conditions: {
+            nullable: true,
+            description: '角色级访问条件，对该角色的所有授权生效',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ConditionsDto'
+                }
+            ]
+        },
+        scope: {
+            nullable: true,
+            description: '角色级数据范围',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/DataScopeDto'
+                }
+            ]
+        },
+        rules: {
+            description: '授权级规则，传了就整体替换该角色已有的规则',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/GrantRuleDto'
             }
         }
     },
@@ -1125,6 +1522,33 @@ export const UpdateRoleDtoSchema = {
             type: 'array',
             items: {
                 type: 'string'
+            }
+        },
+        conditions: {
+            nullable: true,
+            description: '角色级访问条件，对该角色的所有授权生效',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/ConditionsDto'
+                }
+            ]
+        },
+        scope: {
+            nullable: true,
+            description: '角色级数据范围',
+            type: 'object',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/DataScopeDto'
+                }
+            ]
+        },
+        rules: {
+            description: '授权级规则，传了就整体替换该角色已有的规则',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/GrantRuleDto'
             }
         }
     },
@@ -1241,6 +1665,113 @@ export const UpdateResourceDtoSchema = {
         'key',
         'desc'
     ]
+} as const;
+
+export const DepartmentGetTreeResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Department'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentGetAllResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Department'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentGetResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/Department'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentCreateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string',
+            description: '部门名称'
+        },
+        parentId: {
+            type: 'string',
+            description: '上级部门id，缺省为根部门'
+        },
+        sort: {
+            type: 'number',
+            description: '同级排序，小的在前，缺省 0'
+        },
+        areaCode: {
+            type: 'string',
+            description: '行政区划代码'
+        }
+    },
+    required: [
+        'name'
+    ]
+} as const;
+
+export const DepartmentUpdateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string',
+            description: '部门名称'
+        },
+        parentId: {
+            type: 'string',
+            nullable: true,
+            description: '上级部门id，传 null 移到根级'
+        },
+        sort: {
+            type: 'number',
+            description: '同级排序，小的在前'
+        },
+        areaCode: {
+            type: 'string',
+            nullable: true,
+            description: '行政区划代码，传 null 清除'
+        },
+        isActive: {
+            type: 'boolean',
+            description: '是否启用；停用后不能再把成员或下级部门归入其中'
+        }
+    }
 } as const;
 
 export const WeixinPlatformUserPaginatePageSchema = {
@@ -1881,113 +2412,6 @@ export const SettingSetDtoSchema = {
     required: [
         'data'
     ]
-} as const;
-
-export const DepartmentGetTreeResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            type: 'array',
-            items: {
-                $ref: '#/components/schemas/Department'
-            }
-        }
-    },
-    required: [
-        'code',
-        'data'
-    ]
-} as const;
-
-export const DepartmentGetAllResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            type: 'array',
-            items: {
-                $ref: '#/components/schemas/Department'
-            }
-        }
-    },
-    required: [
-        'code',
-        'data'
-    ]
-} as const;
-
-export const DepartmentGetResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            $ref: '#/components/schemas/Department'
-        }
-    },
-    required: [
-        'code',
-        'data'
-    ]
-} as const;
-
-export const DepartmentCreateDtoSchema = {
-    type: 'object',
-    properties: {
-        name: {
-            type: 'string',
-            description: '部门名称'
-        },
-        parentId: {
-            type: 'string',
-            description: '上级部门id，缺省为根部门'
-        },
-        sort: {
-            type: 'number',
-            description: '同级排序，小的在前，缺省 0'
-        },
-        areaCode: {
-            type: 'string',
-            description: '行政区划代码'
-        }
-    },
-    required: [
-        'name'
-    ]
-} as const;
-
-export const DepartmentUpdateDtoSchema = {
-    type: 'object',
-    properties: {
-        name: {
-            type: 'string',
-            description: '部门名称'
-        },
-        parentId: {
-            type: 'string',
-            nullable: true,
-            description: '上级部门id，传 null 移到根级'
-        },
-        sort: {
-            type: 'number',
-            description: '同级排序，小的在前'
-        },
-        areaCode: {
-            type: 'string',
-            nullable: true,
-            description: '行政区划代码，传 null 清除'
-        },
-        isActive: {
-            type: 'boolean',
-            description: '是否启用；停用后不能再把成员或下级部门归入其中'
-        }
-    }
 } as const;
 
 export const FileUploadDtoSchema = {

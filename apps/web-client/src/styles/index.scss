@@ -18,6 +18,13 @@
 }
 
 
+.el-dialog.scroll-body {
+  .el-dialog__body {
+    max-height: calc(100vh - var(--el-dialog-margin-top) - 220px);
+    overflow-y: auto;
+  }
+}
+
 .el-dialog.max-height{
   --el-dialog-margin-top: 20px;
   height: calc(100% - var(--el-dialog-margin-top) - 50px);

@@ -32,6 +32,64 @@ export type AuthzRouteInventoryResponse = {
     data: RouteInventoryList;
 };
 
+export type ExplanationContextResult = {
+    ip: string | null;
+    system: string;
+    timeZone: string;
+};
+
+export type ExplanationFailureResult = {
+    dimension: string;
+    reason: string;
+};
+
+export type ExplanationRoleResult = {
+    roleId: string;
+    roleName: string;
+    /**
+     * 该角色是否授予了这个权限
+     */
+    granted: boolean;
+    /**
+     * 合并后的访问条件
+     */
+    conditions: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * 生效的数据范围
+     */
+    scope: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * 该角色当前是否放行
+     */
+    allowed: boolean;
+    failures: Array<ExplanationFailureResult>;
+};
+
+export type AuthzExplanationResult = {
+    userId: string;
+    permission: string;
+    allowed: boolean;
+    super: boolean;
+    evaluatedAt: string;
+    context: ExplanationContextResult;
+    /**
+     * 该权限当前生效的数据范围
+     */
+    scope: {
+        [key: string]: unknown;
+    };
+    roles: Array<ExplanationRoleResult>;
+};
+
+export type AuthzExplainResponse = {
+    code: number;
+    data: AuthzExplanationResult;
+};
+
 export type SuccessResult = {
     code: number;
     data: {
@@ -207,6 +265,40 @@ export type Password = {
     password: string;
 };
 
+export type IamGrantRule = {
+    id: string;
+    /**
+     * 角色id
+     */
+    roleId: string;
+    /**
+     * 资源id
+     */
+    resourceId: string;
+    /**
+     * 授权级条件，按维度覆盖角色级条件；某个维度传 null 表示该维度不限制
+     */
+    conditions?: {
+        [key: string]: unknown;
+    };
+    /**
+     * 授权级数据范围，整体替换角色级数据范围
+     */
+    scope?: {
+        [key: string]: unknown;
+    };
+    role: Role;
+    resource: Resource;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate: string;
+};
+
 export type Role = {
     /**
      * 角色id
@@ -224,6 +316,19 @@ export type Role = {
      * 资源列表
      */
     resources: Array<Resource>;
+    /**
+     * 角色级访问条件（访问时段、来源网络、来源系统），对该角色的所有授权生效
+     */
+    conditions?: {
+        [key: string]: unknown;
+    };
+    /**
+     * 数据范围：all 全部，custom 自定义部门，dept 本部门，dept_and_below 本部门及以下，self 仅本人
+     */
+    scope?: {
+        [key: string]: unknown;
+    };
+    rules?: Array<IamGrantRule>;
     creator: User;
     /**
      * 创建时间
@@ -497,6 +602,84 @@ export type RolesPaginateSuccessResponse = {
     data: RolesPaginateResult;
 };
 
+export type TimeWindowDto = {
+    /**
+     * 生效的星期，1 是周一、7 是周日，缺省为每天
+     */
+    days?: Array<1 | 2 | 3 | 4 | 5 | 6 | 7>;
+    /**
+     * 开始时间 HH:mm
+     */
+    from: string;
+    /**
+     * 结束时间 HH:mm，早于开始时间表示跨夜，相同表示全天
+     */
+    to: string;
+};
+
+export type TimeConditionDto = {
+    /**
+     * 允许访问的时段，命中任意一个即通过
+     */
+    windows: Array<TimeWindowDto>;
+    /**
+     * 时区，缺省取服务配置 LWS_AUTH_TIMEZONE
+     */
+    timeZone?: string;
+};
+
+export type IpConditionDto = {
+    /**
+     * 允许的地址或网段；为空表示不限制
+     */
+    allow?: Array<string>;
+    /**
+     * 禁止的地址或网段，优先于允许列表
+     */
+    deny?: Array<string>;
+};
+
+export type ConditionsDto = {
+    /**
+     * 访问时段
+     */
+    time?: TimeConditionDto | null;
+    /**
+     * 来源网络
+     */
+    ip?: IpConditionDto | null;
+    /**
+     * 来源系统代码
+     */
+    systems?: Array<string> | null;
+};
+
+export type DataScopeDto = {
+    /**
+     * all 全部数据，custom 自定义部门，dept 本部门数据，dept_and_below 本部门及以下数据，self 仅本人数据
+     */
+    dept: 'all' | 'custom' | 'dept' | 'dept_and_below' | 'self';
+    /**
+     * 自定义部门 id，dept 为 custom 时必填
+     */
+    deptIds?: Array<string>;
+};
+
+export type GrantRuleDto = {
+    /**
+     * 权限键，必须在该角色的权限列表中
+     */
+    resourceKey: string;
+    /**
+     * 授权级条件：只写需要覆盖的维度，某个维度传 null 表示该维度不限制，不写的维度沿用角色级条件
+     */
+    conditions?: ConditionsDto;
+    /**
+     * 授权级数据范围，整体替换角色级数据范围
+     */
+    scope?: DataScopeDto;
+};
+
 export type CreateRolesDto = {
     /**
      * 角色名称
@@ -510,6 +693,18 @@ export type CreateRolesDto = {
      * 角色关联资源id列表
      */
     resourceIds: Array<string>;
+    /**
+     * 角色级访问条件，对该角色的所有授权生效
+     */
+    conditions?: ConditionsDto | null;
+    /**
+     * 角色级数据范围
+     */
+    scope?: DataScopeDto | null;
+    /**
+     * 授权级规则，传了就整体替换该角色已有的规则
+     */
+    rules?: Array<GrantRuleDto>;
 };
 
 export type RoleGetSuccessResponse = {
@@ -526,6 +721,18 @@ export type UpdateRoleDto = {
      * 角色关联资源id列表
      */
     resourceIds: Array<string>;
+    /**
+     * 角色级访问条件，对该角色的所有授权生效
+     */
+    conditions?: ConditionsDto | null;
+    /**
+     * 角色级数据范围
+     */
+    scope?: DataScopeDto | null;
+    /**
+     * 授权级规则，传了就整体替换该角色已有的规则
+     */
+    rules?: Array<GrantRuleDto>;
 };
 
 export type ResourceGetAllSuccessResult = {
@@ -572,6 +779,63 @@ export type UpdateResourceDto = {
      * 资源描述
      */
     desc: string;
+};
+
+export type DepartmentGetTreeResponse = {
+    code: number;
+    data: Array<Department>;
+};
+
+export type DepartmentGetAllResponse = {
+    code: number;
+    data: Array<Department>;
+};
+
+export type DepartmentGetResponse = {
+    code: number;
+    data: Department;
+};
+
+export type DepartmentCreateDto = {
+    /**
+     * 部门名称
+     */
+    name: string;
+    /**
+     * 上级部门id，缺省为根部门
+     */
+    parentId?: string;
+    /**
+     * 同级排序，小的在前，缺省 0
+     */
+    sort?: number;
+    /**
+     * 行政区划代码
+     */
+    areaCode?: string;
+};
+
+export type DepartmentUpdateDto = {
+    /**
+     * 部门名称
+     */
+    name?: string;
+    /**
+     * 上级部门id，传 null 移到根级
+     */
+    parentId?: string | null;
+    /**
+     * 同级排序，小的在前
+     */
+    sort?: number;
+    /**
+     * 行政区划代码，传 null 清除
+     */
+    areaCode?: string | null;
+    /**
+     * 是否启用；停用后不能再把成员或下级部门归入其中
+     */
+    isActive?: boolean;
 };
 
 export type WeixinPlatformUserPaginatePage = {
@@ -837,63 +1101,6 @@ export type StoreItem = {
 
 export type SettingSetDto = {
     data: Array<StoreItem>;
-};
-
-export type DepartmentGetTreeResponse = {
-    code: number;
-    data: Array<Department>;
-};
-
-export type DepartmentGetAllResponse = {
-    code: number;
-    data: Array<Department>;
-};
-
-export type DepartmentGetResponse = {
-    code: number;
-    data: Department;
-};
-
-export type DepartmentCreateDto = {
-    /**
-     * 部门名称
-     */
-    name: string;
-    /**
-     * 上级部门id，缺省为根部门
-     */
-    parentId?: string;
-    /**
-     * 同级排序，小的在前，缺省 0
-     */
-    sort?: number;
-    /**
-     * 行政区划代码
-     */
-    areaCode?: string;
-};
-
-export type DepartmentUpdateDto = {
-    /**
-     * 部门名称
-     */
-    name?: string;
-    /**
-     * 上级部门id，传 null 移到根级
-     */
-    parentId?: string | null;
-    /**
-     * 同级排序，小的在前
-     */
-    sort?: number;
-    /**
-     * 行政区划代码，传 null 清除
-     */
-    areaCode?: string | null;
-    /**
-     * 是否启用；停用后不能再把成员或下级部门归入其中
-     */
-    isActive?: boolean;
 };
 
 export type FileUploadDto = {
@@ -3271,6 +3478,28 @@ export type RouteInventoryResponses = {
 
 export type RouteInventoryResponse = RouteInventoryResponses[keyof RouteInventoryResponses];
 
+export type ExplainPermissionData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * 权限键
+         */
+        permission: string;
+        /**
+         * 要解释的账号，缺省为本人；解释他人需要 audit_read
+         */
+        userId?: string;
+    };
+    url: '/api/authz/explain';
+};
+
+export type ExplainPermissionResponses = {
+    200: AuthzExplainResponse;
+};
+
+export type ExplainPermissionResponse = ExplainPermissionResponses[keyof ExplainPermissionResponses];
+
 export type SyncPermissionRegistryData = {
     body?: never;
     path?: never;
@@ -3791,6 +4020,90 @@ export type Update3Responses = {
 
 export type Update3Response = Update3Responses[keyof Update3Responses];
 
+export type GetTreeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/department/tree';
+};
+
+export type GetTreeResponses = {
+    200: DepartmentGetTreeResponse;
+};
+
+export type GetTreeResponse = GetTreeResponses[keyof GetTreeResponses];
+
+export type GetAll4Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/department';
+};
+
+export type GetAll4Responses = {
+    200: DepartmentGetAllResponse;
+};
+
+export type GetAll4Response = GetAll4Responses[keyof GetAll4Responses];
+
+export type Create4Data = {
+    body: DepartmentCreateDto;
+    path?: never;
+    query?: never;
+    url: '/api/department';
+};
+
+export type Create4Responses = {
+    200: DepartmentGetResponse;
+};
+
+export type Create4Response = Create4Responses[keyof Create4Responses];
+
+export type Remove4Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type Remove4Responses = {
+    200: SuccessResult;
+};
+
+export type Remove4Response = Remove4Responses[keyof Remove4Responses];
+
+export type Get4Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type Get4Responses = {
+    200: DepartmentGetResponse;
+};
+
+export type Get4Response = Get4Responses[keyof Get4Responses];
+
+export type Update4Data = {
+    body: DepartmentUpdateDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type Update4Responses = {
+    200: DepartmentGetResponse;
+};
+
+export type Update4Response = Update4Responses[keyof Update4Responses];
+
 export type Paginate4Data = {
     body?: never;
     path?: never;
@@ -3808,33 +4121,33 @@ export type Paginate4Responses = {
 
 export type Paginate4Response = Paginate4Responses[keyof Paginate4Responses];
 
-export type GetAll4Data = {
+export type GetAll5Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/weixin/pay';
 };
 
-export type GetAll4Responses = {
+export type GetAll5Responses = {
     200: WeixinPayGetResponse;
 };
 
-export type GetAll4Response = GetAll4Responses[keyof GetAll4Responses];
+export type GetAll5Response = GetAll5Responses[keyof GetAll5Responses];
 
-export type Create4Data = {
+export type Create5Data = {
     body: WeixinPayCreateDto;
     path?: never;
     query?: never;
     url: '/api/weixin/pay';
 };
 
-export type Create4Responses = {
+export type Create5Responses = {
     200: SuccessResult;
 };
 
-export type Create4Response = Create4Responses[keyof Create4Responses];
+export type Create5Response = Create5Responses[keyof Create5Responses];
 
-export type Remove4Data = {
+export type Remove5Data = {
     body?: never;
     path: {
         id: unknown;
@@ -3843,13 +4156,13 @@ export type Remove4Data = {
     url: '/api/weixin/pay/{id}';
 };
 
-export type Remove4Responses = {
+export type Remove5Responses = {
     200: SuccessResult;
 };
 
-export type Remove4Response = Remove4Responses[keyof Remove4Responses];
+export type Remove5Response = Remove5Responses[keyof Remove5Responses];
 
-export type Get4Data = {
+export type Get5Data = {
     body?: never;
     path: {
         id: unknown;
@@ -3858,13 +4171,13 @@ export type Get4Data = {
     url: '/api/weixin/pay/{id}';
 };
 
-export type Get4Responses = {
+export type Get5Responses = {
     200: WeixinPayGetResponse;
 };
 
-export type Get4Response = Get4Responses[keyof Get4Responses];
+export type Get5Response = Get5Responses[keyof Get5Responses];
 
-export type Update4Data = {
+export type Update5Data = {
     body: WeixinPayUpdateDto;
     path: {
         id: unknown;
@@ -3873,11 +4186,11 @@ export type Update4Data = {
     url: '/api/weixin/pay/{id}';
 };
 
-export type Update4Responses = {
+export type Update5Responses = {
     200: SuccessResult;
 };
 
-export type Update4Response = Update4Responses[keyof Update4Responses];
+export type Update5Response = Update5Responses[keyof Update5Responses];
 
 export type Paginate5Data = {
     body?: never;
@@ -3910,7 +4223,7 @@ export type GetAndCreateByWeixinResponses = {
 
 export type GetAndCreateByWeixinResponse = GetAndCreateByWeixinResponses[keyof GetAndCreateByWeixinResponses];
 
-export type Update5Data = {
+export type Update6Data = {
     body: WeixinOfficialAccountConfigUpdateDto;
     path: {
         id: string;
@@ -3919,13 +4232,13 @@ export type Update5Data = {
     url: '/api/weixin/official-account-config/{id}';
 };
 
-export type Update5Responses = {
+export type Update6Responses = {
     200: SuccessResult;
 };
 
-export type Update5Response = Update5Responses[keyof Update5Responses];
+export type Update6Response = Update6Responses[keyof Update6Responses];
 
-export type GetAll5Data = {
+export type GetAll6Data = {
     body?: never;
     path?: never;
     query: {
@@ -3934,24 +4247,24 @@ export type GetAll5Data = {
     url: '/api/weixin';
 };
 
-export type GetAll5Responses = {
+export type GetAll6Responses = {
     200: WeixinGetAllResponse;
 };
 
-export type GetAll5Response = GetAll5Responses[keyof GetAll5Responses];
+export type GetAll6Response = GetAll6Responses[keyof GetAll6Responses];
 
-export type Create5Data = {
+export type Create6Data = {
     body: WeixinCreateDto;
     path?: never;
     query?: never;
     url: '/api/weixin';
 };
 
-export type Create5Responses = {
+export type Create6Responses = {
     200: SuccessResult;
 };
 
-export type Create5Response = Create5Responses[keyof Create5Responses];
+export type Create6Response = Create6Responses[keyof Create6Responses];
 
 export type Paginate6Data = {
     body?: never;
@@ -3973,7 +4286,7 @@ export type Paginate6Responses = {
 
 export type Paginate6Response = Paginate6Responses[keyof Paginate6Responses];
 
-export type Remove5Data = {
+export type Remove6Data = {
     body?: never;
     path: {
         id: string;
@@ -3982,13 +4295,13 @@ export type Remove5Data = {
     url: '/api/weixin/{id}';
 };
 
-export type Remove5Responses = {
+export type Remove6Responses = {
     200: SuccessResult;
 };
 
-export type Remove5Response = Remove5Responses[keyof Remove5Responses];
+export type Remove6Response = Remove6Responses[keyof Remove6Responses];
 
-export type Get5Data = {
+export type Get6Data = {
     body?: never;
     path: {
         id: string;
@@ -3997,13 +4310,13 @@ export type Get5Data = {
     url: '/api/weixin/{id}';
 };
 
-export type Get5Responses = {
+export type Get6Responses = {
     200: WeixinGetSuccessResponse;
 };
 
-export type Get5Response = Get5Responses[keyof Get5Responses];
+export type Get6Response = Get6Responses[keyof Get6Responses];
 
-export type Update6Data = {
+export type Update7Data = {
     body: WeixinUpdateDto;
     path: {
         id: string;
@@ -4012,11 +4325,11 @@ export type Update6Data = {
     url: '/api/weixin/{id}';
 };
 
-export type Update6Responses = {
+export type Update7Responses = {
     200: SuccessResult;
 };
 
-export type Update6Response = Update6Responses[keyof Update6Responses];
+export type Update7Response = Update7Responses[keyof Update7Responses];
 
 export type WeixinOfficialAccountOauthControllerOauthJumpInfoData = {
     body?: never;
@@ -4119,90 +4432,6 @@ export type SetItemsResponses = {
 };
 
 export type SetItemsResponse = SetItemsResponses[keyof SetItemsResponses];
-
-export type GetTreeData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/department/tree';
-};
-
-export type GetTreeResponses = {
-    200: DepartmentGetTreeResponse;
-};
-
-export type GetTreeResponse = GetTreeResponses[keyof GetTreeResponses];
-
-export type GetAll6Data = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/department';
-};
-
-export type GetAll6Responses = {
-    200: DepartmentGetAllResponse;
-};
-
-export type GetAll6Response = GetAll6Responses[keyof GetAll6Responses];
-
-export type Create6Data = {
-    body: DepartmentCreateDto;
-    path?: never;
-    query?: never;
-    url: '/api/department';
-};
-
-export type Create6Responses = {
-    200: DepartmentGetResponse;
-};
-
-export type Create6Response = Create6Responses[keyof Create6Responses];
-
-export type Remove6Data = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/department/{id}';
-};
-
-export type Remove6Responses = {
-    200: SuccessResult;
-};
-
-export type Remove6Response = Remove6Responses[keyof Remove6Responses];
-
-export type Get6Data = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/department/{id}';
-};
-
-export type Get6Responses = {
-    200: DepartmentGetResponse;
-};
-
-export type Get6Response = Get6Responses[keyof Get6Responses];
-
-export type Update7Data = {
-    body: DepartmentUpdateDto;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/department/{id}';
-};
-
-export type Update7Responses = {
-    200: DepartmentGetResponse;
-};
-
-export type Update7Response = Update7Responses[keyof Update7Responses];
 
 export type UploadFileData = {
     body: FileUploadDto;

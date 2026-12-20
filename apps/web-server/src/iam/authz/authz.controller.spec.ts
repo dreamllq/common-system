@@ -8,16 +8,28 @@ describe('AuthzController', () => {
   let inventory: { list: Mock };
   let registry: { synchronize: Mock; catalogue: Mock };
   let cache: { invalidateAll: Mock };
+  let explain: { holdsPermission: Mock; explain: Mock; context: Mock };
   let controller: AuthzController;
 
   beforeEach(() => {
     inventory = { list: vi.fn() };
     registry = { synchronize: vi.fn(), catalogue: vi.fn() };
     cache = { invalidateAll: vi.fn() };
+    explain = {
+      holdsPermission: vi.fn(),
+      explain: vi.fn(),
+      context: vi.fn(() => ({
+        now: new Date(),
+        ip: '127.0.0.1',
+        system: 'console',
+        timeZone: 'Asia/Shanghai',
+      })),
+    };
     controller = new AuthzController(
       inventory as any,
       registry as any,
       cache as any,
+      explain as any,
     );
   });
 
@@ -76,6 +88,74 @@ describe('AuthzController', () => {
     expect(registry.synchronize).not.toHaveBeenCalled();
   });
 
+  it('explains a permission for the caller without needing a permission of its own', async () => {
+    const request = {
+      user: {
+        id: 'u1',
+        sessionId: 's1',
+        authMode: 'bearer',
+        mustChangePassword: false,
+      },
+      method: 'GET',
+      path: '/api/authz/explain',
+    };
+    const explanation = { allowed: true, roles: [] };
+    explain.explain.mockResolvedValue(explanation);
+
+    await expect(
+      controller.explainPermission(request as any, {
+        permission: 'users_read',
+      }),
+    ).resolves.toBe(explanation);
+
+    expect(explain.holdsPermission).not.toHaveBeenCalled();
+    expect(explain.explain).toHaveBeenCalledWith(
+      'u1',
+      'users_read',
+      explain.context(request),
+    );
+  });
+
+  it('only lets auditors explain other accounts', async () => {
+    const request = {
+      user: {
+        id: 'u1',
+        sessionId: 's1',
+        authMode: 'bearer',
+        mustChangePassword: false,
+      },
+    };
+    explain.holdsPermission.mockResolvedValue(false);
+
+    const error = await controller
+      .explainPermission(request as any, {
+        permission: 'users_read',
+        userId: 'u2',
+      })
+      .catch((e) => e);
+
+    expect(error.getStatus()).toBe(403);
+    expect(error.getResponse()).toMatchObject({ code: 11016 });
+    expect(explain.explain).not.toHaveBeenCalled();
+
+    explain.holdsPermission.mockResolvedValue(true);
+    await controller.explainPermission(request as any, {
+      permission: 'users_read',
+      userId: 'u2',
+    });
+
+    expect(explain.holdsPermission).toHaveBeenCalledWith(
+      'u1',
+      'audit_read',
+      expect.anything(),
+    );
+    expect(explain.explain).toHaveBeenCalledWith(
+      'u2',
+      'users_read',
+      expect.anything(),
+    );
+  });
+
   it('declares a permission for each endpoint', () => {
     const reflector = new Reflector();
     const required = (handler: string) =>
@@ -85,6 +165,7 @@ describe('AuthzController', () => {
       );
 
     expect(required('routeInventory')).toEqual(['audit_read']);
+    expect(required('explainPermission')).toBeUndefined();
     expect(required('permissionCatalogue')).toEqual(['audit_read']);
     expect(required('syncPermissionRegistry')).toEqual(['roles_update']);
     expect(required('invalidatePermissionCache')).toEqual(['roles_update']);

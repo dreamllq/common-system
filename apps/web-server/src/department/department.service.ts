@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { User } from 'src/users/user.entity';
 import { Department } from './department.entity';
 import type { DepartmentCreateDto } from './dtos/create.dto';
@@ -69,6 +69,18 @@ export class DepartmentService {
       });
     }
     return department;
+  }
+
+  async assertExist(ids: string[]): Promise<void> {
+    const wanted = [...new Set(ids)];
+    if (wanted.length === 0) {
+      return;
+    }
+    const departments = await this.departments.find({ where: { id: In(wanted) }, select: { id: true } });
+    const missing = wanted.filter(id => !departments.some(department => department.id === id));
+    if (missing.length > 0) {
+      throw new BadRequestException({ message: `部门不存在：${missing.join('、')}` });
+    }
   }
 
   async create(dto: DepartmentCreateDto): Promise<Department> {

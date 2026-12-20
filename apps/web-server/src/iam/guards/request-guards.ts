@@ -6,8 +6,14 @@ import type { Request } from 'express';
 import { SecurityAuditService, AuditActions } from '../audit/security-audit.service';
 import { CSRF_COOKIE, CSRF_HEADER, requestCookie, safeEqual } from '../http';
 import { AUTH_ERROR_CODES, AuthSessionService, type RequestUser } from '../session/auth-session.service';
+import type { EffectiveScope } from '../authz/abac/scope';
 
-export type AuthenticatedRequest = Omit<Request, 'user'> & { user?: RequestUser };
+export interface RequestAuthz {
+  scope: EffectiveScope;
+  roleIds: string[];
+}
+
+export type AuthenticatedRequest = Omit<Request, 'user'> & { user?: RequestUser; authz?: RequestAuthz };
 
 export const CSRF_ERROR_CODE = 11013;
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];

@@ -15,6 +15,16 @@
             <el-table-column
               prop='desc'
               label='描述' />
+            <el-table-column label='数据范围'>
+              <template #default='{row}'>
+                {{ describeScope(row.scope as DataScope | null | undefined) }}
+              </template>
+            </el-table-column>
+            <el-table-column label='访问条件'>
+              <template #default='{row}'>
+                {{ describeConditions(row.conditions as Conditions | null | undefined) }}
+              </template>
+            </el-table-column>
             <el-table-column
               prop='createDate'
               label='创建时间' />
@@ -43,6 +53,7 @@ import { ref, onMounted } from 'vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import BizEditDialog from './edit-dialog.vue';
 import { RolesService } from '@/services/api';
+import { describeConditions, describeScope, type Conditions, type DataScope } from '@/services/authz-model';
 
 let filterData:{ name?: string } = {};
 const paginationRef = ref();

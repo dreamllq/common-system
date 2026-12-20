@@ -21,8 +21,14 @@ describe('loadAuthPolicy', () => {
       },
       password: { minLength: 8, minCharacterClasses: 3, history: 5 },
       strictPermissions: true,
-      permissionCacheSeconds: 60
+      permissionCacheSeconds: 60,
+      timeZone: 'Asia/Shanghai'
     });
+  });
+
+  it('takes the time zone of access windows from the environment', () => {
+    expect(loadAuthPolicy({ LWS_AUTH_TIMEZONE: 'Europe/Berlin' }).timeZone).toBe('Europe/Berlin');
+    expect(loadAuthPolicy({ LWS_AUTH_TIMEZONE: '' }).timeZone).toBe('Asia/Shanghai');
   });
 
   it('secures cookies in production and honours overrides', () => {

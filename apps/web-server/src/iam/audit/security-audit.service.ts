@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { Request } from 'express';
 import { IamAuditEvent, type AuditResult } from './iam-audit-event.entity';
+import { normalizeAddress } from '../authz/abac/conditions';
 
 export const AuditActions = {
   loginSuccess: 'login.success',
@@ -35,7 +36,7 @@ const REASON_LENGTH = 255;
 const TARGET_LENGTH = 100;
 
 export function clientAddress(request: Request | undefined): string | null {
-  return request?.ip?.slice(0, IP_LENGTH) ?? null;
+  return normalizeAddress(request?.ip)?.slice(0, IP_LENGTH) ?? null;
 }
 
 @Injectable()

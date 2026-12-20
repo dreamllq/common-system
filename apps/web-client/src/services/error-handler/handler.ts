@@ -2,6 +2,7 @@ import { ElMessage } from 'element-plus';
 // import { ApiError } from '@/services/api';
 import { AuthorizationError, HttpError, InterfaceError } from '@/services/error-definition';
 import { PASSWORD_CHANGE_REQUIRED_CODE, requirePasswordChange } from '@/services/password-change';
+import { PERMISSION_CONDITIONS_CODE } from '@/services/authz-model';
 
 export default (error: unknown) => {
   console.error(error);
@@ -19,6 +20,7 @@ export default (error: unknown) => {
       requirePasswordChange();
       return;
     }
-    ElMessage.error(error.message);
+    const reason = error.code === PERMISSION_CONDITIONS_CODE ? (error.details?.reason as string | undefined) : undefined;
+    ElMessage.error(reason ? `${error.message}：${reason}` : error.message);
   }
 };

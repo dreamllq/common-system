@@ -2,13 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from 'src/redis/redis.module';
 import { AUTH_POLICY, type AuthPolicy } from '../auth-policy';
+import type { ResolvedPermissions } from './abac/decide';
 
-export interface ResolvedPermissions {
-  super: boolean;
-  permissions: string[];
-}
-
-export const SUPER_ADMIN = '*';
+export type { ResolvedPermissions };
 
 const VERSION_KEY = 'iam:perms:version';
 
@@ -46,9 +42,5 @@ export class PermissionCacheService {
 
   async invalidateAll(): Promise<void> {
     await this.redis.incr(VERSION_KEY);
-  }
-
-  allows(resolved: ResolvedPermissions, permission: string): boolean {
-    return resolved.super || resolved.permissions.includes(permission);
   }
 }

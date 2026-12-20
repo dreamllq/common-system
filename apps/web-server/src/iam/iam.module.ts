@@ -10,6 +10,10 @@ import { IamAuditEvent } from './audit/iam-audit-event.entity';
 import { SecurityAuditService } from './audit/security-audit.service';
 import { AuthzController } from './authz/authz.controller';
 import { PermissionCacheService } from './authz/permission-cache.service';
+import { IamGrantRule } from './authz/iam-grant-rule.entity';
+import { GrantRuleService } from './authz/grant-rule.service';
+import { GrantLoaderService } from './authz/abac/grant-loader.service';
+import { AuthzExplainService } from './authz/abac/authz-explain.service';
 import { PermissionRegistryService } from './authz/permission-registry.service';
 import { RouteInventoryService } from './authz/route-inventory.service';
 import { jwtConstants } from './jwt.constants';
@@ -24,7 +28,14 @@ import { SessionStore } from './session/session.store';
   imports: [
     JwtModule.register({ secret: jwtConstants.secret }),
     RedisModule,
-    TypeOrmModule.forFeature([IamSession, IamAuditEvent, IamPasswordHistory, Resource, User])
+    TypeOrmModule.forFeature([
+      IamSession,
+      IamAuditEvent,
+      IamPasswordHistory,
+      Resource,
+      User,
+      IamGrantRule,
+    ]),
   ],
   controllers: [AuthzController],
   providers: [
@@ -37,7 +48,10 @@ import { SessionStore } from './session/session.store';
     DiscoveryService,
     RouteInventoryService,
     PermissionRegistryService,
-    PermissionCacheService
+    PermissionCacheService,
+    GrantRuleService,
+    GrantLoaderService,
+    AuthzExplainService,
   ],
   exports: [
     JwtModule,
@@ -47,7 +61,9 @@ import { SessionStore } from './session/session.store';
     SecurityAuditService,
     LoginProtectionService,
     PasswordPolicyService,
-    PermissionCacheService
-  ]
+    PermissionCacheService,
+    GrantRuleService,
+    GrantLoaderService,
+  ],
 })
 export class IamModule {}

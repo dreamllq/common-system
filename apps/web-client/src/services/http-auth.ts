@@ -18,6 +18,8 @@ type RetryableConfig = InternalAxiosRequestConfig & { [RETRIED]?: boolean };
 
 const isStatus = (error: AxiosError, status: number) => error.response?.status === status;
 
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
 const keepSessionFresh = async (config: InternalAxiosRequestConfig) => {
   const expiresAt = authExpiresAt();
   if (expiresAt !== null && expiresAt - Date.now() < REFRESH_MARGIN_MS && !isAuthEndpoint(config.url)) {
@@ -36,15 +38,18 @@ const addCsrfHeader = (config: InternalAxiosRequestConfig) => {
 };
 
 export const businessErrorOf = (error: AxiosError): InterfaceError | null => {
-  const body = error.response?.data as { code?: unknown; message?: unknown } | undefined;
+  const body = error.response?.data as { code?: unknown; message?: unknown; details?: unknown } | undefined;
   if (!body || typeof body !== 'object') {
     return null;
   }
-  const { code, message } = body;
+  const { code, message, details } = body;
   if (typeof code !== 'number' || typeof message !== 'string' || message.length === 0) {
     return null;
   }
-  return code === error.response?.status ? null : new InterfaceError(message, code);
+  if (code === error.response?.status) {
+    return null;
+  }
+  return new InterfaceError(message, code, isRecord(details) ? details : undefined);
 };
 
 const mapFailure = (error: AxiosError): never => {

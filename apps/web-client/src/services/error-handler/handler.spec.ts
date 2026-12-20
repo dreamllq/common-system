@@ -41,6 +41,14 @@ describe('error handler', () => {
     expect(message).toHaveBeenCalledWith('请求失败');
   });
 
+  it('shows why the access conditions of a role were not met', () => {
+    const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
+
+    errorHandler(new InterfaceError('不满足角色的访问条件', 11023, { reason: '运营（访问时段：仅允许 周一至周五 09:00-18:00）' }));
+
+    expect(message).toHaveBeenCalledWith('不满足角色的访问条件：运营（访问时段：仅允许 周一至周五 09:00-18:00）');
+  });
+
   it('asks for a new password instead of showing a message while a password change is pending', () => {
     const message = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({}) as any);
     passwordChangeDone();

@@ -38,6 +38,11 @@ const menuList: MenuItemConfig[] = [
         'permission': 'audit_read'
       },
       {
+        'key': 'sys-authz-explain',
+        'label': '权限诊断',
+        'permission': 'audit_read'
+      },
+      {
         'key': 'sys-setting',
         'label': '系统设置'
       }
