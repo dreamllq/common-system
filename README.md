@@ -96,9 +96,10 @@ pnpm --filter web-server exec puppeteer browsers install chrome
 
 - **认证**：全局 `JwtAuthGuard` 默认保护所有路由，公开接口用 `@Public()` 显式标注（登录、验证码、初始化、回调、静态文件、省市区等）。
 - **授权**：每条路由必须声明访问规则，三选一：`@Public()`（匿名可访问）、`@AuthenticatedOnly()`（登录即可，用于自助类接口）、`@RequirePermissions('users_read')`（角色需绑定对应的 `resource.key`；超级管理员直通）。`LWS_AUTH_STRICT_PERMISSIONS`（缺省 `1`）下未声明的路由一律 403（错误码 11017），所以新增接口要先声明；`GET /api/authz/routes` 返回全量清单，e2e 断言未声明数量为 0。
-- **权限键登记**：服务启动时按代码里的声明把缺失的权限键写入 `resource`（`source=code`，按 key 前缀填 `module`），中文名来自 `apps/web-server/src/iam/authz/permission-catalogue.ts`，没登记中文名的键以 key 作为名称；代码里已移除的键回落为 `manual`。控制台不能删除代码声明的键，也不能改它的 key。管理类模块统一为 `<模块>_read`（GET）、`<模块>_write`（POST/PUT/PATCH）、`<模块>_delete`（DELETE）：users、roles、resources、setting、weixin、fs、ai、bi、forum（板块）、mall；另有 `file_read`/`file_write`（上传）与 `audit_read`（审计查询、路由清单）。订单、购物车、评价、帖子、评论、聊天、AI 会话、地址、账号绑定等自助接口仅要求登录。
+- **权限键登记**：服务启动时按代码里的声明把缺失的权限键写入 `resource`（`source=code`，按 key 前缀填 `module`），中文名来自 `apps/web-server/src/iam/authz/permission-catalogue.ts`，没登记中文名的键以 key 作为名称；代码里已移除的键回落为 `manual`。控制台不能删除代码声明的键，也不能改它的 key。管理类模块统一为 `<模块>_read`（GET）、`<模块>_write`（POST/PUT/PATCH）、`<模块>_delete`（DELETE）：users、roles、resources、department、setting、weixin、fs、ai、bi、forum（板块）、mall；另有 `file_read`/`file_write`（上传）与 `audit_read`（审计查询、路由清单）。订单、购物车、评价、帖子、评论、聊天、AI 会话、地址、账号绑定等自助接口仅要求登录。
 - **权限缓存**：解析结果在 Redis 缓存 `LWS_AUTH_PERMISSION_CACHE_SECONDS`（缺省 60）秒；角色、用户的角色、资源的任何变更都会立即失效，不需要等待过期。
-- **密码**：argon2id 存储。历史数据里的无盐 sha256 在首次登录成功时自动重哈希，无需迁移。前端传输明文密码（TLS 保障传输安全），服务端负责哈希。
+- **账号**：`user.kind` 区分员工（`staff`，后台账号）与客户（`customer`，短信、微信自助注册），会话时长按类型区分。管理员创建的账号默认是员工，客户账号不能分配角色；历史数据按“有用户名、角色或超管标记即员工”回填。员工归属部门（`department`，邻接表，可有多个一级部门），部门可带行政区划代码，供后续按部门、区域划分数据范围；停用的部门不能再归入成员或下级，删除部门前须先移走它的下级和成员。
+- **密码**：argon2id 存储。管理员创建账号时设置的密码默认要求首次登录修改，也可以重置非超管用户的密码（`PUT /api/users/:id/password`），重置后该账号的全部会话立即失效。待改密期间除修改密码、退出登录、读取本人信息外的接口一律 403（错误码 11019），控制台弹出不可关闭的改密窗口。本人改密走 `POST /api/auth/password`：需要原密码，新密码受口令策略与历史约束，成功后其它设备上的登录全部失效；原密码错误计入登录锁定次数（错误码 11022）。历史数据里的无盐 sha256 在首次登录成功时自动重哈希，无需迁移。前端传输明文密码（TLS 保障传输安全），服务端负责哈希。
 - **限流**：全局 300 次/分钟；验证码发送 5 次/分钟，且单个验证码最多校验 5 次。
 - **上传**：单文件最大 20MB，批量最多 10 个。
 - **审计**：写操作（POST/PUT/PATCH/DELETE）成功后记录到 `audit_log`（操作人、方法、路径、IP、UA）。生产库没有该表时会记录警告但不影响业务。

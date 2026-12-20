@@ -15,6 +15,8 @@ import { UsersBindWeixinDto } from './dtos/bind-weixin.dto';
 import { UsersBindMobileDto } from './dtos/bind-mobile.dto';
 import { RequirePermissions } from 'src/common/decorators/permissions.decorator';
 import { UsersBindUsernameDto } from './dtos/bind-username.dto';
+import { UserResetPasswordDto } from './dtos/reset-password.dto';
+import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @ApiTags('users')
@@ -94,6 +96,19 @@ export class UsersController {
   @Put(':id')
   async update(@Param('id') id, @Body() userUpdateDto:UserUpdateDto) {
     return this.userService.update(id, userUpdateDto);
+  }
+
+  @ApiOperation({
+    summary: '重置指定用户的密码：重置后其已有会话全部失效，下次登录须先修改密码',
+    operationId: 'resetPassword'
+  })
+  @ApiParam({ name: 'id' })
+  @ApiOkResponse({ type: SuccessResult })
+  @RequirePermissions('users_update')
+  @Put(':id/password')
+  async resetPassword(@Param('id') id, @Body() dto: UserResetPasswordDto, @Req() req: AuthenticatedRequest) {
+    await this.userService.resetPassword(id, dto.password, req);
+    return null;
   }
 
   @AuthenticatedOnly()

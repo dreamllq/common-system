@@ -9,7 +9,6 @@ import { ChatSessionCreateResponse } from './responses/create.res';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('chatSession')
 @UseInterceptors(new TransformInterceptor())
 @Controller('chat/session')

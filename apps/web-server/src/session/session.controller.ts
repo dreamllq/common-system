@@ -4,8 +4,8 @@ import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { SessionService } from './session.service';
 import { SessionGetUserResponse } from './responses/get-user.res';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
+import { ExemptFromPasswordChange } from 'src/common/decorators/exempt-from-password-change.decorator';
 
-@AuthenticatedOnly()
 @AuthenticatedOnly()
 @ApiTags('session')
 @UseInterceptors(new TransformInterceptor())
@@ -18,6 +18,7 @@ export class SessionController {
     operationId: 'getUser'
   })
   @ApiOkResponse({ type: SessionGetUserResponse })
+  @ExemptFromPasswordChange()
   @Get('user')
   user(@Request() req) {
     return this.sessionService.getLoginUser(req.user.id);

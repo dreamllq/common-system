@@ -84,6 +84,17 @@ export type AuthVerifyResponse = {
     data: boolean;
 };
 
+export type AuthChangePasswordDto = {
+    /**
+     * 当前密码
+     */
+    oldPassword: string;
+    /**
+     * 新密码，须满足口令策略且不能是最近用过的
+     */
+    newPassword: string;
+};
+
 export type AuthRefreshDto = {
     /**
      * 刷新令牌；浏览器会话通过 httpOnly Cookie 携带，无需传入
@@ -140,6 +151,49 @@ export type LoginByWeixinDto = {
 
 export type LoginByCodeDto = {
     code: string;
+};
+
+export type Department = {
+    /**
+     * 部门id
+     */
+    id: string;
+    /**
+     * 部门名称
+     */
+    name: string;
+    /**
+     * 同级排序，小的在前
+     */
+    sort: number;
+    /**
+     * 所属行政区划代码，用于按区域划分数据范围
+     */
+    areaCode?: string;
+    /**
+     * 是否启用；停用后不能再把成员或下级部门归入其中
+     */
+    isActive: boolean;
+    /**
+     * 上级部门，根部门为空
+     */
+    parent?: Department;
+    /**
+     * 下级部门
+     */
+    children: Array<Department>;
+    /**
+     * 成员数，仅部门树接口返回
+     */
+    memberCount?: number;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate: string;
 };
 
 export type Password = {
@@ -250,6 +304,22 @@ export type User = {
      */
     id: string;
     /**
+     * 账号类型：staff 员工（后台账号），customer 客户（自助注册）
+     */
+    kind: 'staff' | 'customer';
+    /**
+     * 首次登录或密码被管理员重置后必须先修改密码
+     */
+    mustChangePassword: boolean;
+    /**
+     * 所属部门id
+     */
+    deptId?: string;
+    /**
+     * 所属部门
+     */
+    dept?: Department;
+    /**
      * 用户名
      */
     username: string;
@@ -321,6 +391,18 @@ export type CreateUsersDto = {
      * 角色列表
      */
     roleIds?: Array<string>;
+    /**
+     * 所属部门id
+     */
+    deptId?: string;
+    /**
+     * 账号类型，缺省为员工
+     */
+    kind?: 'staff' | 'customer';
+    /**
+     * 首次登录是否必须修改密码，设置了密码时缺省为 true
+     */
+    mustChangePassword?: boolean;
 };
 
 export type InsertResult = {
@@ -359,6 +441,14 @@ export type UserUpdateDto = {
      * 账号是否启用；停用后其全部会话立即失效
      */
     isActive?: boolean;
+    /**
+     * 所属部门id，传 null 移出部门
+     */
+    deptId?: string | null;
+    /**
+     * 账号类型；改为客户时不能带角色
+     */
+    kind?: 'staff' | 'customer';
 };
 
 export type UpdateResult = {
@@ -368,6 +458,13 @@ export type UpdateResult = {
 export type UpdateSuccessResult = {
     code: number;
     data: UpdateResult;
+};
+
+export type UserResetPasswordDto = {
+    /**
+     * 新密码，须满足口令策略
+     */
+    password: string;
 };
 
 export type UsersBindWeixinDto = {
@@ -740,6 +837,63 @@ export type StoreItem = {
 
 export type SettingSetDto = {
     data: Array<StoreItem>;
+};
+
+export type DepartmentGetTreeResponse = {
+    code: number;
+    data: Array<Department>;
+};
+
+export type DepartmentGetAllResponse = {
+    code: number;
+    data: Array<Department>;
+};
+
+export type DepartmentGetResponse = {
+    code: number;
+    data: Department;
+};
+
+export type DepartmentCreateDto = {
+    /**
+     * 部门名称
+     */
+    name: string;
+    /**
+     * 上级部门id，缺省为根部门
+     */
+    parentId?: string;
+    /**
+     * 同级排序，小的在前，缺省 0
+     */
+    sort?: number;
+    /**
+     * 行政区划代码
+     */
+    areaCode?: string;
+};
+
+export type DepartmentUpdateDto = {
+    /**
+     * 部门名称
+     */
+    name?: string;
+    /**
+     * 上级部门id，传 null 移到根级
+     */
+    parentId?: string | null;
+    /**
+     * 同级排序，小的在前
+     */
+    sort?: number;
+    /**
+     * 行政区划代码，传 null 清除
+     */
+    areaCode?: string | null;
+    /**
+     * 是否启用；停用后不能再把成员或下级部门归入其中
+     */
+    isActive?: boolean;
 };
 
 export type FileUploadDto = {
@@ -3182,6 +3336,19 @@ export type LogoutResponses = {
 
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
+export type ChangePasswordData = {
+    body: AuthChangePasswordDto;
+    path?: never;
+    query?: never;
+    url: '/api/auth/password';
+};
+
+export type ChangePasswordResponses = {
+    200: SuccessResult;
+};
+
+export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
 export type RefreshData = {
     body: AuthRefreshDto;
     path?: never;
@@ -3365,6 +3532,21 @@ export type UpdateResponses = {
 };
 
 export type UpdateResponse = UpdateResponses[keyof UpdateResponses];
+
+export type ResetPasswordData = {
+    body: UserResetPasswordDto;
+    path: {
+        id: unknown;
+    };
+    query?: never;
+    url: '/api/users/{id}/password';
+};
+
+export type ResetPasswordResponses = {
+    200: SuccessResult;
+};
+
+export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
 
 export type BindWeixinSessionData = {
     body: UsersBindWeixinDto;
@@ -3938,6 +4120,90 @@ export type SetItemsResponses = {
 
 export type SetItemsResponse = SetItemsResponses[keyof SetItemsResponses];
 
+export type GetTreeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/department/tree';
+};
+
+export type GetTreeResponses = {
+    200: DepartmentGetTreeResponse;
+};
+
+export type GetTreeResponse = GetTreeResponses[keyof GetTreeResponses];
+
+export type GetAll6Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/department';
+};
+
+export type GetAll6Responses = {
+    200: DepartmentGetAllResponse;
+};
+
+export type GetAll6Response = GetAll6Responses[keyof GetAll6Responses];
+
+export type Create6Data = {
+    body: DepartmentCreateDto;
+    path?: never;
+    query?: never;
+    url: '/api/department';
+};
+
+export type Create6Responses = {
+    200: DepartmentGetResponse;
+};
+
+export type Create6Response = Create6Responses[keyof Create6Responses];
+
+export type Remove6Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type Remove6Responses = {
+    200: SuccessResult;
+};
+
+export type Remove6Response = Remove6Responses[keyof Remove6Responses];
+
+export type Get6Data = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type Get6Responses = {
+    200: DepartmentGetResponse;
+};
+
+export type Get6Response = Get6Responses[keyof Get6Responses];
+
+export type Update7Data = {
+    body: DepartmentUpdateDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/department/{id}';
+};
+
+export type Update7Responses = {
+    200: DepartmentGetResponse;
+};
+
+export type Update7Response = Update7Responses[keyof Update7Responses];
+
 export type UploadFileData = {
     body: FileUploadDto;
     path?: never;
@@ -3962,7 +4228,7 @@ export type UploadFilesResponses = {
     201: unknown;
 };
 
-export type Get6Data = {
+export type Get7Data = {
     body?: never;
     path: {
         id: unknown;
@@ -3971,11 +4237,11 @@ export type Get6Data = {
     url: '/api/file/{id}';
 };
 
-export type Get6Responses = {
+export type Get7Responses = {
     200: FileGetResponse;
 };
 
-export type Get6Response = Get6Responses[keyof Get6Responses];
+export type Get7Response = Get7Responses[keyof Get7Responses];
 
 export type ViewData = {
     body?: never;
@@ -4248,7 +4514,7 @@ export type UpdateSessionResponses = {
 
 export type UpdateSessionResponse = UpdateSessionResponses[keyof UpdateSessionResponses];
 
-export type Get7Data = {
+export type Get8Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4257,11 +4523,11 @@ export type Get7Data = {
     url: '/api/address/{id}';
 };
 
-export type Get7Responses = {
+export type Get8Responses = {
     200: AddressGetResponse;
 };
 
-export type Get7Response = Get7Responses[keyof Get7Responses];
+export type Get8Response = Get8Responses[keyof Get8Responses];
 
 export type GetProvincesData = {
     body?: never;
@@ -4321,33 +4587,33 @@ export type GetTreeDataResponses = {
 
 export type GetTreeDataResponse = GetTreeDataResponses[keyof GetTreeDataResponses];
 
-export type GetAll6Data = {
+export type GetAll7Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/forum/section';
 };
 
-export type GetAll6Responses = {
+export type GetAll7Responses = {
     200: ForumSectionGetAllResponse;
 };
 
-export type GetAll6Response = GetAll6Responses[keyof GetAll6Responses];
+export type GetAll7Response = GetAll7Responses[keyof GetAll7Responses];
 
-export type Create6Data = {
+export type Create7Data = {
     body: ForumSectionCreateDto;
     path?: never;
     query?: never;
     url: '/api/forum/section';
 };
 
-export type Create6Responses = {
+export type Create7Responses = {
     200: SuccessResult;
 };
 
-export type Create6Response = Create6Responses[keyof Create6Responses];
+export type Create7Response = Create7Responses[keyof Create7Responses];
 
-export type Remove6Data = {
+export type Remove7Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4356,13 +4622,13 @@ export type Remove6Data = {
     url: '/api/forum/section/{id}';
 };
 
-export type Remove6Responses = {
+export type Remove7Responses = {
     200: SuccessResult;
 };
 
-export type Remove6Response = Remove6Responses[keyof Remove6Responses];
+export type Remove7Response = Remove7Responses[keyof Remove7Responses];
 
-export type Get8Data = {
+export type Get9Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4371,13 +4637,13 @@ export type Get8Data = {
     url: '/api/forum/section/{id}';
 };
 
-export type Get8Responses = {
+export type Get9Responses = {
     200: ForumSectionGetResponse;
 };
 
-export type Get8Response = Get8Responses[keyof Get8Responses];
+export type Get9Response = Get9Responses[keyof Get9Responses];
 
-export type Update7Data = {
+export type Update8Data = {
     body: ForumSectionUpdateDto;
     path: {
         id: unknown;
@@ -4386,11 +4652,11 @@ export type Update7Data = {
     url: '/api/forum/section/{id}';
 };
 
-export type Update7Responses = {
+export type Update8Responses = {
     200: SuccessResult;
 };
 
-export type Update7Response = Update7Responses[keyof Update7Responses];
+export type Update8Response = Update8Responses[keyof Update8Responses];
 
 export type Paginate7Data = {
     body?: never;
@@ -4426,7 +4692,7 @@ export type PaginateSessionResponses = {
 
 export type PaginateSessionResponse = PaginateSessionResponses[keyof PaginateSessionResponses];
 
-export type GetAll7Data = {
+export type GetAll8Data = {
     body?: never;
     path?: never;
     query: {
@@ -4435,26 +4701,26 @@ export type GetAll7Data = {
     url: '/api/forum/post';
 };
 
-export type GetAll7Responses = {
+export type GetAll8Responses = {
     200: ForumPostGetAllResponse;
 };
 
-export type GetAll7Response = GetAll7Responses[keyof GetAll7Responses];
+export type GetAll8Response = GetAll8Responses[keyof GetAll8Responses];
 
-export type Create7Data = {
+export type Create8Data = {
     body: ForumPostCreateDto;
     path?: never;
     query?: never;
     url: '/api/forum/post';
 };
 
-export type Create7Responses = {
+export type Create8Responses = {
     200: SuccessResult;
 };
 
-export type Create7Response = Create7Responses[keyof Create7Responses];
+export type Create8Response = Create8Responses[keyof Create8Responses];
 
-export type Remove7Data = {
+export type Remove8Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4463,13 +4729,13 @@ export type Remove7Data = {
     url: '/api/forum/post/{id}';
 };
 
-export type Remove7Responses = {
+export type Remove8Responses = {
     200: SuccessResult;
 };
 
-export type Remove7Response = Remove7Responses[keyof Remove7Responses];
+export type Remove8Response = Remove8Responses[keyof Remove8Responses];
 
-export type Get9Data = {
+export type Get10Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4483,13 +4749,13 @@ export type Get9Data = {
     url: '/api/forum/post/{id}';
 };
 
-export type Get9Responses = {
+export type Get10Responses = {
     200: ForumPostGetResponse;
 };
 
-export type Get9Response = Get9Responses[keyof Get9Responses];
+export type Get10Response = Get10Responses[keyof Get10Responses];
 
-export type Update8Data = {
+export type Update9Data = {
     body: ForumPostUpdateDto;
     path: {
         id: unknown;
@@ -4498,11 +4764,11 @@ export type Update8Data = {
     url: '/api/forum/post/{id}';
 };
 
-export type Update8Responses = {
+export type Update9Responses = {
     200: SuccessResult;
 };
 
-export type Update8Response = Update8Responses[keyof Update8Responses];
+export type Update9Response = Update9Responses[keyof Update9Responses];
 
 export type Paginate8Data = {
     body?: never;
@@ -4599,7 +4865,7 @@ export type GetCountSessionResponses = {
 
 export type GetCountSessionResponse = GetCountSessionResponses[keyof GetCountSessionResponses];
 
-export type GetAll8Data = {
+export type GetAll9Data = {
     body?: never;
     path?: never;
     query: {
@@ -4608,26 +4874,26 @@ export type GetAll8Data = {
     url: '/api/forum/comment';
 };
 
-export type GetAll8Responses = {
+export type GetAll9Responses = {
     200: ForumCommentGetAllResponse;
 };
 
-export type GetAll8Response = GetAll8Responses[keyof GetAll8Responses];
+export type GetAll9Response = GetAll9Responses[keyof GetAll9Responses];
 
-export type Create8Data = {
+export type Create9Data = {
     body: ForumCommentCreateDto;
     path?: never;
     query?: never;
     url: '/api/forum/comment';
 };
 
-export type Create8Responses = {
+export type Create9Responses = {
     200: SuccessResult;
 };
 
-export type Create8Response = Create8Responses[keyof Create8Responses];
+export type Create9Response = Create9Responses[keyof Create9Responses];
 
-export type Remove8Data = {
+export type Remove9Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4636,13 +4902,13 @@ export type Remove8Data = {
     url: '/api/forum/comment/{id}';
 };
 
-export type Remove8Responses = {
+export type Remove9Responses = {
     200: SuccessResult;
 };
 
-export type Remove8Response = Remove8Responses[keyof Remove8Responses];
+export type Remove9Response = Remove9Responses[keyof Remove9Responses];
 
-export type Get10Data = {
+export type Get11Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4651,11 +4917,11 @@ export type Get10Data = {
     url: '/api/forum/comment/{id}';
 };
 
-export type Get10Responses = {
+export type Get11Responses = {
     200: ForumCommentGetResponse;
 };
 
-export type Get10Response = Get10Responses[keyof Get10Responses];
+export type Get11Response = Get11Responses[keyof Get11Responses];
 
 export type Paginate9Data = {
     body?: never;
@@ -4723,7 +4989,7 @@ export type GetCountSession2Responses = {
 
 export type GetCountSession2Response = GetCountSession2Responses[keyof GetCountSession2Responses];
 
-export type GetAll9Data = {
+export type GetAll10Data = {
     body?: never;
     path?: never;
     query?: {
@@ -4733,26 +4999,26 @@ export type GetAll9Data = {
     url: '/api/forum/post-relation';
 };
 
-export type GetAll9Responses = {
+export type GetAll10Responses = {
     200: ForumPostRelationGetAllResponse;
 };
 
-export type GetAll9Response = GetAll9Responses[keyof GetAll9Responses];
+export type GetAll10Response = GetAll10Responses[keyof GetAll10Responses];
 
-export type Create9Data = {
+export type Create10Data = {
     body: ForumPostRelationCreateDto;
     path?: never;
     query?: never;
     url: '/api/forum/post-relation';
 };
 
-export type Create9Responses = {
+export type Create10Responses = {
     200: SuccessResult;
 };
 
-export type Create9Response = Create9Responses[keyof Create9Responses];
+export type Create10Response = Create10Responses[keyof Create10Responses];
 
-export type Remove9Data = {
+export type Remove10Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4761,13 +5027,13 @@ export type Remove9Data = {
     url: '/api/forum/post-relation/{id}';
 };
 
-export type Remove9Responses = {
+export type Remove10Responses = {
     200: SuccessResult;
 };
 
-export type Remove9Response = Remove9Responses[keyof Remove9Responses];
+export type Remove10Response = Remove10Responses[keyof Remove10Responses];
 
-export type Get11Data = {
+export type Get12Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4776,11 +5042,11 @@ export type Get11Data = {
     url: '/api/forum/post-relation/{id}';
 };
 
-export type Get11Responses = {
+export type Get12Responses = {
     200: SuccessResult;
 };
 
-export type Get11Response = Get11Responses[keyof Get11Responses];
+export type Get12Response = Get12Responses[keyof Get12Responses];
 
 export type GetAllSession2Data = {
     body?: never;
@@ -4866,7 +5132,7 @@ export type GetCountSession3Responses = {
 
 export type GetCountSession3Response = GetCountSession3Responses[keyof GetCountSession3Responses];
 
-export type GetAll10Data = {
+export type GetAll11Data = {
     body?: never;
     path?: never;
     query: {
@@ -4875,26 +5141,26 @@ export type GetAll10Data = {
     url: '/api/mall/good';
 };
 
-export type GetAll10Responses = {
+export type GetAll11Responses = {
     200: MallGoodGetAllResponse;
 };
 
-export type GetAll10Response = GetAll10Responses[keyof GetAll10Responses];
+export type GetAll11Response = GetAll11Responses[keyof GetAll11Responses];
 
-export type Create10Data = {
+export type Create11Data = {
     body: MallGoodCreateDto;
     path?: never;
     query?: never;
     url: '/api/mall/good';
 };
 
-export type Create10Responses = {
+export type Create11Responses = {
     200: SuccessResult;
 };
 
-export type Create10Response = Create10Responses[keyof Create10Responses];
+export type Create11Response = Create11Responses[keyof Create11Responses];
 
-export type Remove10Data = {
+export type Remove11Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4903,13 +5169,13 @@ export type Remove10Data = {
     url: '/api/mall/good/{id}';
 };
 
-export type Remove10Responses = {
+export type Remove11Responses = {
     200: SuccessResult;
 };
 
-export type Remove10Response = Remove10Responses[keyof Remove10Responses];
+export type Remove11Response = Remove11Responses[keyof Remove11Responses];
 
-export type Get12Data = {
+export type Get13Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4918,13 +5184,13 @@ export type Get12Data = {
     url: '/api/mall/good/{id}';
 };
 
-export type Get12Responses = {
+export type Get13Responses = {
     200: MallGoodGetResponse;
 };
 
-export type Get12Response = Get12Responses[keyof Get12Responses];
+export type Get13Response = Get13Responses[keyof Get13Responses];
 
-export type Update9Data = {
+export type Update10Data = {
     body: MallGoodUpdateDto;
     path: {
         id: unknown;
@@ -4933,11 +5199,11 @@ export type Update9Data = {
     url: '/api/mall/good/{id}';
 };
 
-export type Update9Responses = {
+export type Update10Responses = {
     200: SuccessResult;
 };
 
-export type Update9Response = Update9Responses[keyof Update9Responses];
+export type Update10Response = Update10Responses[keyof Update10Responses];
 
 export type Paginate11Data = {
     body?: never;
@@ -4957,18 +5223,18 @@ export type Paginate11Responses = {
 
 export type Paginate11Response = Paginate11Responses[keyof Paginate11Responses];
 
-export type GetAll11Data = {
+export type GetAll12Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/mall/cart';
 };
 
-export type GetAll11Responses = {
+export type GetAll12Responses = {
     200: MallCartGetAllResponse;
 };
 
-export type GetAll11Response = GetAll11Responses[keyof GetAll11Responses];
+export type GetAll12Response = GetAll12Responses[keyof GetAll12Responses];
 
 export type AddData = {
     body: MallCartCreateDto;
@@ -4983,7 +5249,7 @@ export type AddResponses = {
 
 export type AddResponse = AddResponses[keyof AddResponses];
 
-export type Remove11Data = {
+export type Remove12Data = {
     body?: never;
     path: {
         id: unknown;
@@ -4992,13 +5258,13 @@ export type Remove11Data = {
     url: '/api/mall/cart/{id}';
 };
 
-export type Remove11Responses = {
+export type Remove12Responses = {
     200: SuccessResult;
 };
 
-export type Remove11Response = Remove11Responses[keyof Remove11Responses];
+export type Remove12Response = Remove12Responses[keyof Remove12Responses];
 
-export type Update10Data = {
+export type Update11Data = {
     body: MallCartUpdateDto;
     path: {
         id: unknown;
@@ -5007,11 +5273,11 @@ export type Update10Data = {
     url: '/api/mall/cart/{id}';
 };
 
-export type Update10Responses = {
+export type Update11Responses = {
     200: SuccessResult;
 };
 
-export type Update10Response = Update10Responses[keyof Update10Responses];
+export type Update11Response = Update11Responses[keyof Update11Responses];
 
 export type BatchUpdateData = {
     body: MallCartBatchUpdateDto;
@@ -5026,18 +5292,18 @@ export type BatchUpdateResponses = {
 
 export type BatchUpdateResponse = BatchUpdateResponses[keyof BatchUpdateResponses];
 
-export type Create11Data = {
+export type Create12Data = {
     body: MallOrderCreateDto;
     path?: never;
     query?: never;
     url: '/api/mall/order';
 };
 
-export type Create11Responses = {
+export type Create12Responses = {
     200: SuccessResult;
 };
 
-export type Create11Response = Create11Responses[keyof Create11Responses];
+export type Create12Response = Create12Responses[keyof Create12Responses];
 
 export type PaginateWidthCursorSessionData = {
     body?: never;
@@ -5071,7 +5337,7 @@ export type Paginate12Responses = {
 
 export type Paginate12Response = Paginate12Responses[keyof Paginate12Responses];
 
-export type Get13Data = {
+export type Get14Data = {
     body?: never;
     path: {
         id: unknown;
@@ -5080,26 +5346,26 @@ export type Get13Data = {
     url: '/api/mall/order/{id}';
 };
 
-export type Get13Responses = {
+export type Get14Responses = {
     200: MallOrderGetResponse;
 };
 
-export type Get13Response = Get13Responses[keyof Get13Responses];
+export type Get14Response = Get14Responses[keyof Get14Responses];
 
-export type Create12Data = {
+export type Create13Data = {
     body: MallGoodCommentCreateDto;
     path?: never;
     query?: never;
     url: '/api/mall/good-comment';
 };
 
-export type Create12Responses = {
+export type Create13Responses = {
     200: SuccessResult;
 };
 
-export type Create12Response = Create12Responses[keyof Create12Responses];
+export type Create13Response = Create13Responses[keyof Create13Responses];
 
-export type Remove12Data = {
+export type Remove13Data = {
     body?: never;
     path: {
         id: unknown;
@@ -5108,11 +5374,11 @@ export type Remove12Data = {
     url: '/api/mall/good-comment/{id}';
 };
 
-export type Remove12Responses = {
+export type Remove13Responses = {
     200: SuccessResult;
 };
 
-export type Remove12Response = Remove12Responses[keyof Remove12Responses];
+export type Remove13Response = Remove13Responses[keyof Remove13Responses];
 
 export type PaginateWidthCursorData = {
     body?: never;
@@ -5148,20 +5414,20 @@ export type Paginate13Responses = {
 
 export type Paginate13Response = Paginate13Responses[keyof Paginate13Responses];
 
-export type Create13Data = {
+export type Create14Data = {
     body: MallGoodRelationCreateDto;
     path?: never;
     query?: never;
     url: '/api/mall/good-relation';
 };
 
-export type Create13Responses = {
+export type Create14Responses = {
     200: SuccessResult;
 };
 
-export type Create13Response = Create13Responses[keyof Create13Responses];
+export type Create14Response = Create14Responses[keyof Create14Responses];
 
-export type Remove13Data = {
+export type Remove14Data = {
     body?: never;
     path: {
         id: unknown;
@@ -5170,11 +5436,11 @@ export type Remove13Data = {
     url: '/api/mall/good-relation/{id}';
 };
 
-export type Remove13Responses = {
+export type Remove14Responses = {
     200: SuccessResult;
 };
 
-export type Remove13Response = Remove13Responses[keyof Remove13Responses];
+export type Remove14Response = Remove14Responses[keyof Remove14Responses];
 
 export type GetWidthFilterData = {
     body?: never;
@@ -5193,64 +5459,34 @@ export type GetWidthFilterResponses = {
 
 export type GetWidthFilterResponse = GetWidthFilterResponses[keyof GetWidthFilterResponses];
 
-export type GetAll12Data = {
+export type GetAll13Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/mall/good-tag';
 };
 
-export type GetAll12Responses = {
+export type GetAll13Responses = {
     200: MallGoodTabGetAllResponse;
 };
 
-export type GetAll12Response = GetAll12Responses[keyof GetAll12Responses];
+export type GetAll13Response = GetAll13Responses[keyof GetAll13Responses];
 
-export type Create14Data = {
+export type Create15Data = {
     body: MallGoodTagCreateDto;
     path?: never;
     query?: never;
     url: '/api/mall/good-tag';
 };
 
-export type Create14Responses = {
+export type Create15Responses = {
     200: SuccessResult;
 };
 
-export type Create14Response = Create14Responses[keyof Create14Responses];
-
-export type Remove14Data = {
-    body?: never;
-    path: {
-        id: unknown;
-    };
-    query?: never;
-    url: '/api/mall/good-tag/{id}';
-};
-
-export type Remove14Responses = {
-    200: SuccessResult;
-};
-
-export type Remove14Response = Remove14Responses[keyof Remove14Responses];
-
-export type Get14Data = {
-    body?: never;
-    path: {
-        id: unknown;
-    };
-    query?: never;
-    url: '/api/mall/good-tag/{id}';
-};
-
-export type Get14Responses = {
-    200: MallGoodTagGetResponse;
-};
-
-export type Get14Response = Get14Responses[keyof Get14Responses];
+export type Create15Response = Create15Responses[keyof Create15Responses];
 
 export type Remove15Data = {
-    body: MallGoodTagUpdateDto;
+    body?: never;
     path: {
         id: unknown;
     };
@@ -5263,6 +5499,36 @@ export type Remove15Responses = {
 };
 
 export type Remove15Response = Remove15Responses[keyof Remove15Responses];
+
+export type Get15Data = {
+    body?: never;
+    path: {
+        id: unknown;
+    };
+    query?: never;
+    url: '/api/mall/good-tag/{id}';
+};
+
+export type Get15Responses = {
+    200: MallGoodTagGetResponse;
+};
+
+export type Get15Response = Get15Responses[keyof Get15Responses];
+
+export type Remove16Data = {
+    body: MallGoodTagUpdateDto;
+    path: {
+        id: unknown;
+    };
+    query?: never;
+    url: '/api/mall/good-tag/{id}';
+};
+
+export type Remove16Responses = {
+    200: SuccessResult;
+};
+
+export type Remove16Response = Remove16Responses[keyof Remove16Responses];
 
 export type Paginate14Data = {
     body?: never;
@@ -5280,33 +5546,33 @@ export type Paginate14Responses = {
 
 export type Paginate14Response = Paginate14Responses[keyof Paginate14Responses];
 
-export type GetAll13Data = {
+export type GetAll14Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/mall/shop';
 };
 
-export type GetAll13Responses = {
+export type GetAll14Responses = {
     200: MallShopGetAllResponse;
 };
 
-export type GetAll13Response = GetAll13Responses[keyof GetAll13Responses];
+export type GetAll14Response = GetAll14Responses[keyof GetAll14Responses];
 
-export type Create15Data = {
+export type Create16Data = {
     body: MallShopCreateDto;
     path?: never;
     query?: never;
     url: '/api/mall/shop';
 };
 
-export type Create15Responses = {
+export type Create16Responses = {
     200: SuccessResult;
 };
 
-export type Create15Response = Create15Responses[keyof Create15Responses];
+export type Create16Response = Create16Responses[keyof Create16Responses];
 
-export type Remove16Data = {
+export type Remove17Data = {
     body?: never;
     path: {
         id: unknown;
@@ -5315,13 +5581,13 @@ export type Remove16Data = {
     url: '/api/mall/shop/{id}';
 };
 
-export type Remove16Responses = {
+export type Remove17Responses = {
     200: SuccessResult;
 };
 
-export type Remove16Response = Remove16Responses[keyof Remove16Responses];
+export type Remove17Response = Remove17Responses[keyof Remove17Responses];
 
-export type Get15Data = {
+export type Get16Data = {
     body?: never;
     path: {
         id: unknown;
@@ -5330,13 +5596,13 @@ export type Get15Data = {
     url: '/api/mall/shop/{id}';
 };
 
-export type Get15Responses = {
+export type Get16Responses = {
     200: MallShopGetResponse;
 };
 
-export type Get15Response = Get15Responses[keyof Get15Responses];
+export type Get16Response = Get16Responses[keyof Get16Responses];
 
-export type Update11Data = {
+export type Update12Data = {
     body: MallShopUpdateDto;
     path: {
         id: unknown;
@@ -5345,11 +5611,11 @@ export type Update11Data = {
     url: '/api/mall/shop/{id}';
 };
 
-export type Update11Responses = {
+export type Update12Responses = {
     200: SuccessResult;
 };
 
-export type Update11Response = Update11Responses[keyof Update11Responses];
+export type Update12Response = Update12Responses[keyof Update12Responses];
 
 export type Paginate15Data = {
     body?: never;
@@ -5368,33 +5634,33 @@ export type Paginate15Responses = {
 
 export type Paginate15Response = Paginate15Responses[keyof Paginate15Responses];
 
-export type GetAll14Data = {
+export type GetAll15Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/mall/good-group';
 };
 
-export type GetAll14Responses = {
+export type GetAll15Responses = {
     200: MallGoodGroupGetAllResponse;
 };
 
-export type GetAll14Response = GetAll14Responses[keyof GetAll14Responses];
+export type GetAll15Response = GetAll15Responses[keyof GetAll15Responses];
 
-export type Create16Data = {
+export type Create17Data = {
     body: MallGoodGroupCreateDto;
     path?: never;
     query?: never;
     url: '/api/mall/good-group';
 };
 
-export type Create16Responses = {
+export type Create17Responses = {
     200: SuccessResult;
 };
 
-export type Create16Response = Create16Responses[keyof Create16Responses];
+export type Create17Response = Create17Responses[keyof Create17Responses];
 
-export type Remove17Data = {
+export type Remove18Data = {
     body?: never;
     path: {
         id: unknown;
@@ -5403,13 +5669,13 @@ export type Remove17Data = {
     url: '/api/mall/good-group/{id}';
 };
 
-export type Remove17Responses = {
+export type Remove18Responses = {
     200: SuccessResult;
 };
 
-export type Remove17Response = Remove17Responses[keyof Remove17Responses];
+export type Remove18Response = Remove18Responses[keyof Remove18Responses];
 
-export type Get16Data = {
+export type Get17Data = {
     body?: never;
     path: {
         id: unknown;
@@ -5418,13 +5684,13 @@ export type Get16Data = {
     url: '/api/mall/good-group/{id}';
 };
 
-export type Get16Responses = {
+export type Get17Responses = {
     200: MallGoodGroupGetResponse;
 };
 
-export type Get16Response = Get16Responses[keyof Get16Responses];
+export type Get17Response = Get17Responses[keyof Get17Responses];
 
-export type Update12Data = {
+export type Update13Data = {
     body: MallGoodGroupUpdateDto;
     path: {
         id: unknown;
@@ -5433,37 +5699,37 @@ export type Update12Data = {
     url: '/api/mall/good-group/{id}';
 };
 
-export type Update12Responses = {
+export type Update13Responses = {
     200: SuccessResult;
 };
 
-export type Update12Response = Update12Responses[keyof Update12Responses];
+export type Update13Response = Update13Responses[keyof Update13Responses];
 
-export type GetTreeData = {
+export type GetTree2Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/mall/good-group/tree';
 };
 
-export type GetTreeResponses = {
+export type GetTree2Responses = {
     200: MallGoodGroupGetTreeResponse;
 };
 
-export type GetTreeResponse = GetTreeResponses[keyof GetTreeResponses];
+export type GetTree2Response = GetTree2Responses[keyof GetTree2Responses];
 
-export type Create17Data = {
+export type Create18Data = {
     body: ChatMessageCreateDto;
     path?: never;
     query?: never;
     url: '/api/chat/message';
 };
 
-export type Create17Responses = {
+export type Create18Responses = {
     200: SuccessResult;
 };
 
-export type Create17Response = Create17Responses[keyof Create17Responses];
+export type Create18Response = Create18Responses[keyof Create18Responses];
 
 export type FindWithCursorData = {
     body?: never;
@@ -5482,69 +5748,28 @@ export type FindWithCursorResponses = {
 
 export type FindWithCursorResponse = FindWithCursorResponses[keyof FindWithCursorResponses];
 
-export type Get17Data = {
+export type Get18Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/chat/session';
 };
 
-export type Get17Responses = {
+export type Get18Responses = {
     200: ChatSessionGetResponse;
 };
 
-export type Get17Response = Get17Responses[keyof Get17Responses];
+export type Get18Response = Get18Responses[keyof Get18Responses];
 
-export type Create18Data = {
+export type Create19Data = {
     body: ChatSessionCreateDto;
     path?: never;
     query?: never;
     url: '/api/chat/session';
 };
 
-export type Create18Responses = {
-    200: ChatSessionCreateResponse;
-};
-
-export type Create18Response = Create18Responses[keyof Create18Responses];
-
-export type Remove18Data = {
-    body?: never;
-    path: {
-        id: unknown;
-    };
-    query?: never;
-    url: '/api/chat/session/{id}';
-};
-
-export type Remove18Responses = {
-    200: SuccessResult;
-};
-
-export type Remove18Response = Remove18Responses[keyof Remove18Responses];
-
-export type Get18Data = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/chat/contacts';
-};
-
-export type Get18Responses = {
-    200: ChatContactsGetResponse;
-};
-
-export type Get18Response = Get18Responses[keyof Get18Responses];
-
-export type Create19Data = {
-    body: ChatContactsCreateDto;
-    path?: never;
-    query?: never;
-    url: '/api/chat/contacts';
-};
-
 export type Create19Responses = {
-    200: SuccessResult;
+    200: ChatSessionCreateResponse;
 };
 
 export type Create19Response = Create19Responses[keyof Create19Responses];
@@ -5555,7 +5780,7 @@ export type Remove19Data = {
         id: unknown;
     };
     query?: never;
-    url: '/api/chat/contacts/{id}';
+    url: '/api/chat/session/{id}';
 };
 
 export type Remove19Responses = {
@@ -5563,6 +5788,47 @@ export type Remove19Responses = {
 };
 
 export type Remove19Response = Remove19Responses[keyof Remove19Responses];
+
+export type Get19Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/chat/contacts';
+};
+
+export type Get19Responses = {
+    200: ChatContactsGetResponse;
+};
+
+export type Get19Response = Get19Responses[keyof Get19Responses];
+
+export type Create20Data = {
+    body: ChatContactsCreateDto;
+    path?: never;
+    query?: never;
+    url: '/api/chat/contacts';
+};
+
+export type Create20Responses = {
+    200: SuccessResult;
+};
+
+export type Create20Response = Create20Responses[keyof Create20Responses];
+
+export type Remove20Data = {
+    body?: never;
+    path: {
+        id: unknown;
+    };
+    query?: never;
+    url: '/api/chat/contacts/{id}';
+};
+
+export type Remove20Responses = {
+    200: SuccessResult;
+};
+
+export type Remove20Response = Remove20Responses[keyof Remove20Responses];
 
 export type UpdateStatusData = {
     body: ChatContactsUpdateDto;
@@ -5676,31 +5942,31 @@ export type RequestLogsResponses = {
 
 export type RequestLogsResponse = RequestLogsResponses[keyof RequestLogsResponses];
 
-export type GetAll15Data = {
+export type GetAll16Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/ai/baidu/account';
 };
 
-export type GetAll15Responses = {
+export type GetAll16Responses = {
     200: AiBaiduAccountGetAllResponse;
 };
 
-export type GetAll15Response = GetAll15Responses[keyof GetAll15Responses];
+export type GetAll16Response = GetAll16Responses[keyof GetAll16Responses];
 
-export type Create20Data = {
+export type Create21Data = {
     body: CreateAiBaiduAccountDto;
     path?: never;
     query?: never;
     url: '/api/ai/baidu/account';
 };
 
-export type Create20Responses = {
+export type Create21Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create20Response = Create20Responses[keyof Create20Responses];
+export type Create21Response = Create21Responses[keyof Create21Responses];
 
 export type Paginate16Data = {
     body?: never;
@@ -5718,7 +5984,7 @@ export type Paginate16Responses = {
 
 export type Paginate16Response = Paginate16Responses[keyof Paginate16Responses];
 
-export type Remove20Data = {
+export type Remove21Data = {
     body?: never;
     path: {
         id: string;
@@ -5727,13 +5993,13 @@ export type Remove20Data = {
     url: '/api/ai/baidu/account/{id}';
 };
 
-export type Remove20Responses = {
+export type Remove21Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove20Response = Remove20Responses[keyof Remove20Responses];
+export type Remove21Response = Remove21Responses[keyof Remove21Responses];
 
-export type Get19Data = {
+export type Get20Data = {
     body?: never;
     path: {
         id: string;
@@ -5742,13 +6008,13 @@ export type Get19Data = {
     url: '/api/ai/baidu/account/{id}';
 };
 
-export type Get19Responses = {
+export type Get20Responses = {
     200: AiBaiduAccountGetResponse;
 };
 
-export type Get19Response = Get19Responses[keyof Get19Responses];
+export type Get20Response = Get20Responses[keyof Get20Responses];
 
-export type Update13Data = {
+export type Update14Data = {
     body: UpdateAiBaiduAccountDto;
     path: {
         id: string;
@@ -5757,37 +6023,37 @@ export type Update13Data = {
     url: '/api/ai/baidu/account/{id}';
 };
 
-export type Update13Responses = {
+export type Update14Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update13Response = Update13Responses[keyof Update13Responses];
+export type Update14Response = Update14Responses[keyof Update14Responses];
 
-export type GetAll16Data = {
+export type GetAll17Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/ai/baidu/service';
 };
 
-export type GetAll16Responses = {
+export type GetAll17Responses = {
     200: AiBaiduServiceGetAllResponse;
 };
 
-export type GetAll16Response = GetAll16Responses[keyof GetAll16Responses];
+export type GetAll17Response = GetAll17Responses[keyof GetAll17Responses];
 
-export type Create21Data = {
+export type Create22Data = {
     body: CreateAiBaiduServiceDto;
     path?: never;
     query?: never;
     url: '/api/ai/baidu/service';
 };
 
-export type Create21Responses = {
+export type Create22Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create21Response = Create21Responses[keyof Create21Responses];
+export type Create22Response = Create22Responses[keyof Create22Responses];
 
 export type Paginate17Data = {
     body?: never;
@@ -5805,7 +6071,7 @@ export type Paginate17Responses = {
 
 export type Paginate17Response = Paginate17Responses[keyof Paginate17Responses];
 
-export type Remove21Data = {
+export type Remove22Data = {
     body?: never;
     path: {
         id: string;
@@ -5814,13 +6080,13 @@ export type Remove21Data = {
     url: '/api/ai/baidu/service/{id}';
 };
 
-export type Remove21Responses = {
+export type Remove22Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove21Response = Remove21Responses[keyof Remove21Responses];
+export type Remove22Response = Remove22Responses[keyof Remove22Responses];
 
-export type Get20Data = {
+export type Get21Data = {
     body?: never;
     path: {
         id: string;
@@ -5829,13 +6095,13 @@ export type Get20Data = {
     url: '/api/ai/baidu/service/{id}';
 };
 
-export type Get20Responses = {
+export type Get21Responses = {
     200: AiBaiduServiceGetResponse;
 };
 
-export type Get20Response = Get20Responses[keyof Get20Responses];
+export type Get21Response = Get21Responses[keyof Get21Responses];
 
-export type Update14Data = {
+export type Update15Data = {
     body: UpdateAiBaiduServiceDto;
     path: {
         id: string;
@@ -5844,37 +6110,37 @@ export type Update14Data = {
     url: '/api/ai/baidu/service/{id}';
 };
 
-export type Update14Responses = {
+export type Update15Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update14Response = Update14Responses[keyof Update14Responses];
+export type Update15Response = Update15Responses[keyof Update15Responses];
 
-export type GetAll17Data = {
+export type GetAll18Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/ai/baidu/session';
 };
 
-export type GetAll17Responses = {
+export type GetAll18Responses = {
     200: AiBaiduSessionGetAllResponse;
 };
 
-export type GetAll17Response = GetAll17Responses[keyof GetAll17Responses];
+export type GetAll18Response = GetAll18Responses[keyof GetAll18Responses];
 
-export type Create22Data = {
+export type Create23Data = {
     body: CreateAiBaiduSessionDto;
     path?: never;
     query?: never;
     url: '/api/ai/baidu/session';
 };
 
-export type Create22Responses = {
+export type Create23Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create22Response = Create22Responses[keyof Create22Responses];
+export type Create23Response = Create23Responses[keyof Create23Responses];
 
 export type Paginate18Data = {
     body?: never;
@@ -5892,7 +6158,7 @@ export type Paginate18Responses = {
 
 export type Paginate18Response = Paginate18Responses[keyof Paginate18Responses];
 
-export type Remove22Data = {
+export type Remove23Data = {
     body?: never;
     path: {
         id: string;
@@ -5901,13 +6167,13 @@ export type Remove22Data = {
     url: '/api/ai/baidu/session/{id}';
 };
 
-export type Remove22Responses = {
+export type Remove23Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove22Response = Remove22Responses[keyof Remove22Responses];
+export type Remove23Response = Remove23Responses[keyof Remove23Responses];
 
-export type Get21Data = {
+export type Get22Data = {
     body?: never;
     path: {
         id: string;
@@ -5916,13 +6182,13 @@ export type Get21Data = {
     url: '/api/ai/baidu/session/{id}';
 };
 
-export type Get21Responses = {
+export type Get22Responses = {
     200: AiBaiduSessionGetResponse;
 };
 
-export type Get21Response = Get21Responses[keyof Get21Responses];
+export type Get22Response = Get22Responses[keyof Get22Responses];
 
-export type Update15Data = {
+export type Update16Data = {
     body: UpdateAiBaiduSessionDto;
     path: {
         id: string;
@@ -5931,11 +6197,11 @@ export type Update15Data = {
     url: '/api/ai/baidu/session/{id}';
 };
 
-export type Update15Responses = {
+export type Update16Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update15Response = Update15Responses[keyof Update15Responses];
+export type Update16Response = Update16Responses[keyof Update16Responses];
 
 export type GetHistoryData = {
     body?: never;
@@ -5955,37 +6221,11 @@ export type GetHistoryResponses = {
 
 export type GetHistoryResponse = GetHistoryResponses[keyof GetHistoryResponses];
 
-export type Create23Data = {
+export type Create24Data = {
     body: CreateAiBaiduMessageDto;
     path?: never;
     query?: never;
     url: '/api/ai/baidu/message';
-};
-
-export type Create23Responses = {
-    200: InsertSuccessResult;
-};
-
-export type Create23Response = Create23Responses[keyof Create23Responses];
-
-export type GetAll18Data = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/ai/baidu/ocr';
-};
-
-export type GetAll18Responses = {
-    200: AiBaiduOcrGetAllResponse;
-};
-
-export type GetAll18Response = GetAll18Responses[keyof GetAll18Responses];
-
-export type Create24Data = {
-    body: CreateAiBaiduOcrDto;
-    path?: never;
-    query?: never;
-    url: '/api/ai/baidu/ocr';
 };
 
 export type Create24Responses = {
@@ -5993,6 +6233,32 @@ export type Create24Responses = {
 };
 
 export type Create24Response = Create24Responses[keyof Create24Responses];
+
+export type GetAll19Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/baidu/ocr';
+};
+
+export type GetAll19Responses = {
+    200: AiBaiduOcrGetAllResponse;
+};
+
+export type GetAll19Response = GetAll19Responses[keyof GetAll19Responses];
+
+export type Create25Data = {
+    body: CreateAiBaiduOcrDto;
+    path?: never;
+    query?: never;
+    url: '/api/ai/baidu/ocr';
+};
+
+export type Create25Responses = {
+    200: InsertSuccessResult;
+};
+
+export type Create25Response = Create25Responses[keyof Create25Responses];
 
 export type Paginate19Data = {
     body?: never;
@@ -6010,7 +6276,7 @@ export type Paginate19Responses = {
 
 export type Paginate19Response = Paginate19Responses[keyof Paginate19Responses];
 
-export type Get22Data = {
+export type Get23Data = {
     body?: never;
     path: {
         id: string;
@@ -6019,39 +6285,39 @@ export type Get22Data = {
     url: '/api/ai/baidu/ocr/{id}';
 };
 
-export type Get22Responses = {
+export type Get23Responses = {
     200: AiBaiduOcrGetResponse;
 };
 
-export type Get22Response = Get22Responses[keyof Get22Responses];
+export type Get23Response = Get23Responses[keyof Get23Responses];
 
-export type GetAll19Data = {
+export type GetAll20Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/ai/common/service-type';
 };
 
-export type GetAll19Responses = {
+export type GetAll20Responses = {
     200: AiServiceTypeGetAllResponse;
 };
 
-export type GetAll19Response = GetAll19Responses[keyof GetAll19Responses];
+export type GetAll20Response = GetAll20Responses[keyof GetAll20Responses];
 
-export type Create25Data = {
+export type Create26Data = {
     body: CreateAiServiceTypeDto;
     path?: never;
     query?: never;
     url: '/api/ai/common/service-type';
 };
 
-export type Create25Responses = {
+export type Create26Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create25Response = Create25Responses[keyof Create25Responses];
+export type Create26Response = Create26Responses[keyof Create26Responses];
 
-export type Remove23Data = {
+export type Remove24Data = {
     body?: never;
     path: {
         id: string;
@@ -6060,13 +6326,13 @@ export type Remove23Data = {
     url: '/api/ai/common/service-type/{id}';
 };
 
-export type Remove23Responses = {
+export type Remove24Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove23Response = Remove23Responses[keyof Remove23Responses];
+export type Remove24Response = Remove24Responses[keyof Remove24Responses];
 
-export type Get23Data = {
+export type Get24Data = {
     body?: never;
     path: {
         id: string;
@@ -6075,13 +6341,13 @@ export type Get23Data = {
     url: '/api/ai/common/service-type/{id}';
 };
 
-export type Get23Responses = {
+export type Get24Responses = {
     200: AiServiceTypeGetResponse;
 };
 
-export type Get23Response = Get23Responses[keyof Get23Responses];
+export type Get24Response = Get24Responses[keyof Get24Responses];
 
-export type Update16Data = {
+export type Update17Data = {
     body: UpdateAiServiceTypeDto;
     path: {
         id: string;
@@ -6090,11 +6356,11 @@ export type Update16Data = {
     url: '/api/ai/common/service-type/{id}';
 };
 
-export type Update16Responses = {
+export type Update17Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update16Response = Update16Responses[keyof Update16Responses];
+export type Update17Response = Update17Responses[keyof Update17Responses];
 
 export type AiSessionControllerFindAllData = {
     body?: never;
@@ -6157,31 +6423,31 @@ export type AiSessionControllerUpdateResponses = {
     200: unknown;
 };
 
-export type GetAll20Data = {
+export type GetAll21Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/account';
 };
 
-export type GetAll20Responses = {
+export type GetAll21Responses = {
     200: AiAliyunAccountGetAllResponse;
 };
 
-export type GetAll20Response = GetAll20Responses[keyof GetAll20Responses];
+export type GetAll21Response = GetAll21Responses[keyof GetAll21Responses];
 
-export type Create26Data = {
+export type Create27Data = {
     body: CreateAiAliyunAccountDto;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/account';
 };
 
-export type Create26Responses = {
+export type Create27Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create26Response = Create26Responses[keyof Create26Responses];
+export type Create27Response = Create27Responses[keyof Create27Responses];
 
 export type Paginate20Data = {
     body?: never;
@@ -6199,7 +6465,7 @@ export type Paginate20Responses = {
 
 export type Paginate20Response = Paginate20Responses[keyof Paginate20Responses];
 
-export type Remove24Data = {
+export type Remove25Data = {
     body?: never;
     path: {
         id: string;
@@ -6208,13 +6474,13 @@ export type Remove24Data = {
     url: '/api/ai/aliyun/account/{id}';
 };
 
-export type Remove24Responses = {
+export type Remove25Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove24Response = Remove24Responses[keyof Remove24Responses];
+export type Remove25Response = Remove25Responses[keyof Remove25Responses];
 
-export type Get24Data = {
+export type Get25Data = {
     body?: never;
     path: {
         id: string;
@@ -6223,13 +6489,13 @@ export type Get24Data = {
     url: '/api/ai/aliyun/account/{id}';
 };
 
-export type Get24Responses = {
+export type Get25Responses = {
     200: AiAliyunAccountGetResponse;
 };
 
-export type Get24Response = Get24Responses[keyof Get24Responses];
+export type Get25Response = Get25Responses[keyof Get25Responses];
 
-export type Update17Data = {
+export type Update18Data = {
     body: UpdateAiAliyunAccountDto;
     path: {
         id: string;
@@ -6238,37 +6504,37 @@ export type Update17Data = {
     url: '/api/ai/aliyun/account/{id}';
 };
 
-export type Update17Responses = {
+export type Update18Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update17Response = Update17Responses[keyof Update17Responses];
+export type Update18Response = Update18Responses[keyof Update18Responses];
 
-export type GetAll21Data = {
+export type GetAll22Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/ocr';
 };
 
-export type GetAll21Responses = {
+export type GetAll22Responses = {
     200: AiAliyunOcrGetAllResponse;
 };
 
-export type GetAll21Response = GetAll21Responses[keyof GetAll21Responses];
+export type GetAll22Response = GetAll22Responses[keyof GetAll22Responses];
 
-export type Create27Data = {
+export type Create28Data = {
     body: CreateAiAliyunOcrDto;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/ocr';
 };
 
-export type Create27Responses = {
+export type Create28Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create27Response = Create27Responses[keyof Create27Responses];
+export type Create28Response = Create28Responses[keyof Create28Responses];
 
 export type Paginate21Data = {
     body?: never;
@@ -6286,7 +6552,7 @@ export type Paginate21Responses = {
 
 export type Paginate21Response = Paginate21Responses[keyof Paginate21Responses];
 
-export type Get25Data = {
+export type Get26Data = {
     body?: never;
     path: {
         id: string;
@@ -6295,11 +6561,11 @@ export type Get25Data = {
     url: '/api/ai/aliyun/ocr/{id}';
 };
 
-export type Get25Responses = {
+export type Get26Responses = {
     200: AiAliyunOcrGetResponse;
 };
 
-export type Get25Response = Get25Responses[keyof Get25Responses];
+export type Get26Response = Get26Responses[keyof Get26Responses];
 
 export type OperateData = {
     body?: never;
@@ -6316,31 +6582,31 @@ export type OperateResponses = {
 
 export type OperateResponse = OperateResponses[keyof OperateResponses];
 
-export type GetAll22Data = {
+export type GetAll23Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/service';
 };
 
-export type GetAll22Responses = {
+export type GetAll23Responses = {
     200: AiAliyunServiceGetAllResponse;
 };
 
-export type GetAll22Response = GetAll22Responses[keyof GetAll22Responses];
+export type GetAll23Response = GetAll23Responses[keyof GetAll23Responses];
 
-export type Create28Data = {
+export type Create29Data = {
     body: CreateAiAliyunServiceDto;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/service';
 };
 
-export type Create28Responses = {
+export type Create29Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create28Response = Create28Responses[keyof Create28Responses];
+export type Create29Response = Create29Responses[keyof Create29Responses];
 
 export type Paginate22Data = {
     body?: never;
@@ -6358,7 +6624,7 @@ export type Paginate22Responses = {
 
 export type Paginate22Response = Paginate22Responses[keyof Paginate22Responses];
 
-export type Remove25Data = {
+export type Remove26Data = {
     body?: never;
     path: {
         id: string;
@@ -6367,13 +6633,13 @@ export type Remove25Data = {
     url: '/api/ai/aliyun/service/{id}';
 };
 
-export type Remove25Responses = {
+export type Remove26Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove25Response = Remove25Responses[keyof Remove25Responses];
+export type Remove26Response = Remove26Responses[keyof Remove26Responses];
 
-export type Get26Data = {
+export type Get27Data = {
     body?: never;
     path: {
         id: string;
@@ -6382,13 +6648,13 @@ export type Get26Data = {
     url: '/api/ai/aliyun/service/{id}';
 };
 
-export type Get26Responses = {
+export type Get27Responses = {
     200: AiAliyunServiceGetResponse;
 };
 
-export type Get26Response = Get26Responses[keyof Get26Responses];
+export type Get27Response = Get27Responses[keyof Get27Responses];
 
-export type Update18Data = {
+export type Update19Data = {
     body: UpdateAiAliyunServiceDto;
     path: {
         id: string;
@@ -6397,37 +6663,37 @@ export type Update18Data = {
     url: '/api/ai/aliyun/service/{id}';
 };
 
-export type Update18Responses = {
+export type Update19Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update18Response = Update18Responses[keyof Update18Responses];
+export type Update19Response = Update19Responses[keyof Update19Responses];
 
-export type GetAll23Data = {
+export type GetAll24Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/session';
 };
 
-export type GetAll23Responses = {
+export type GetAll24Responses = {
     200: AiAliyunSessionGetAllResponse;
 };
 
-export type GetAll23Response = GetAll23Responses[keyof GetAll23Responses];
+export type GetAll24Response = GetAll24Responses[keyof GetAll24Responses];
 
-export type Create29Data = {
+export type Create30Data = {
     body: CreateAiAliyunSessionDto;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/session';
 };
 
-export type Create29Responses = {
+export type Create30Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create29Response = Create29Responses[keyof Create29Responses];
+export type Create30Response = Create30Responses[keyof Create30Responses];
 
 export type Paginate23Data = {
     body?: never;
@@ -6445,7 +6711,7 @@ export type Paginate23Responses = {
 
 export type Paginate23Response = Paginate23Responses[keyof Paginate23Responses];
 
-export type Remove26Data = {
+export type Remove27Data = {
     body?: never;
     path: {
         id: string;
@@ -6454,13 +6720,13 @@ export type Remove26Data = {
     url: '/api/ai/aliyun/session/{id}';
 };
 
-export type Remove26Responses = {
+export type Remove27Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove26Response = Remove26Responses[keyof Remove26Responses];
+export type Remove27Response = Remove27Responses[keyof Remove27Responses];
 
-export type Get27Data = {
+export type Get28Data = {
     body?: never;
     path: {
         id: string;
@@ -6469,13 +6735,13 @@ export type Get27Data = {
     url: '/api/ai/aliyun/session/{id}';
 };
 
-export type Get27Responses = {
+export type Get28Responses = {
     200: AiAliyunSessionGetResponse;
 };
 
-export type Get27Response = Get27Responses[keyof Get27Responses];
+export type Get28Response = Get28Responses[keyof Get28Responses];
 
-export type Update19Data = {
+export type Update20Data = {
     body: UpdateAiAliyunSessionDto;
     path: {
         id: string;
@@ -6484,11 +6750,11 @@ export type Update19Data = {
     url: '/api/ai/aliyun/session/{id}';
 };
 
-export type Update19Responses = {
+export type Update20Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update19Response = Update19Responses[keyof Update19Responses];
+export type Update20Response = Update20Responses[keyof Update20Responses];
 
 export type GetHistory2Data = {
     body?: never;
@@ -6508,20 +6774,20 @@ export type GetHistory2Responses = {
 
 export type GetHistory2Response = GetHistory2Responses[keyof GetHistory2Responses];
 
-export type Create30Data = {
+export type Create31Data = {
     body: CreateAiAliyunMessageDto;
     path?: never;
     query?: never;
     url: '/api/ai/aliyun/message';
 };
 
-export type Create30Responses = {
+export type Create31Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create30Response = Create30Responses[keyof Create30Responses];
+export type Create31Response = Create31Responses[keyof Create31Responses];
 
-export type GetAll24Data = {
+export type GetAll25Data = {
     body?: never;
     path?: never;
     query?: {
@@ -6530,24 +6796,24 @@ export type GetAll24Data = {
     url: '/api/fs';
 };
 
-export type GetAll24Responses = {
+export type GetAll25Responses = {
     200: FGetAllResponse;
 };
 
-export type GetAll24Response = GetAll24Responses[keyof GetAll24Responses];
+export type GetAll25Response = GetAll25Responses[keyof GetAll25Responses];
 
-export type Create31Data = {
+export type Create32Data = {
     body: CreateFDto;
     path?: never;
     query?: never;
     url: '/api/fs';
 };
 
-export type Create31Responses = {
+export type Create32Responses = {
     200: InsertSuccessResult;
 };
 
-export type Create31Response = Create31Responses[keyof Create31Responses];
+export type Create32Response = Create32Responses[keyof Create32Responses];
 
 export type GetChildrenData = {
     body?: never;
@@ -6564,7 +6830,7 @@ export type GetChildrenResponses = {
 
 export type GetChildrenResponse = GetChildrenResponses[keyof GetChildrenResponses];
 
-export type Remove27Data = {
+export type Remove28Data = {
     body?: never;
     path: {
         id: string;
@@ -6573,13 +6839,13 @@ export type Remove27Data = {
     url: '/api/fs/{id}';
 };
 
-export type Remove27Responses = {
+export type Remove28Responses = {
     200: DeleteSuccessResult;
 };
 
-export type Remove27Response = Remove27Responses[keyof Remove27Responses];
+export type Remove28Response = Remove28Responses[keyof Remove28Responses];
 
-export type Get28Data = {
+export type Get29Data = {
     body?: never;
     path: {
         id: string;
@@ -6588,13 +6854,13 @@ export type Get28Data = {
     url: '/api/fs/{id}';
 };
 
-export type Get28Responses = {
+export type Get29Responses = {
     200: FGetResponse;
 };
 
-export type Get28Response = Get28Responses[keyof Get28Responses];
+export type Get29Response = Get29Responses[keyof Get29Responses];
 
-export type Update20Data = {
+export type Update21Data = {
     body: UpdateFDto;
     path: {
         id: string;
@@ -6603,11 +6869,11 @@ export type Update20Data = {
     url: '/api/fs/{id}';
 };
 
-export type Update20Responses = {
+export type Update21Responses = {
     200: UpdateSuccessResult;
 };
 
-export type Update20Response = Update20Responses[keyof Update20Responses];
+export type Update21Response = Update21Responses[keyof Update21Responses];
 
 export type UnzipData = {
     body?: never;
@@ -6654,33 +6920,33 @@ export type ExportImageResponses = {
 
 export type ExportImageResponse = ExportImageResponses[keyof ExportImageResponses];
 
-export type GetAll25Data = {
+export type GetAll26Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/bi/data/meta';
 };
 
-export type GetAll25Responses = {
+export type GetAll26Responses = {
     200: BiDataMetaGetAllResponse;
 };
 
-export type GetAll25Response = GetAll25Responses[keyof GetAll25Responses];
+export type GetAll26Response = GetAll26Responses[keyof GetAll26Responses];
 
-export type Create32Data = {
+export type Create33Data = {
     body: CreateBiDataMetaDto;
     path?: never;
     query?: never;
     url: '/api/bi/data/meta';
 };
 
-export type Create32Responses = {
+export type Create33Responses = {
     200: SuccessResult;
 };
 
-export type Create32Response = Create32Responses[keyof Create32Responses];
+export type Create33Response = Create33Responses[keyof Create33Responses];
 
-export type Remove28Data = {
+export type Remove29Data = {
     body?: never;
     path: {
         id: unknown;
@@ -6689,13 +6955,13 @@ export type Remove28Data = {
     url: '/api/bi/data/meta/{id}';
 };
 
-export type Remove28Responses = {
+export type Remove29Responses = {
     200: SuccessResult;
 };
 
-export type Remove28Response = Remove28Responses[keyof Remove28Responses];
+export type Remove29Response = Remove29Responses[keyof Remove29Responses];
 
-export type Get29Data = {
+export type Get30Data = {
     body?: never;
     path: {
         id: unknown;
@@ -6704,13 +6970,13 @@ export type Get29Data = {
     url: '/api/bi/data/meta/{id}';
 };
 
-export type Get29Responses = {
+export type Get30Responses = {
     200: BiDataMetaGetResponse;
 };
 
-export type Get29Response = Get29Responses[keyof Get29Responses];
+export type Get30Response = Get30Responses[keyof Get30Responses];
 
-export type Update21Data = {
+export type Update22Data = {
     body: UpdateBiDataMetaDto;
     path: {
         id: unknown;
@@ -6719,11 +6985,11 @@ export type Update21Data = {
     url: '/api/bi/data/meta/{id}';
 };
 
-export type Update21Responses = {
+export type Update22Responses = {
     200: SuccessResult;
 };
 
-export type Update21Response = Update21Responses[keyof Update21Responses];
+export type Update22Response = Update22Responses[keyof Update22Responses];
 
 export type Paginate24Data = {
     body?: never;
@@ -6742,7 +7008,7 @@ export type Paginate24Responses = {
 
 export type Paginate24Response = Paginate24Responses[keyof Paginate24Responses];
 
-export type GetAll26Data = {
+export type GetAll27Data = {
     body?: never;
     path: {
         metaId: unknown;
@@ -6751,13 +7017,13 @@ export type GetAll26Data = {
     url: '/api/bi/data/meta/{metaId}/struct';
 };
 
-export type GetAll26Responses = {
+export type GetAll27Responses = {
     200: BiDataStructGetAllResponse;
 };
 
-export type GetAll26Response = GetAll26Responses[keyof GetAll26Responses];
+export type GetAll27Response = GetAll27Responses[keyof GetAll27Responses];
 
-export type Create33Data = {
+export type Create34Data = {
     body: CreateBiDataStructDto;
     path: {
         metaId: string;
@@ -6766,94 +7032,49 @@ export type Create33Data = {
     url: '/api/bi/data/meta/{metaId}/struct';
 };
 
-export type Create33Responses = {
-    200: SuccessResult;
-};
-
-export type Create33Response = Create33Responses[keyof Create33Responses];
-
-export type Remove29Data = {
-    body?: never;
-    path: {
-        id: unknown;
-    };
-    query?: never;
-    url: '/api/bi/data/struct/{id}';
-};
-
-export type Remove29Responses = {
-    200: SuccessResult;
-};
-
-export type Remove29Response = Remove29Responses[keyof Remove29Responses];
-
-export type Get30Data = {
-    body?: never;
-    path: {
-        id: unknown;
-    };
-    query?: never;
-    url: '/api/bi/data/struct/{id}';
-};
-
-export type Get30Responses = {
-    200: BiDataStructGetResponse;
-};
-
-export type Get30Response = Get30Responses[keyof Get30Responses];
-
-export type Update22Data = {
-    body: UpdateBiDataStructDto;
-    path: {
-        id: unknown;
-    };
-    query?: never;
-    url: '/api/bi/data/struct/{id}';
-};
-
-export type Update22Responses = {
-    200: SuccessResult;
-};
-
-export type Update22Response = Update22Responses[keyof Update22Responses];
-
-export type Get31Data = {
-    body?: never;
-    path: {
-        metaId: unknown;
-    };
-    query?: never;
-    url: '/api/bi/data/meta/{metaId}/rule';
-};
-
-export type Get31Responses = {
-    200: BiDataRuleGetResponse;
-};
-
-export type Get31Response = Get31Responses[keyof Get31Responses];
-
-export type Create34Data = {
-    body: CreateBiDataRuleDto;
-    path: {
-        metaId: string;
-    };
-    query?: never;
-    url: '/api/bi/data/meta/{metaId}/rule';
-};
-
 export type Create34Responses = {
     200: SuccessResult;
 };
 
 export type Create34Response = Create34Responses[keyof Create34Responses];
 
-export type Update23Data = {
-    body: UpdateBiDataRuleDto;
+export type Remove30Data = {
+    body?: never;
     path: {
-        id: string;
+        id: unknown;
     };
     query?: never;
-    url: '/api/bi/data/rule/{id}';
+    url: '/api/bi/data/struct/{id}';
+};
+
+export type Remove30Responses = {
+    200: SuccessResult;
+};
+
+export type Remove30Response = Remove30Responses[keyof Remove30Responses];
+
+export type Get31Data = {
+    body?: never;
+    path: {
+        id: unknown;
+    };
+    query?: never;
+    url: '/api/bi/data/struct/{id}';
+};
+
+export type Get31Responses = {
+    200: BiDataStructGetResponse;
+};
+
+export type Get31Response = Get31Responses[keyof Get31Responses];
+
+export type Update23Data = {
+    body: UpdateBiDataStructDto;
+    path: {
+        id: unknown;
+    };
+    query?: never;
+    url: '/api/bi/data/struct/{id}';
 };
 
 export type Update23Responses = {
@@ -6865,36 +7086,25 @@ export type Update23Response = Update23Responses[keyof Update23Responses];
 export type Get32Data = {
     body?: never;
     path: {
-        metaId: string;
+        metaId: unknown;
     };
     query?: never;
-    url: '/api/bi/data/view/{metaId}';
+    url: '/api/bi/data/meta/{metaId}/rule';
 };
 
 export type Get32Responses = {
-    200: BiDataViewGetResponse;
+    200: BiDataRuleGetResponse;
 };
 
 export type Get32Response = Get32Responses[keyof Get32Responses];
 
-export type GetAll27Data = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/bi/chart/meta';
-};
-
-export type GetAll27Responses = {
-    200: BiChartMetaGetAllResponse;
-};
-
-export type GetAll27Response = GetAll27Responses[keyof GetAll27Responses];
-
 export type Create35Data = {
-    body: CreateBiChartMetaDto;
-    path?: never;
+    body: CreateBiDataRuleDto;
+    path: {
+        metaId: string;
+    };
     query?: never;
-    url: '/api/bi/chart/meta';
+    url: '/api/bi/data/meta/{metaId}/rule';
 };
 
 export type Create35Responses = {
@@ -6903,37 +7113,93 @@ export type Create35Responses = {
 
 export type Create35Response = Create35Responses[keyof Create35Responses];
 
-export type Remove30Data = {
-    body?: never;
+export type Update24Data = {
+    body: UpdateBiDataRuleDto;
     path: {
-        id: unknown;
+        id: string;
     };
     query?: never;
-    url: '/api/bi/chart/meta/{id}';
+    url: '/api/bi/data/rule/{id}';
 };
 
-export type Remove30Responses = {
+export type Update24Responses = {
     200: SuccessResult;
 };
 
-export type Remove30Response = Remove30Responses[keyof Remove30Responses];
+export type Update24Response = Update24Responses[keyof Update24Responses];
 
 export type Get33Data = {
     body?: never;
     path: {
+        metaId: string;
+    };
+    query?: never;
+    url: '/api/bi/data/view/{metaId}';
+};
+
+export type Get33Responses = {
+    200: BiDataViewGetResponse;
+};
+
+export type Get33Response = Get33Responses[keyof Get33Responses];
+
+export type GetAll28Data = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/bi/chart/meta';
+};
+
+export type GetAll28Responses = {
+    200: BiChartMetaGetAllResponse;
+};
+
+export type GetAll28Response = GetAll28Responses[keyof GetAll28Responses];
+
+export type Create36Data = {
+    body: CreateBiChartMetaDto;
+    path?: never;
+    query?: never;
+    url: '/api/bi/chart/meta';
+};
+
+export type Create36Responses = {
+    200: SuccessResult;
+};
+
+export type Create36Response = Create36Responses[keyof Create36Responses];
+
+export type Remove31Data = {
+    body?: never;
+    path: {
         id: unknown;
     };
     query?: never;
     url: '/api/bi/chart/meta/{id}';
 };
 
-export type Get33Responses = {
+export type Remove31Responses = {
+    200: SuccessResult;
+};
+
+export type Remove31Response = Remove31Responses[keyof Remove31Responses];
+
+export type Get34Data = {
+    body?: never;
+    path: {
+        id: unknown;
+    };
+    query?: never;
+    url: '/api/bi/chart/meta/{id}';
+};
+
+export type Get34Responses = {
     200: BiChartMetaGetResponse;
 };
 
-export type Get33Response = Get33Responses[keyof Get33Responses];
+export type Get34Response = Get34Responses[keyof Get34Responses];
 
-export type Update24Data = {
+export type Update25Data = {
     body: UpdateBiChartMetaDto;
     path: {
         id: unknown;
@@ -6942,11 +7208,11 @@ export type Update24Data = {
     url: '/api/bi/chart/meta/{id}';
 };
 
-export type Update24Responses = {
+export type Update25Responses = {
     200: SuccessResult;
 };
 
-export type Update24Response = Update24Responses[keyof Update24Responses];
+export type Update25Response = Update25Responses[keyof Update25Responses];
 
 export type Paginate25Data = {
     body?: never;
@@ -6965,7 +7231,7 @@ export type Paginate25Responses = {
 
 export type Paginate25Response = Paginate25Responses[keyof Paginate25Responses];
 
-export type Get34Data = {
+export type Get35Data = {
     body?: never;
     path: {
         metaId: unknown;
@@ -6974,13 +7240,13 @@ export type Get34Data = {
     url: '/api/bi/chart/meta/{metaId}/setting';
 };
 
-export type Get34Responses = {
+export type Get35Responses = {
     200: BiChartSettingGetResponse;
 };
 
-export type Get34Response = Get34Responses[keyof Get34Responses];
+export type Get35Response = Get35Responses[keyof Get35Responses];
 
-export type Create36Data = {
+export type Create37Data = {
     body: CreateBiChartSettingDto;
     path: {
         metaId: unknown;
@@ -6989,13 +7255,13 @@ export type Create36Data = {
     url: '/api/bi/chart/meta/{metaId}/setting';
 };
 
-export type Create36Responses = {
+export type Create37Responses = {
     200: SuccessResult;
 };
 
-export type Create36Response = Create36Responses[keyof Create36Responses];
+export type Create37Response = Create37Responses[keyof Create37Responses];
 
-export type Update25Data = {
+export type Update26Data = {
     body: UpdateBiChartSettingDto;
     path: {
         id: unknown;
@@ -7004,39 +7270,39 @@ export type Update25Data = {
     url: '/api/bi/chart/setting/{id}';
 };
 
-export type Update25Responses = {
+export type Update26Responses = {
     200: SuccessResult;
 };
 
-export type Update25Response = Update25Responses[keyof Update25Responses];
+export type Update26Response = Update26Responses[keyof Update26Responses];
 
-export type GetAll28Data = {
+export type GetAll29Data = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/bi/view/meta';
 };
 
-export type GetAll28Responses = {
+export type GetAll29Responses = {
     200: BiViewMetaGetAllResponse;
 };
 
-export type GetAll28Response = GetAll28Responses[keyof GetAll28Responses];
+export type GetAll29Response = GetAll29Responses[keyof GetAll29Responses];
 
-export type Create37Data = {
+export type Create38Data = {
     body: CreateBiViewMetaDto;
     path?: never;
     query?: never;
     url: '/api/bi/view/meta';
 };
 
-export type Create37Responses = {
+export type Create38Responses = {
     200: SuccessResult;
 };
 
-export type Create37Response = Create37Responses[keyof Create37Responses];
+export type Create38Response = Create38Responses[keyof Create38Responses];
 
-export type Remove31Data = {
+export type Remove32Data = {
     body?: never;
     path: {
         id: unknown;
@@ -7045,13 +7311,13 @@ export type Remove31Data = {
     url: '/api/bi/view/meta/{id}';
 };
 
-export type Remove31Responses = {
+export type Remove32Responses = {
     200: SuccessResult;
 };
 
-export type Remove31Response = Remove31Responses[keyof Remove31Responses];
+export type Remove32Response = Remove32Responses[keyof Remove32Responses];
 
-export type Get35Data = {
+export type Get36Data = {
     body?: never;
     path: {
         id: unknown;
@@ -7060,13 +7326,13 @@ export type Get35Data = {
     url: '/api/bi/view/meta/{id}';
 };
 
-export type Get35Responses = {
+export type Get36Responses = {
     200: BiViewMetaGetResponse;
 };
 
-export type Get35Response = Get35Responses[keyof Get35Responses];
+export type Get36Response = Get36Responses[keyof Get36Responses];
 
-export type Update26Data = {
+export type Update27Data = {
     body: UpdateBiViewMetaDto;
     path: {
         id: unknown;
@@ -7075,11 +7341,11 @@ export type Update26Data = {
     url: '/api/bi/view/meta/{id}';
 };
 
-export type Update26Responses = {
+export type Update27Responses = {
     200: SuccessResult;
 };
 
-export type Update26Response = Update26Responses[keyof Update26Responses];
+export type Update27Response = Update27Responses[keyof Update27Responses];
 
 export type Paginate26Data = {
     body?: never;
@@ -7113,7 +7379,7 @@ export type ExportImage2Responses = {
 
 export type ExportImage2Response = ExportImage2Responses[keyof ExportImage2Responses];
 
-export type Get36Data = {
+export type Get37Data = {
     body?: never;
     path: {
         metaId: unknown;
@@ -7122,13 +7388,13 @@ export type Get36Data = {
     url: '/api/bi/view/meta/{metaId}/setting';
 };
 
-export type Get36Responses = {
+export type Get37Responses = {
     200: BiViewSettingGetResponse;
 };
 
-export type Get36Response = Get36Responses[keyof Get36Responses];
+export type Get37Response = Get37Responses[keyof Get37Responses];
 
-export type Create38Data = {
+export type Create39Data = {
     body: CreateBiViewSettingDto;
     path: {
         metaId: unknown;
@@ -7137,13 +7403,13 @@ export type Create38Data = {
     url: '/api/bi/view/meta/{metaId}/setting';
 };
 
-export type Create38Responses = {
+export type Create39Responses = {
     200: SuccessResult;
 };
 
-export type Create38Response = Create38Responses[keyof Create38Responses];
+export type Create39Response = Create39Responses[keyof Create39Responses];
 
-export type Update27Data = {
+export type Update28Data = {
     body: UpdateBiViewSettingDto;
     path: {
         id: unknown;
@@ -7152,8 +7418,8 @@ export type Update27Data = {
     url: '/api/bi/view/setting/{id}';
 };
 
-export type Update27Responses = {
+export type Update28Responses = {
     200: SuccessResult;
 };
 
-export type Update27Response = Update27Responses[keyof Update27Responses];
+export type Update28Response = Update28Responses[keyof Update28Responses];

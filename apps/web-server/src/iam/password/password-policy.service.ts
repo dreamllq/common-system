@@ -7,7 +7,8 @@ import { IamPasswordHistory } from './iam-password-history.entity';
 
 export const PASSWORD_ERROR_CODES = {
   tooWeak: 11020,
-  reused: 11021
+  reused: 11021,
+  wrongCurrent: 11022
 } as const;
 
 export interface PasswordContext {

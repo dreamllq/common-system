@@ -1,6 +1,7 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import type { Request } from 'express';
 import { IPaginationOptions, IPaginationResult } from 'src/types';
 import { FindOptionsRelations, Like, Repository } from 'typeorm';
 import { Password } from './password.entity';
@@ -12,12 +13,17 @@ import { WeixinMiniProgramService } from 'src/weixin-platform/weixin-mini-progra
 import { WeixinPlatformUserService } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.service';
 import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.entity';
 import { Address } from 'src/address/address.entity';
-import { hashPassword } from 'src/common/password-hash';
+import { hashPassword, verifyPassword } from 'src/common/password-hash';
+import { DepartmentService } from 'src/department/department.service';
+import type { AccountKind } from 'src/iam/auth-policy';
+import { loginAttemptFrom, LoginProtectionService } from 'src/iam/login-protection/login-protection.service';
+import { PASSWORD_ERROR_CODES, PasswordPolicyService } from 'src/iam/password/password-policy.service';
 import { AuthSessionService } from 'src/iam/session/auth-session.service';
-import { PasswordPolicyService } from 'src/iam/password/password-policy.service';
 import { AuditActions, SecurityAuditService } from 'src/iam/audit/security-audit.service';
 import { PermissionCacheService } from 'src/iam/authz/permission-cache.service';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
+
+const operatorOf = (request?: Request): string | null => (request?.user as AuthenticatedRequest['user'] | undefined)?.id ?? null;
 
 @Injectable()
 export class UsersService {
@@ -28,6 +34,8 @@ export class UsersService {
     private readonly passwordPolicyService: PasswordPolicyService,
     private readonly audit: SecurityAuditService,
     private readonly permissionCache: PermissionCacheService,
+    private readonly departmentsService: DepartmentService,
+    private readonly loginProtection: LoginProtectionService,
     @InjectRepository(Password)
     private passwordRepository: Repository<Password>,
     private readonly rolesService: RolesService,
@@ -38,10 +46,10 @@ export class UsersService {
   ) {}
 
   findAll(): Promise<User[]> {
-    return this.usersRepository.find({ relations: { roles: true } });
+    return this.usersRepository.find({ relations: { roles: true, dept: true } });
   }
 
-  findOne(id, options: {relations?: FindOptionsRelations<User>} = { relations: { roles: { resources: true } } }): Promise<User> {
+  findOne(id, options: {relations?: FindOptionsRelations<User>} = { relations: { roles: { resources: true }, dept: true } }): Promise<User> {
     return this.usersRepository.findOne({
       where: { id },
       relations: options.relations
@@ -103,12 +111,20 @@ export class UsersService {
     if (userOption.password) {
       this.passwordPolicyService.validate(userOption.password, { username: userOption.username, mobile: userOption.mobile });
     }
+    const kind: AccountKind = userOption.kind ?? 'staff';
+    if (kind === 'customer' && (userOption.roleIds?.length ?? 0) > 0) {
+      throw new BadRequestException({ message: '客户账号不能分配角色' });
+    }
+    const deptId = userOption.deptId ? (await this.departmentsService.assertAssignable(userOption.deptId)).id : null;
     const roles = await this.rolesService.findByIds(userOption.roleIds);
     const password = new Password();
     password.password = userOption.password ? await hashPassword(userOption.password) : null;
     await this.passwordRepository.save(password);
 
     const user = new User();
+    user.kind = kind;
+    user.deptId = deptId;
+    user.mustChangePassword = userOption.password ? (userOption.mustChangePassword ?? true) : false;
     user.username = userOption.username ?? null;
     user.nickName = userOption.nickName ?? null;
     user.password = password;
@@ -129,6 +145,15 @@ export class UsersService {
     });
     if (!user) {
       throw new HttpException({ message: '用户不存在' }, HttpStatus.BAD_REQUEST);
+    }
+    if (userOption.kind === 'customer' && (userOption.roleIds?.length ?? 0) > 0) {
+      throw new BadRequestException({ message: '客户账号不能分配角色' });
+    }
+    if (userOption.deptId !== undefined) {
+      user.deptId = userOption.deptId === null ? null : (await this.departmentsService.assertAssignable(userOption.deptId)).id;
+    }
+    if (userOption.kind !== undefined) {
+      user.kind = userOption.kind;
     }
     const roles = await this.rolesService.findByIds(userOption.roleIds);
     user.roles = roles;
@@ -159,6 +184,55 @@ export class UsersService {
     return saved;
   }
 
+  async resetPassword(id: string, newPassword: string, request?: Request): Promise<void> {
+    const user = await this.usersRepository.findOne({ where: { id }, relations: { password: true } });
+    if (!user) {
+      throw new HttpException({ message: '用户不存在' }, HttpStatus.BAD_REQUEST);
+    }
+    if (user.isSuper) {
+      throw new ForbiddenException({ message: '不能重置超级管理员的密码' });
+    }
+    await this.replacePassword(user, newPassword, true);
+    await this.authSessionService.revokeAll(id, 'password_reset', request);
+    await this.audit.record(request, {
+      action: AuditActions.passwordReset,
+      result: 'success',
+      userId: id,
+      details: { operator: operatorOf(request) }
+    });
+  }
+
+  async changePassword(userId: string, oldPassword: string, newPassword: string, request?: Request): Promise<void> {
+    const user = await this.usersRepository.findOne({ where: { id: userId }, relations: { password: true } });
+    if (!user?.password?.password) {
+      throw new BadRequestException({ message: '当前账号未设置密码，请先绑定用户名和密码' });
+    }
+    if (!(await verifyPassword(user.password.password, oldPassword))) {
+      await this.loginProtection.recordFailure(loginAttemptFrom(request, user.username), 'wrong current password', request);
+      await this.audit.record(request, { action: AuditActions.passwordChanged, result: 'failure', userId, reason: 'wrong password' });
+      throw new BadRequestException({ message: '原密码错误', code: PASSWORD_ERROR_CODES.wrongCurrent });
+    }
+    const forced = user.mustChangePassword === true;
+    await this.replacePassword(user, newPassword, false);
+    await this.audit.record(request, { action: AuditActions.passwordChanged, result: 'success', userId, details: { forced } });
+  }
+
+  private async replacePassword(user: User, plain: string, mustChangePassword: boolean): Promise<void> {
+    this.passwordPolicyService.validate(plain, { username: user.username, mobile: user.mobile });
+    await this.passwordPolicyService.assertNotReused(user.id, plain);
+    const password = new Password();
+    password.password = await hashPassword(plain);
+    const previousPasswordId = user.password?.id ?? null;
+    await this.dataSource.transaction(async (manager) => {
+      const saved = await manager.getRepository(Password).save(password);
+      await manager.getRepository(User).update({ id: user.id }, { password: saved, mustChangePassword });
+      if (previousPasswordId) {
+        await manager.getRepository(Password).delete(previousPasswordId);
+      }
+    });
+    await this.passwordPolicyService.record(user.id, password.password);
+  }
+
   findUserByName(username: string, relations?:FindOptionsRelations<User>): Promise<User | undefined> {
     return this.usersRepository.findOne({
       where: { username },
@@ -176,7 +250,7 @@ export class UsersService {
       order: { createDate: 'DESC' },
       skip: (options.pageNo - 1) * options.pageSize,
       take: options.pageSize,
-      relations: { roles: true }
+      relations: { roles: true, dept: true }
     });
     return {
       list,

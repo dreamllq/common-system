@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import type { Response } from 'express';
 import { loadAuthPolicy, type AuthPolicy } from '../auth-policy';
-import { AUTH_ERROR_CODES, AUTH_ERROR_MESSAGES, AuthSessionService, isStaffAccount } from './auth-session.service';
+import { AUTH_ERROR_CODES, AUTH_ERROR_MESSAGES, AuthSessionService } from './auth-session.service';
 import { SessionStore, type StoredSession } from './session.store';
 
 const SECRET = 'unit-test-secret-0123456789abcdef0123456789';
@@ -82,15 +82,6 @@ function createResponse() {
   return res as unknown as Response & typeof res;
 }
 
-describe('isStaffAccount', () => {
-  it('treats super administrators, named accounts and accounts with roles as staff', () => {
-    expect(isStaffAccount({ isSuper: true, username: null })).toBe(true);
-    expect(isStaffAccount({ isSuper: false, username: 'bob' })).toBe(true);
-    expect(isStaffAccount({ isSuper: false, username: null, roles: [{ id: 'r1' }] })).toBe(true);
-    expect(isStaffAccount({ isSuper: false, username: null, roles: [] })).toBe(false);
-  });
-});
-
 describe('AuthSessionService', () => {
   let policy: AuthPolicy;
   let redis: ReturnType<typeof createRedis>;
@@ -110,7 +101,7 @@ describe('AuthSessionService', () => {
     redis = createRedis();
     store = new SessionStore(redis as any);
     repository = { insert: vi.fn().mockResolvedValue({}), update: vi.fn().mockResolvedValue({ affected: 1 }) };
-    userRow = { id: 'u1', isActive: true, isSuper: false, username: 'bob', roles: [] };
+    userRow = { id: 'u1', isActive: true, isSuper: false, kind: 'staff', mustChangePassword: false };
     dataSource = { getRepository: vi.fn(() => ({ findOne: vi.fn(async () => userRow) })) };
     audit = { record: vi.fn(async () => undefined) };
     service = new AuthSessionService(policy, redis as any, store, new JwtService({ secret: SECRET }), audit as any, repository as any, dataSource as any);
@@ -172,7 +163,7 @@ describe('AuthSessionService', () => {
     });
 
     it('gives a customer a 30 day window', async () => {
-      userRow = { id: 'u2', isActive: true, isSuper: false, username: null, roles: [] };
+      userRow = { id: 'u2', isActive: true, kind: 'customer', mustChangePassword: false };
 
       await issueCookie('u2');
 
@@ -202,6 +193,27 @@ describe('AuthSessionService', () => {
       expect(res.cookies.get('lws_access_token')!.options.secure).toBe(false);
     });
 
+    it('no longer infers the account type from a username or roles', async () => {
+      userRow = { id: 'u1', isActive: true, kind: 'customer', mustChangePassword: false, username: 'bob', roles: [{ id: 'r1' }] };
+
+      const tokens = await issueBearer();
+
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ action: 'login.success', details: { mode: 'bearer', kind: 'customer' } })
+      );
+      expect(tokens.expires_in).toBe(12 * 60 * 60);
+    });
+
+    it('carries a pending password change into the session so that requests can be held back', async () => {
+      userRow = { id: 'u1', isActive: true, kind: 'staff', mustChangePassword: true };
+
+      const { access_token } = await issueBearer();
+
+      expect(repository.insert.mock.calls[0][0]).toMatchObject({ mustChangePassword: true });
+      await expect(service.verifyAccessToken(access_token)).resolves.toMatchObject({ id: 'u1', mustChangePassword: true });
+    });
+
     it('refuses to open a session for a disabled account', async () => {
       userRow = { ...userRow, isActive: false };
 
@@ -222,11 +234,45 @@ describe('AuthSessionService', () => {
     });
   });
 
+  describe('passwordChanged', () => {
+    it('lifts the hold for the current session and logs every other session of the account out', async () => {
+      userRow = { id: 'u1', isActive: true, kind: 'staff', mustChangePassword: true };
+      const current = await issueBearer();
+      const other = await issueBearer();
+      const currentId = (await service.verifyAccessToken(current.access_token)).sessionId;
+
+      await service.passwordChanged('u1', currentId);
+
+      await expect(service.verifyAccessToken(current.access_token)).resolves.toMatchObject({ mustChangePassword: false });
+      await expect(service.verifyAccessToken(other.access_token)).rejects.toMatchObject({ status: 401 });
+      expect(repository.update).toHaveBeenCalledWith({ id: currentId }, { mustChangePassword: false });
+      expect(repository.update).toHaveBeenCalledWith(
+        { userId: 'u1', revokedAt: expect.anything(), id: expect.anything() },
+        { revokedAt: new Date(START), revokeReason: 'password_changed' }
+      );
+    });
+
+    it('treats a session stored before the flag existed as not pending', async () => {
+      const { access_token } = await issueBearer();
+      const { sessionId } = await service.verifyAccessToken(access_token);
+      const stored = (await store.get(sessionId))!;
+      delete stored.mustChangePassword;
+      await store.save(stored);
+
+      await expect(service.verifyAccessToken(access_token)).resolves.toMatchObject({ mustChangePassword: false });
+    });
+  });
+
   describe('verifyAccessToken', () => {
     it('returns the request user for a token whose session is alive', async () => {
       const { access_token } = await issueBearer();
 
-      await expect(service.verifyAccessToken(access_token)).resolves.toEqual({ id: 'u1', sessionId: expect.any(String), authMode: 'bearer' });
+      await expect(service.verifyAccessToken(access_token)).resolves.toEqual({
+        id: 'u1',
+        sessionId: expect.any(String),
+        authMode: 'bearer',
+        mustChangePassword: false
+      });
     });
 
     it('rejects a missing, malformed or tampered token with the token invalid code', async () => {
@@ -499,7 +545,7 @@ describe('AuthSessionService', () => {
     const stored = (await store.get(sid)) as StoredSession;
 
     expect(Object.keys(stored).sort()).toEqual(
-      ['absoluteExpiresAt', 'idleExpiresAt', 'idleSeconds', 'mode', 'previousRefreshTokenHash', 'previousValidUntil', 'refreshTokenHash', 'sid', 'userId'].sort()
+      ['absoluteExpiresAt', 'idleExpiresAt', 'idleSeconds', 'mode', 'mustChangePassword', 'previousRefreshTokenHash', 'previousValidUntil', 'refreshTokenHash', 'sid', 'userId'].sort()
     );
     expect(stored.sid).toBe(sid);
   });

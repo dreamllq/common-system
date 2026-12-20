@@ -1,5 +1,6 @@
 import { ApiOperation, ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
+import type { AccountKind } from 'src/iam/auth-policy';
 
 export class UserUpdateDto {
   @ApiProperty({ description: '角色列表' })
@@ -33,4 +34,14 @@ export class UserUpdateDto {
   @IsOptional()
   @IsBoolean()
     isActive: boolean;
+
+  @ApiPropertyOptional({ nullable: true, description: '所属部门id，传 null 移出部门' })
+  @IsOptional()
+  @IsString()
+    deptId?: string | null;
+
+  @ApiPropertyOptional({ enum: ['staff', 'customer'], description: '账号类型；改为客户时不能带角色' })
+  @IsOptional()
+  @IsIn(['staff', 'customer'])
+    kind?: AccountKind;
 }

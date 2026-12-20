@@ -40,6 +40,8 @@ const onSubmit = async () => {
   await UsersService.update({
     path: { id: editDefaultData.value.id },
     body: {
+      kind: data.kind,
+      deptId: data.deptId,
       roleIds: data.roleIds,
       username: data.username,
       nickName: data.nickName,
@@ -58,8 +60,19 @@ const onClosed = () => {
   deferred = null;
 };
 
-const editDefaultData = ref({
+const editDefaultData = ref<{
+  id: string;
+  kind: 'staff' | 'customer';
+  deptId: string | null;
+  username: string;
+  roleIds: string[];
+  nickName: string;
+  mobile: string;
+  headimg: string;
+}>({
   id: '',
+  kind: 'staff',
+  deptId: null,
   username: '',
   roleIds: [],
   nickName: '',
@@ -77,8 +90,10 @@ const edit = async ({ id }) => {
 
   // TODO 接口调用
   const res = await UsersService.get({ path: { id } });
+  editDefaultData.value.kind = res.data?.data.kind === 'customer' ? 'customer' : 'staff';
+  editDefaultData.value.deptId = res.data?.data.deptId || null;
   editDefaultData.value.username = res.data?.data.username;
-  editDefaultData.value.roleIds = res.data?.data.roles.map(role => role.id);
+  editDefaultData.value.roleIds = (res.data?.data.roles ?? []).map(role => role.id);
   editDefaultData.value.nickName = res.data?.data.nickName;
   editDefaultData.value.mobile = res.data?.data.mobile;
   editDefaultData.value.headimg = res.data?.data.headimg;

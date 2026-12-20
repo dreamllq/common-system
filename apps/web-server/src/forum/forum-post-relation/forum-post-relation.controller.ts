@@ -13,7 +13,6 @@ import { ForumPostRelationGetCountResponse } from './responses/get-count.res';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('forumPostRelation')
 @UseInterceptors(new TransformInterceptor())
 @Controller('forum/post-relation')

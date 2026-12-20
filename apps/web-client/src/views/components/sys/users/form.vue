@@ -4,11 +4,44 @@
     :model='form'
     label-position='top'
     :rules='rules'>
+    <el-form-item
+      label='账号类型'
+      prop='kind'>
+      <el-radio-group v-model='form.kind'>
+        <el-radio value='staff'>
+          员工
+        </el-radio>
+        <el-radio value='customer'>
+          客户
+        </el-radio>
+      </el-radio-group>
+    </el-form-item>
     <el-form-item label='用户名' prop='username'>
       <el-input v-model='form.username' placeholder='请输入用户名' />
     </el-form-item>
-    <el-form-item v-if='!hiddenKeys.includes("password")' label='密码' prop='password'>
-      <el-input v-model='form.password' placeholder='请输入密码' />
+    <el-form-item
+      v-if='!hiddenKeys.includes("password")'
+      label='密码'
+      prop='password'>
+      <el-input
+        v-model='form.password'
+        type='password'
+        show-password
+        autocomplete='new-password'
+        placeholder='请输入密码' />
+    </el-form-item>
+    <el-form-item
+      v-if='!hiddenKeys.includes("password")'
+      prop='mustChangePassword'>
+      <el-checkbox v-model='form.mustChangePassword'>
+        首次登录须修改密码
+      </el-checkbox>
+    </el-form-item>
+    <el-form-item
+      v-if='canAssignDepartment'
+      label='部门'
+      prop='deptId'>
+      <biz-dept-select v-model='form.deptId' />
     </el-form-item>
     <el-form-item label='昵称' prop='nickName'>
       <el-input v-model='form.nickName' placeholder='请输入昵称' />
@@ -32,6 +65,8 @@ import type { FormInstance, FormRules } from 'element-plus';
 import RoleSelect from '@/views/components/sys/roles/role-select.vue';
 import { cloneDeep } from 'lodash';
 import BizSingleUpload from '@/views/components/common/single-upload.vue';
+import BizDeptSelect from '@/views/components/sys/department/dept-select.vue';
+import { checkPermission } from '@/services/permission';
 
 const props = defineProps({
   defaultData: {
@@ -48,9 +83,24 @@ const props = defineProps({
   }
 });
 
-const form = reactive({
+type UserForm = {
+  kind: 'staff' | 'customer';
+  username: string;
+  password: string;
+  mustChangePassword: boolean;
+  deptId: string | null;
+  roleIds: string[];
+  nickName: string;
+  mobile: string;
+  headimg: string;
+};
+
+const form = reactive<UserForm>({
+  kind: 'staff',
   username: '',
   password: '',
+  mustChangePassword: true,
+  deptId: null,
   roleIds: [],
   nickName: '',
   mobile: '',
@@ -59,12 +109,16 @@ const form = reactive({
 
 const rules = reactive<FormRules>({});
 
+const canAssignDepartment = checkPermission('department_read');
+
 onBeforeMount(() => {
+  form.kind = props.defaultData?.kind === 'customer' ? 'customer' : 'staff';
   form.username = props.defaultData?.username || '';
   form.nickName = props.defaultData?.nickName || '';
   form.roleIds = props.defaultData?.roleIds || [];
   form.mobile = props.defaultData?.mobile || '';
   form.headimg = props.defaultData?.headimg || '';
+  form.deptId = props.defaultData?.deptId || null;
 });
 
 const formRef = ref<FormInstance>();
@@ -73,9 +127,12 @@ const getData = async () => {
   const valid = await formRef.value?.validate();
   if (valid) {
     return {
+      kind: form.kind,
       username: form.username,
       nickName: form.nickName,
       password: form.password,
+      mustChangePassword: form.mustChangePassword,
+      deptId: form.deptId,
       roleIds: cloneDeep(form.roleIds),
       mobile: form.mobile,
       headimg: form.headimg

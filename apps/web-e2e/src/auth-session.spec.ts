@@ -96,7 +96,7 @@ test.describe('@smoke', () => {
     const adminHeaders = { 'x-csrf-token': (await cookieValue(admin, CSRF_COOKIE))! };
     const username = `e2e-disabled-${Date.now()}`;
     const password = 'Disabled@12345';
-    expect((await admin.post('/api/users', { headers: adminHeaders, data: { username, password, nickName: '待停用', roleIds: [] } })).status()).toBe(201);
+    expect((await admin.post('/api/users', { headers: adminHeaders, data: { username, password, nickName: '待停用', roleIds: [], mustChangePassword: false } })).status()).toBe(201);
     const created = ((await (await admin.get('/api/users')).json()).data as { id: string; username: string }[]).find(user => user.username === username)!;
 
     const user = await newContext();

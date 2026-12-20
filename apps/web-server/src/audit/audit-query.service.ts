@@ -15,7 +15,8 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AuditActions.sessionRevoked]: '会话被吊销',
   [AuditActions.accessDenied]: '访问被拒绝',
   [AuditActions.accountDisabled]: '账号停用',
-  [AuditActions.passwordChanged]: '口令修改'
+  [AuditActions.passwordChanged]: '口令修改',
+  [AuditActions.passwordReset]: '口令被重置'
 };
 
 export interface AuditQuery {

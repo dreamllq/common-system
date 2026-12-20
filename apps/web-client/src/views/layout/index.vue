@@ -11,12 +11,18 @@
 
     <template #avatarDropdown>
       <el-dropdown-menu>
-        <el-dropdown-item command='logout'>
+        <el-dropdown-item command='password'>
+          修改密码
+        </el-dropdown-item>
+        <el-dropdown-item
+          command='logout'
+          divided>
           退出登录
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </pro-layout>
+  <biz-change-password-dialog />
 </template>
 
 <script setup lang="ts">
@@ -32,6 +38,8 @@ import { clearAuth } from '@/services/auth-session';
 import { AuthService } from '@/services/api';
 import { toLogin } from '@/services/session';
 import { cloneDeep } from 'lodash';
+import BizChangePasswordDialog from '@/views/components/common/change-password-dialog.vue';
+import { openPasswordChange } from '@/services/password-change';
 
 const router = useRouter();
 const route = useRoute();
@@ -75,11 +83,10 @@ watchEffect(() => {
 });
 
 onMounted(async () => {
-  await Promise.all([permissionInit(), userInit()]);
-  // data.menuList = menuFilter(menuList);
+  await Promise.allSettled([permissionInit(), userInit()]);
   menu.data = menuFilter(menuList);
   const user = getUser();
-  avatar.title = user!.nickName;
+  avatar.title = user?.nickName || '';
   ready.value = true;
 });
 
@@ -89,6 +96,10 @@ const onMenuSelect = (index: string) => {
 };
 
 const handleCommand = async (command: string) => {
+  if (command === 'password') {
+    openPasswordChange();
+    return;
+  }
   if (command === 'logout') {
     await ElMessageBox.confirm('确认退出登录吗？', '退出确认');
     await AuthService.logout().catch(() => undefined);

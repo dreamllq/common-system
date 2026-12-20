@@ -9,7 +9,6 @@ import { AiBaiduAccountGetHistoryResponse } from './responses/get-history.res';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('ai-baidu-message')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/baidu/message')

@@ -12,7 +12,6 @@ import { AiBaiduSessionGetResponse } from './responses/get.res';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('ai-baidu-session')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/baidu/session')

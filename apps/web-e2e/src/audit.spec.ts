@@ -53,7 +53,7 @@ test.describe('@smoke', () => {
 
     const role = ((await (await admin.post('/api/roles', { headers, data: { name: `e2e-nothing-${stamp}`, desc: 'no resources', resourceIds: [] } })).json()).data) as { id: string };
     const username = `e2e-reader-${stamp}`;
-    expect((await admin.post('/api/users', { headers, data: { username, password: STRONG, nickName: 'reader', roleIds: [role.id] } })).status()).toBe(201);
+    expect((await admin.post('/api/users', { headers, data: { username, password: STRONG, nickName: 'reader', roleIds: [role.id], mustChangePassword: false } })).status()).toBe(201);
     const created = ((await (await admin.get('/api/users')).json()).data as { id: string; username: string }[]).find(user => user.username === username)!;
     const victim = ((await (await admin.get('/api/users')).json()).data as { id: string; username: string }[]).find(user => user.username === e2eEnv.adminUsername)!;
 

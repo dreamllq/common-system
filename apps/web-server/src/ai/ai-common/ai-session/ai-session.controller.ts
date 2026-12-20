@@ -5,7 +5,6 @@ import { UpdateAiSessionDto } from './dto/update-ai-session.dto';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @Controller('ai-session')
 export class AiSessionController {
   constructor(private readonly aiSessionService: AiSessionService) {}

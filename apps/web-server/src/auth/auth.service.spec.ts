@@ -16,7 +16,7 @@ vi.mock('src/common/password-hash', () => ({
 
 describe('AuthService', () => {
   let usersService: Record<string, Mock>;
-  let authSessionService: { issue: Mock; verifyAccessToken: Mock; verifyPayload: Mock; logout: Mock; refresh: Mock };
+  let authSessionService: { issue: Mock; verifyAccessToken: Mock; verifyPayload: Mock; logout: Mock; refresh: Mock; passwordChanged: Mock };
   let loginProtection: { assertAllowed: Mock; recordFailure: Mock; recordSuccess: Mock };
   let smsService: { checkValidCode: Mock };
   let cacheService: { set: Mock; get: Mock; del: Mock };
@@ -32,14 +32,16 @@ describe('AuthService', () => {
       findOne: vi.fn(),
       getUserWithAppidAndCodeOfWeixin: vi.fn(),
       remove: vi.fn(),
-      rehashPassword: vi.fn()
+      rehashPassword: vi.fn(),
+      changePassword: vi.fn()
     };
     authSessionService = {
       issue: vi.fn().mockResolvedValue(issued),
       verifyAccessToken: vi.fn(),
       verifyPayload: vi.fn(),
       logout: vi.fn(),
-      refresh: vi.fn()
+      refresh: vi.fn(),
+      passwordChanged: vi.fn()
     };
     loginProtection = {
       assertAllowed: vi.fn(),
@@ -313,6 +315,25 @@ describe('AuthService', () => {
 
       await expect(service.refresh(context, 'refresh-1')).resolves.toEqual(issued);
       expect(authSessionService.refresh).toHaveBeenCalledWith({ ...context, refreshToken: 'refresh-1' });
+    });
+  });
+
+  describe('changePassword', () => {
+    const user = { id: 'u1', sessionId: 's1', authMode: 'cookie' as const, mustChangePassword: true };
+
+    it('changes the password and lifts the hold on the current session only', async () => {
+      await service.changePassword(user, 'old', 'Str0ng!new', context);
+
+      expect(usersService.changePassword).toHaveBeenCalledWith('u1', 'old', 'Str0ng!new', context.req);
+      expect(authSessionService.passwordChanged).toHaveBeenCalledWith('u1', 's1');
+    });
+
+    it('leaves the session untouched when the current password is wrong', async () => {
+      usersService.changePassword.mockRejectedValue(new Error('wrong'));
+
+      await expect(service.changePassword(user, 'wrong', 'Str0ng!new', context)).rejects.toThrow('wrong');
+
+      expect(authSessionService.passwordChanged).not.toHaveBeenCalled();
     });
   });
 });

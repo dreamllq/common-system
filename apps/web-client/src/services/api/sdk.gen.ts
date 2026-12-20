@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddData, AddResponses, AiSessionControllerCreateData, AiSessionControllerCreateResponses, AiSessionControllerFindAllData, AiSessionControllerFindAllResponses, AiSessionControllerFindOneData, AiSessionControllerFindOneResponses, AiSessionControllerRemoveData, AiSessionControllerRemoveResponses, AiSessionControllerUpdateData, AiSessionControllerUpdateResponses, BatchUpdateData, BatchUpdateResponses, BindMobileSessionData, BindMobileSessionResponses, BindMpMobileSessionData, BindMpMobileSessionResponses, BindUsernameSessionData, BindUsernameSessionResponses, BindWeixinSessionData, BindWeixinSessionResponses, Code2SessionData, Code2SessionResponses, Create10Data, Create10Responses, Create11Data, Create11Responses, Create12Data, Create12Responses, Create13Data, Create13Responses, Create14Data, Create14Responses, Create15Data, Create15Responses, Create16Data, Create16Responses, Create17Data, Create17Responses, Create18Data, Create18Responses, Create19Data, Create19Responses, Create20Data, Create20Responses, Create21Data, Create21Responses, Create22Data, Create22Responses, Create23Data, Create23Responses, Create24Data, Create24Responses, Create25Data, Create25Responses, Create26Data, Create26Responses, Create27Data, Create27Responses, Create28Data, Create28Responses, Create29Data, Create29Responses, Create2Data, Create2Responses, Create30Data, Create30Responses, Create31Data, Create31Responses, Create32Data, Create32Responses, Create33Data, Create33Responses, Create34Data, Create34Responses, Create35Data, Create35Responses, Create36Data, Create36Responses, Create37Data, Create37Responses, Create38Data, Create38Responses, Create3Data, Create3Responses, Create4Data, Create4Responses, Create5Data, Create5Responses, Create6Data, Create6Responses, Create7Data, Create7Responses, Create8Data, Create8Responses, Create9Data, Create9Responses, CreateData, CreateResponses, CreateSessionData, CreateSessionResponses, CreateSuperAdminData, CreateSuperAdminResponses, ExportImage2Data, ExportImage2Responses, ExportImageData, ExportImageResponses, FindWithCursorData, FindWithCursorResponses, GenerateLoginCodeData, GenerateLoginCodeResponses, Get10Data, Get10Responses, Get11Data, Get11Responses, Get12Data, Get12Responses, Get13Data, Get13Responses, Get14Data, Get14Responses, Get15Data, Get15Responses, Get16Data, Get16Responses, Get17Data, Get17Responses, Get18Data, Get18Responses, Get19Data, Get19Responses, Get20Data, Get20Responses, Get21Data, Get21Responses, Get22Data, Get22Responses, Get23Data, Get23Responses, Get24Data, Get24Responses, Get25Data, Get25Responses, Get26Data, Get26Responses, Get27Data, Get27Responses, Get28Data, Get28Responses, Get29Data, Get29Responses, Get2Data, Get2Responses, Get30Data, Get30Responses, Get31Data, Get31Responses, Get32Data, Get32Responses, Get33Data, Get33Responses, Get34Data, Get34Responses, Get35Data, Get35Responses, Get36Data, Get36Responses, Get3Data, Get3Responses, Get4Data, Get4Responses, Get5Data, Get5Responses, Get6Data, Get6Responses, Get7Data, Get7Responses, Get8Data, Get8Responses, Get9Data, Get9Responses, GetAccessTokenData, GetAccessTokenResponses, GetAll10Data, GetAll10Responses, GetAll11Data, GetAll11Responses, GetAll12Data, GetAll12Responses, GetAll13Data, GetAll13Responses, GetAll14Data, GetAll14Responses, GetAll15Data, GetAll15Responses, GetAll16Data, GetAll16Responses, GetAll17Data, GetAll17Responses, GetAll18Data, GetAll18Responses, GetAll19Data, GetAll19Responses, GetAll20Data, GetAll20Responses, GetAll21Data, GetAll21Responses, GetAll22Data, GetAll22Responses, GetAll23Data, GetAll23Responses, GetAll24Data, GetAll24Responses, GetAll25Data, GetAll25Responses, GetAll26Data, GetAll26Responses, GetAll27Data, GetAll27Responses, GetAll28Data, GetAll28Responses, GetAll2Data, GetAll2Responses, GetAll3Data, GetAll3Responses, GetAll4Data, GetAll4Responses, GetAll5Data, GetAll5Responses, GetAll6Data, GetAll6Responses, GetAll7Data, GetAll7Responses, GetAll8Data, GetAll8Responses, GetAll9Data, GetAll9Responses, GetAllData, GetAllResponses, GetAllSession2Data, GetAllSession2Responses, GetAllSessionData, GetAllSessionResponses, GetAndCreateByWeixinData, GetAndCreateByWeixinResponses, GetChildrenData, GetChildrenResponses, GetCitiesData, GetCitiesResponses, GetCount2Data, GetCount2Responses, GetCount3Data, GetCount3Responses, GetCountData, GetCountResponses, GetCountSession2Data, GetCountSession2Responses, GetCountSession3Data, GetCountSession3Responses, GetCountSessionData, GetCountSessionResponses, GetData, GetHistory2Data, GetHistory2Responses, GetHistoryData, GetHistoryResponses, GetItemsData, GetItemsResponses, GetJssdkSignatureData, GetJssdkSignatureResponses, GetNotifyUrlData, GetNotifyUrlResponses, GetParentPathData, GetParentPathResponses, GetPayParamsData, GetPayParamsResponses, GetPhoneNumberData, GetPhoneNumberResponses, GetProvincesData, GetProvincesResponses, GetRegionsData, GetRegionsResponses, GetResourcesData, GetResourcesResponses, GetResponses, GetTemplatesData, GetTemplatesResponses, GetTreeData, GetTreeDataData, GetTreeDataResponses, GetTreeResponses, GetUserData, GetUserResponses, GetWidthFilterData, GetWidthFilterResponses, InvalidatePermissionCacheData, InvalidatePermissionCacheResponses, LoginByCodeData, LoginByCodeResponses, LoginBySmsCodeData, LoginBySmsCodeResponses, LoginByWeixinData, LoginByWeixinMobileData, LoginByWeixinMobileResponses, LoginByWeixinResponses, LoginData, LoginResponses, LogoutData, LogoutResponses, OperateData, OperateResponses, Paginate10Data, Paginate10Responses, Paginate11Data, Paginate11Responses, Paginate12Data, Paginate12Responses, Paginate13Data, Paginate13Responses, Paginate14Data, Paginate14Responses, Paginate15Data, Paginate15Responses, Paginate16Data, Paginate16Responses, Paginate17Data, Paginate17Responses, Paginate18Data, Paginate18Responses, Paginate19Data, Paginate19Responses, Paginate20Data, Paginate20Responses, Paginate21Data, Paginate21Responses, Paginate22Data, Paginate22Responses, Paginate23Data, Paginate23Responses, Paginate24Data, Paginate24Responses, Paginate25Data, Paginate25Responses, Paginate26Data, Paginate26Responses, Paginate2Data, Paginate2Responses, Paginate3Data, Paginate3Responses, Paginate4Data, Paginate4Responses, Paginate5Data, Paginate5Responses, Paginate6Data, Paginate6Responses, Paginate7Data, Paginate7Responses, Paginate8Data, Paginate8Responses, Paginate9Data, Paginate9Responses, PaginateByCursorData, PaginateByCursorResponses, PaginateData, PaginateResponses, PaginateSession2Data, PaginateSession2Responses, PaginateSession3Data, PaginateSession3Responses, PaginateSession4Data, PaginateSession4Responses, PaginateSessionData, PaginateSessionResponses, PaginateWidthCursorData, PaginateWidthCursorResponses, PaginateWidthCursorSessionData, PaginateWidthCursorSessionResponses, PermissionCatalogueData, PermissionCatalogueResponses, RefreshData, RefreshResponses, Remove10Data, Remove10Responses, Remove11Data, Remove11Responses, Remove12Data, Remove12Responses, Remove13Data, Remove13Responses, Remove14Data, Remove14Responses, Remove15Data, Remove15Responses, Remove16Data, Remove16Responses, Remove17Data, Remove17Responses, Remove18Data, Remove18Responses, Remove19Data, Remove19Responses, Remove20Data, Remove20Responses, Remove21Data, Remove21Responses, Remove22Data, Remove22Responses, Remove23Data, Remove23Responses, Remove24Data, Remove24Responses, Remove25Data, Remove25Responses, Remove26Data, Remove26Responses, Remove27Data, Remove27Responses, Remove28Data, Remove28Responses, Remove29Data, Remove29Responses, Remove2Data, Remove2Responses, Remove30Data, Remove30Responses, Remove31Data, Remove31Responses, Remove3Data, Remove3Responses, Remove4Data, Remove4Responses, Remove5Data, Remove5Responses, Remove6Data, Remove6Responses, Remove7Data, Remove7Responses, Remove8Data, Remove8Responses, Remove9Data, Remove9Responses, RemoveData, RemoveResponses, RemoveSessionData, RemoveSessionResponses, RemoveTemplateData, RemoveTemplateResponses, RequestLogsData, RequestLogsResponses, RouteInventoryData, RouteInventoryResponses, SecurityActionCatalogData, SecurityActionCatalogResponses, SecurityEventsData, SecurityEventsResponses, SendCodeData, SendCodeResponses, SendData, SendResponses, SetItemsData, SetItemsResponses, SyncPermissionRegistryData, SyncPermissionRegistryResponses, UnzipData, UnzipResponses, Update10Data, Update10Responses, Update11Data, Update11Responses, Update12Data, Update12Responses, Update13Data, Update13Responses, Update14Data, Update14Responses, Update15Data, Update15Responses, Update16Data, Update16Responses, Update17Data, Update17Responses, Update18Data, Update18Responses, Update19Data, Update19Responses, Update20Data, Update20Responses, Update21Data, Update21Responses, Update22Data, Update22Responses, Update23Data, Update23Responses, Update24Data, Update24Responses, Update25Data, Update25Responses, Update26Data, Update26Responses, Update27Data, Update27Responses, Update2Data, Update2Responses, Update3Data, Update3Responses, Update4Data, Update4Responses, Update5Data, Update5Responses, Update6Data, Update6Responses, Update7Data, Update7Responses, Update8Data, Update8Responses, Update9Data, Update9Responses, UpdateData, UpdateResponses, UpdateSessionData, UpdateSessionResponses, UpdateStatusData, UpdateStatusResponses, UploadFileData, UploadFileResponses, UploadFilesData, UploadFilesResponses, VerifyData, VerifyResponses, ViewData, ViewResponses, WeixinOfficialAccountNotifyControllerCheckSignatureData, WeixinOfficialAccountNotifyControllerCheckSignatureResponses, WeixinOfficialAccountNotifyControllerNotifyData, WeixinOfficialAccountNotifyControllerNotifyResponses, WeixinOfficialAccountOauthControllerOauthJumpBaseData, WeixinOfficialAccountOauthControllerOauthJumpBaseResponses, WeixinOfficialAccountOauthControllerOauthJumpInfoData, WeixinOfficialAccountOauthControllerOauthJumpInfoResponses, WeixinPayCenterNotifyControllerCommonPayData, WeixinPayCenterNotifyControllerCommonPayResponses, WeixinPayCenterNotifyControllerNativePayData, WeixinPayCenterNotifyControllerNativePayResponses, WeixinPayCenterNotifyControllerRefundData, WeixinPayCenterNotifyControllerRefundResponses } from './types.gen';
+import type { AddData, AddResponses, AiSessionControllerCreateData, AiSessionControllerCreateResponses, AiSessionControllerFindAllData, AiSessionControllerFindAllResponses, AiSessionControllerFindOneData, AiSessionControllerFindOneResponses, AiSessionControllerRemoveData, AiSessionControllerRemoveResponses, AiSessionControllerUpdateData, AiSessionControllerUpdateResponses, BatchUpdateData, BatchUpdateResponses, BindMobileSessionData, BindMobileSessionResponses, BindMpMobileSessionData, BindMpMobileSessionResponses, BindUsernameSessionData, BindUsernameSessionResponses, BindWeixinSessionData, BindWeixinSessionResponses, ChangePasswordData, ChangePasswordResponses, Code2SessionData, Code2SessionResponses, Create10Data, Create10Responses, Create11Data, Create11Responses, Create12Data, Create12Responses, Create13Data, Create13Responses, Create14Data, Create14Responses, Create15Data, Create15Responses, Create16Data, Create16Responses, Create17Data, Create17Responses, Create18Data, Create18Responses, Create19Data, Create19Responses, Create20Data, Create20Responses, Create21Data, Create21Responses, Create22Data, Create22Responses, Create23Data, Create23Responses, Create24Data, Create24Responses, Create25Data, Create25Responses, Create26Data, Create26Responses, Create27Data, Create27Responses, Create28Data, Create28Responses, Create29Data, Create29Responses, Create2Data, Create2Responses, Create30Data, Create30Responses, Create31Data, Create31Responses, Create32Data, Create32Responses, Create33Data, Create33Responses, Create34Data, Create34Responses, Create35Data, Create35Responses, Create36Data, Create36Responses, Create37Data, Create37Responses, Create38Data, Create38Responses, Create39Data, Create39Responses, Create3Data, Create3Responses, Create4Data, Create4Responses, Create5Data, Create5Responses, Create6Data, Create6Responses, Create7Data, Create7Responses, Create8Data, Create8Responses, Create9Data, Create9Responses, CreateData, CreateResponses, CreateSessionData, CreateSessionResponses, CreateSuperAdminData, CreateSuperAdminResponses, ExportImage2Data, ExportImage2Responses, ExportImageData, ExportImageResponses, FindWithCursorData, FindWithCursorResponses, GenerateLoginCodeData, GenerateLoginCodeResponses, Get10Data, Get10Responses, Get11Data, Get11Responses, Get12Data, Get12Responses, Get13Data, Get13Responses, Get14Data, Get14Responses, Get15Data, Get15Responses, Get16Data, Get16Responses, Get17Data, Get17Responses, Get18Data, Get18Responses, Get19Data, Get19Responses, Get20Data, Get20Responses, Get21Data, Get21Responses, Get22Data, Get22Responses, Get23Data, Get23Responses, Get24Data, Get24Responses, Get25Data, Get25Responses, Get26Data, Get26Responses, Get27Data, Get27Responses, Get28Data, Get28Responses, Get29Data, Get29Responses, Get2Data, Get2Responses, Get30Data, Get30Responses, Get31Data, Get31Responses, Get32Data, Get32Responses, Get33Data, Get33Responses, Get34Data, Get34Responses, Get35Data, Get35Responses, Get36Data, Get36Responses, Get37Data, Get37Responses, Get3Data, Get3Responses, Get4Data, Get4Responses, Get5Data, Get5Responses, Get6Data, Get6Responses, Get7Data, Get7Responses, Get8Data, Get8Responses, Get9Data, Get9Responses, GetAccessTokenData, GetAccessTokenResponses, GetAll10Data, GetAll10Responses, GetAll11Data, GetAll11Responses, GetAll12Data, GetAll12Responses, GetAll13Data, GetAll13Responses, GetAll14Data, GetAll14Responses, GetAll15Data, GetAll15Responses, GetAll16Data, GetAll16Responses, GetAll17Data, GetAll17Responses, GetAll18Data, GetAll18Responses, GetAll19Data, GetAll19Responses, GetAll20Data, GetAll20Responses, GetAll21Data, GetAll21Responses, GetAll22Data, GetAll22Responses, GetAll23Data, GetAll23Responses, GetAll24Data, GetAll24Responses, GetAll25Data, GetAll25Responses, GetAll26Data, GetAll26Responses, GetAll27Data, GetAll27Responses, GetAll28Data, GetAll28Responses, GetAll29Data, GetAll29Responses, GetAll2Data, GetAll2Responses, GetAll3Data, GetAll3Responses, GetAll4Data, GetAll4Responses, GetAll5Data, GetAll5Responses, GetAll6Data, GetAll6Responses, GetAll7Data, GetAll7Responses, GetAll8Data, GetAll8Responses, GetAll9Data, GetAll9Responses, GetAllData, GetAllResponses, GetAllSession2Data, GetAllSession2Responses, GetAllSessionData, GetAllSessionResponses, GetAndCreateByWeixinData, GetAndCreateByWeixinResponses, GetChildrenData, GetChildrenResponses, GetCitiesData, GetCitiesResponses, GetCount2Data, GetCount2Responses, GetCount3Data, GetCount3Responses, GetCountData, GetCountResponses, GetCountSession2Data, GetCountSession2Responses, GetCountSession3Data, GetCountSession3Responses, GetCountSessionData, GetCountSessionResponses, GetData, GetHistory2Data, GetHistory2Responses, GetHistoryData, GetHistoryResponses, GetItemsData, GetItemsResponses, GetJssdkSignatureData, GetJssdkSignatureResponses, GetNotifyUrlData, GetNotifyUrlResponses, GetParentPathData, GetParentPathResponses, GetPayParamsData, GetPayParamsResponses, GetPhoneNumberData, GetPhoneNumberResponses, GetProvincesData, GetProvincesResponses, GetRegionsData, GetRegionsResponses, GetResourcesData, GetResourcesResponses, GetResponses, GetTemplatesData, GetTemplatesResponses, GetTree2Data, GetTree2Responses, GetTreeData, GetTreeDataData, GetTreeDataResponses, GetTreeResponses, GetUserData, GetUserResponses, GetWidthFilterData, GetWidthFilterResponses, InvalidatePermissionCacheData, InvalidatePermissionCacheResponses, LoginByCodeData, LoginByCodeResponses, LoginBySmsCodeData, LoginBySmsCodeResponses, LoginByWeixinData, LoginByWeixinMobileData, LoginByWeixinMobileResponses, LoginByWeixinResponses, LoginData, LoginResponses, LogoutData, LogoutResponses, OperateData, OperateResponses, Paginate10Data, Paginate10Responses, Paginate11Data, Paginate11Responses, Paginate12Data, Paginate12Responses, Paginate13Data, Paginate13Responses, Paginate14Data, Paginate14Responses, Paginate15Data, Paginate15Responses, Paginate16Data, Paginate16Responses, Paginate17Data, Paginate17Responses, Paginate18Data, Paginate18Responses, Paginate19Data, Paginate19Responses, Paginate20Data, Paginate20Responses, Paginate21Data, Paginate21Responses, Paginate22Data, Paginate22Responses, Paginate23Data, Paginate23Responses, Paginate24Data, Paginate24Responses, Paginate25Data, Paginate25Responses, Paginate26Data, Paginate26Responses, Paginate2Data, Paginate2Responses, Paginate3Data, Paginate3Responses, Paginate4Data, Paginate4Responses, Paginate5Data, Paginate5Responses, Paginate6Data, Paginate6Responses, Paginate7Data, Paginate7Responses, Paginate8Data, Paginate8Responses, Paginate9Data, Paginate9Responses, PaginateByCursorData, PaginateByCursorResponses, PaginateData, PaginateResponses, PaginateSession2Data, PaginateSession2Responses, PaginateSession3Data, PaginateSession3Responses, PaginateSession4Data, PaginateSession4Responses, PaginateSessionData, PaginateSessionResponses, PaginateWidthCursorData, PaginateWidthCursorResponses, PaginateWidthCursorSessionData, PaginateWidthCursorSessionResponses, PermissionCatalogueData, PermissionCatalogueResponses, RefreshData, RefreshResponses, Remove10Data, Remove10Responses, Remove11Data, Remove11Responses, Remove12Data, Remove12Responses, Remove13Data, Remove13Responses, Remove14Data, Remove14Responses, Remove15Data, Remove15Responses, Remove16Data, Remove16Responses, Remove17Data, Remove17Responses, Remove18Data, Remove18Responses, Remove19Data, Remove19Responses, Remove20Data, Remove20Responses, Remove21Data, Remove21Responses, Remove22Data, Remove22Responses, Remove23Data, Remove23Responses, Remove24Data, Remove24Responses, Remove25Data, Remove25Responses, Remove26Data, Remove26Responses, Remove27Data, Remove27Responses, Remove28Data, Remove28Responses, Remove29Data, Remove29Responses, Remove2Data, Remove2Responses, Remove30Data, Remove30Responses, Remove31Data, Remove31Responses, Remove32Data, Remove32Responses, Remove3Data, Remove3Responses, Remove4Data, Remove4Responses, Remove5Data, Remove5Responses, Remove6Data, Remove6Responses, Remove7Data, Remove7Responses, Remove8Data, Remove8Responses, Remove9Data, Remove9Responses, RemoveData, RemoveResponses, RemoveSessionData, RemoveSessionResponses, RemoveTemplateData, RemoveTemplateResponses, RequestLogsData, RequestLogsResponses, ResetPasswordData, ResetPasswordResponses, RouteInventoryData, RouteInventoryResponses, SecurityActionCatalogData, SecurityActionCatalogResponses, SecurityEventsData, SecurityEventsResponses, SendCodeData, SendCodeResponses, SendData, SendResponses, SetItemsData, SetItemsResponses, SyncPermissionRegistryData, SyncPermissionRegistryResponses, UnzipData, UnzipResponses, Update10Data, Update10Responses, Update11Data, Update11Responses, Update12Data, Update12Responses, Update13Data, Update13Responses, Update14Data, Update14Responses, Update15Data, Update15Responses, Update16Data, Update16Responses, Update17Data, Update17Responses, Update18Data, Update18Responses, Update19Data, Update19Responses, Update20Data, Update20Responses, Update21Data, Update21Responses, Update22Data, Update22Responses, Update23Data, Update23Responses, Update24Data, Update24Responses, Update25Data, Update25Responses, Update26Data, Update26Responses, Update27Data, Update27Responses, Update28Data, Update28Responses, Update2Data, Update2Responses, Update3Data, Update3Responses, Update4Data, Update4Responses, Update5Data, Update5Responses, Update6Data, Update6Responses, Update7Data, Update7Responses, Update8Data, Update8Responses, Update9Data, Update9Responses, UpdateData, UpdateResponses, UpdateSessionData, UpdateSessionResponses, UpdateStatusData, UpdateStatusResponses, UploadFileData, UploadFileResponses, UploadFilesData, UploadFilesResponses, VerifyData, VerifyResponses, ViewData, ViewResponses, WeixinOfficialAccountNotifyControllerCheckSignatureData, WeixinOfficialAccountNotifyControllerCheckSignatureResponses, WeixinOfficialAccountNotifyControllerNotifyData, WeixinOfficialAccountNotifyControllerNotifyResponses, WeixinOfficialAccountOauthControllerOauthJumpBaseData, WeixinOfficialAccountOauthControllerOauthJumpBaseResponses, WeixinOfficialAccountOauthControllerOauthJumpInfoData, WeixinOfficialAccountOauthControllerOauthJumpInfoResponses, WeixinPayCenterNotifyControllerCommonPayData, WeixinPayCenterNotifyControllerCommonPayResponses, WeixinPayCenterNotifyControllerNativePayData, WeixinPayCenterNotifyControllerNativePayResponses, WeixinPayCenterNotifyControllerRefundData, WeixinPayCenterNotifyControllerRefundResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -84,6 +84,21 @@ export class AuthService {
             responseType: 'json',
             url: '/api/auth/logout',
             ...options
+        });
+    }
+    
+    /**
+     * 修改当前账号的密码；成功后其它设备上的登录全部失效
+     */
+    public static changePassword<ThrowOnError extends boolean = false>(options: Options<ChangePasswordData, ThrowOnError>): RequestResult<ChangePasswordResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<ChangePasswordResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/auth/password',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     
@@ -252,6 +267,21 @@ export class UsersService {
         return (options.client ?? client).put<UpdateResponses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/users/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 重置指定用户的密码：重置后其已有会话全部失效，下次登录须先修改密码
+     */
+    public static resetPassword<ThrowOnError extends boolean = false>(options: Options<ResetPasswordData, ThrowOnError>): RequestResult<ResetPasswordResponses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<ResetPasswordResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/users/{id}/password',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -734,6 +764,82 @@ export class SettingService {
     }
 }
 
+export class DepartmentService {
+    /**
+     * 部门树，含各部门的成员数
+     */
+    public static getTree<ThrowOnError extends boolean = false>(options?: Options<GetTreeData, ThrowOnError>): RequestResult<GetTreeResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetTreeResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department/tree',
+            ...options
+        });
+    }
+    
+    /**
+     * 全部部门，平铺
+     */
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll6Data, ThrowOnError>): RequestResult<GetAll6Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll6Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department',
+            ...options
+        });
+    }
+    
+    /**
+     * 创建部门
+     */
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create6Data, ThrowOnError>): RequestResult<Create6Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create6Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * 删除部门，须没有下级部门且没有成员
+     */
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove6Data, ThrowOnError>): RequestResult<Remove6Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove6Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * 获取指定id的部门
+     */
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get6Data, ThrowOnError>): RequestResult<Get6Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get6Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * 更新部门，可改名称、排序、区域、启用状态与上级
+     */
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update7Data, ThrowOnError>): RequestResult<Update7Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update7Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/department/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
 export class FileService {
     public static uploadFile<ThrowOnError extends boolean = false>(options: Options<UploadFileData, ThrowOnError>): RequestResult<UploadFileResponses, unknown, ThrowOnError> {
         return (options.client ?? client).post<UploadFileResponses, unknown, ThrowOnError>({
@@ -763,8 +869,8 @@ export class FileService {
     /**
      * 获取id文件信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get6Data, ThrowOnError>): RequestResult<Get6Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get6Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get7Data, ThrowOnError>): RequestResult<Get7Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get7Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/file/{id}',
             ...options
@@ -984,8 +1090,8 @@ export class AddressService {
     /**
      * 获取指定id地址数据
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get7Data, ThrowOnError>): RequestResult<Get7Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get7Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get8Data, ThrowOnError>): RequestResult<Get8Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get8Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/address/{id}',
             ...options
@@ -1043,8 +1149,8 @@ export class ForumSectionService {
     /**
      * 获取所有论坛版块信息
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll6Data, ThrowOnError>): RequestResult<GetAll6Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll6Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll7Data, ThrowOnError>): RequestResult<GetAll7Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll7Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/section',
             ...options
@@ -1054,8 +1160,8 @@ export class ForumSectionService {
     /**
      * 创建板块
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create6Data, ThrowOnError>): RequestResult<Create6Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create6Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create7Data, ThrowOnError>): RequestResult<Create7Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create7Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/section',
             ...options,
@@ -1069,8 +1175,8 @@ export class ForumSectionService {
     /**
      * 删除指定id板块
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove6Data, ThrowOnError>): RequestResult<Remove6Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove6Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove7Data, ThrowOnError>): RequestResult<Remove7Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove7Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/section/{id}',
             ...options
@@ -1080,8 +1186,8 @@ export class ForumSectionService {
     /**
      * 获取指定id论坛版块信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get8Data, ThrowOnError>): RequestResult<Get8Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get8Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get9Data, ThrowOnError>): RequestResult<Get9Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get9Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/section/{id}',
             ...options
@@ -1091,8 +1197,8 @@ export class ForumSectionService {
     /**
      * 更新指定id板块
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update7Data, ThrowOnError>): RequestResult<Update7Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update7Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update8Data, ThrowOnError>): RequestResult<Update8Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update8Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/section/{id}',
             ...options,
@@ -1130,8 +1236,8 @@ export class ForumPostService {
     /**
      * 获取所有帖子
      */
-    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll7Data, ThrowOnError>): RequestResult<GetAll7Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<GetAll7Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll8Data, ThrowOnError>): RequestResult<GetAll8Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<GetAll8Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post',
             ...options
@@ -1141,8 +1247,8 @@ export class ForumPostService {
     /**
      * 创建帖子
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create7Data, ThrowOnError>): RequestResult<Create7Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create7Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create8Data, ThrowOnError>): RequestResult<Create8Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create8Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post',
             ...options,
@@ -1156,8 +1262,8 @@ export class ForumPostService {
     /**
      * 删除帖子
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove7Data, ThrowOnError>): RequestResult<Remove7Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove7Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove8Data, ThrowOnError>): RequestResult<Remove8Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove8Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post/{id}',
             ...options
@@ -1167,8 +1273,8 @@ export class ForumPostService {
     /**
      * 获取指定id帖子
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get9Data, ThrowOnError>): RequestResult<Get9Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get9Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get10Data, ThrowOnError>): RequestResult<Get10Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get10Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post/{id}',
             ...options
@@ -1178,8 +1284,8 @@ export class ForumPostService {
     /**
      * 更新指定id帖子
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update8Data, ThrowOnError>): RequestResult<Update8Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update8Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update9Data, ThrowOnError>): RequestResult<Update9Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update9Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post/{id}',
             ...options,
@@ -1250,8 +1356,8 @@ export class ForumCommentService {
     /**
      * 获取帖子下所有评论
      */
-    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll8Data, ThrowOnError>): RequestResult<GetAll8Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<GetAll8Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll9Data, ThrowOnError>): RequestResult<GetAll9Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<GetAll9Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/comment',
             ...options
@@ -1261,8 +1367,8 @@ export class ForumCommentService {
     /**
      * 创建评论
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create8Data, ThrowOnError>): RequestResult<Create8Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create8Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create9Data, ThrowOnError>): RequestResult<Create9Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create9Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/comment',
             ...options,
@@ -1276,8 +1382,8 @@ export class ForumCommentService {
     /**
      * 删除指定id评论
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove8Data, ThrowOnError>): RequestResult<Remove8Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove8Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove9Data, ThrowOnError>): RequestResult<Remove9Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove9Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/comment/{id}',
             ...options
@@ -1287,8 +1393,8 @@ export class ForumCommentService {
     /**
      * 获取指定id评论
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get10Data, ThrowOnError>): RequestResult<Get10Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get10Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get11Data, ThrowOnError>): RequestResult<Get11Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get11Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/comment/{id}',
             ...options
@@ -1344,8 +1450,8 @@ export class ForumPostRelationService {
     /**
      * 获取所有用户和帖子的关系
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll9Data, ThrowOnError>): RequestResult<GetAll9Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll9Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll10Data, ThrowOnError>): RequestResult<GetAll10Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll10Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post-relation',
             ...options
@@ -1355,8 +1461,8 @@ export class ForumPostRelationService {
     /**
      * 创建用户和帖子的关系
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create9Data, ThrowOnError>): RequestResult<Create9Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create9Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create10Data, ThrowOnError>): RequestResult<Create10Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create10Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post-relation',
             ...options,
@@ -1370,8 +1476,8 @@ export class ForumPostRelationService {
     /**
      * 删除用户和帖子的关系
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove9Data, ThrowOnError>): RequestResult<Remove9Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove9Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove10Data, ThrowOnError>): RequestResult<Remove10Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove10Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post-relation/{id}',
             ...options
@@ -1381,8 +1487,8 @@ export class ForumPostRelationService {
     /**
      * 获取指定id的用户和帖子的关系
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get11Data, ThrowOnError>): RequestResult<Get11Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get11Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get12Data, ThrowOnError>): RequestResult<Get12Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get12Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/forum/post-relation/{id}',
             ...options
@@ -1449,8 +1555,8 @@ export class MallGoodService {
     /**
      * 获取所有商品数据
      */
-    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll10Data, ThrowOnError>): RequestResult<GetAll10Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<GetAll10Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll11Data, ThrowOnError>): RequestResult<GetAll11Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<GetAll11Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good',
             ...options
@@ -1460,8 +1566,8 @@ export class MallGoodService {
     /**
      * 创建商品
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create10Data, ThrowOnError>): RequestResult<Create10Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create10Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create11Data, ThrowOnError>): RequestResult<Create11Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create11Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good',
             ...options,
@@ -1475,8 +1581,8 @@ export class MallGoodService {
     /**
      * 删除商品
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove10Data, ThrowOnError>): RequestResult<Remove10Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove10Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove11Data, ThrowOnError>): RequestResult<Remove11Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove11Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good/{id}',
             ...options
@@ -1486,8 +1592,8 @@ export class MallGoodService {
     /**
      * 获取id商品数据
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get12Data, ThrowOnError>): RequestResult<Get12Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get12Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get13Data, ThrowOnError>): RequestResult<Get13Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get13Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good/{id}',
             ...options
@@ -1497,8 +1603,8 @@ export class MallGoodService {
     /**
      * 更新商品
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update9Data, ThrowOnError>): RequestResult<Update9Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update9Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update10Data, ThrowOnError>): RequestResult<Update10Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update10Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good/{id}',
             ...options,
@@ -1525,8 +1631,8 @@ export class MallCartService {
     /**
      * 获取用户购物车
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll11Data, ThrowOnError>): RequestResult<GetAll11Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll11Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll12Data, ThrowOnError>): RequestResult<GetAll12Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll12Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/cart',
             ...options
@@ -1551,8 +1657,8 @@ export class MallCartService {
     /**
      * 删除购物车
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove11Data, ThrowOnError>): RequestResult<Remove11Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove11Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove12Data, ThrowOnError>): RequestResult<Remove12Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove12Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/cart/{id}',
             ...options
@@ -1562,8 +1668,8 @@ export class MallCartService {
     /**
      * 更新购物车
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update10Data, ThrowOnError>): RequestResult<Update10Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update10Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update11Data, ThrowOnError>): RequestResult<Update11Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update11Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/cart/{id}',
             ...options,
@@ -1594,8 +1700,8 @@ export class MallOrderService {
     /**
      * 创建订单
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create11Data, ThrowOnError>): RequestResult<Create11Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create11Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create12Data, ThrowOnError>): RequestResult<Create12Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create12Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/order',
             ...options,
@@ -1631,8 +1737,8 @@ export class MallOrderService {
     /**
      * 获取订单
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get13Data, ThrowOnError>): RequestResult<Get13Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get13Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get14Data, ThrowOnError>): RequestResult<Get14Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get14Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/order/{id}',
             ...options
@@ -1644,8 +1750,8 @@ export class MallGoodCommentService {
     /**
      * 评论
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create12Data, ThrowOnError>): RequestResult<Create12Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create12Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create13Data, ThrowOnError>): RequestResult<Create13Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create13Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-comment',
             ...options,
@@ -1659,8 +1765,8 @@ export class MallGoodCommentService {
     /**
      * 删除评论
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove12Data, ThrowOnError>): RequestResult<Remove12Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove12Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove13Data, ThrowOnError>): RequestResult<Remove13Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove13Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-comment/{id}',
             ...options
@@ -1694,8 +1800,8 @@ export class MallGoodRelationService {
     /**
      * 创建关系
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create13Data, ThrowOnError>): RequestResult<Create13Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create13Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create14Data, ThrowOnError>): RequestResult<Create14Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create14Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-relation',
             ...options,
@@ -1709,8 +1815,8 @@ export class MallGoodRelationService {
     /**
      * 删除关系
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove13Data, ThrowOnError>): RequestResult<Remove13Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove13Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove14Data, ThrowOnError>): RequestResult<Remove14Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove14Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-relation/{id}',
             ...options
@@ -1733,8 +1839,8 @@ export class MallGoodTagService {
     /**
      * 获取所有标签
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll12Data, ThrowOnError>): RequestResult<GetAll12Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll12Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll13Data, ThrowOnError>): RequestResult<GetAll13Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll13Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-tag',
             ...options
@@ -1744,8 +1850,8 @@ export class MallGoodTagService {
     /**
      * 创建标签
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create14Data, ThrowOnError>): RequestResult<Create14Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create14Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create15Data, ThrowOnError>): RequestResult<Create15Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create15Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-tag',
             ...options,
@@ -1759,8 +1865,8 @@ export class MallGoodTagService {
     /**
      * 删除标签
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove14Data, ThrowOnError>): RequestResult<Remove14Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove14Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove15Data, ThrowOnError>): RequestResult<Remove15Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove15Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-tag/{id}',
             ...options
@@ -1770,8 +1876,8 @@ export class MallGoodTagService {
     /**
      * 获取标签
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get14Data, ThrowOnError>): RequestResult<Get14Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get14Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get15Data, ThrowOnError>): RequestResult<Get15Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get15Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-tag/{id}',
             ...options
@@ -1781,8 +1887,8 @@ export class MallGoodTagService {
     /**
      * 更新标签
      */
-    public static remove2<ThrowOnError extends boolean = false>(options: Options<Remove15Data, ThrowOnError>): RequestResult<Remove15Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Remove15Responses, unknown, ThrowOnError>({
+    public static remove2<ThrowOnError extends boolean = false>(options: Options<Remove16Data, ThrowOnError>): RequestResult<Remove16Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Remove16Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-tag/{id}',
             ...options,
@@ -1809,8 +1915,8 @@ export class MallShopService {
     /**
      * 获取所有店铺
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll13Data, ThrowOnError>): RequestResult<GetAll13Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll13Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll14Data, ThrowOnError>): RequestResult<GetAll14Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll14Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/shop',
             ...options
@@ -1820,8 +1926,8 @@ export class MallShopService {
     /**
      * 创建店铺
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create15Data, ThrowOnError>): RequestResult<Create15Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create15Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create16Data, ThrowOnError>): RequestResult<Create16Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create16Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/shop',
             ...options,
@@ -1835,8 +1941,8 @@ export class MallShopService {
     /**
      * 删除店铺
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove16Data, ThrowOnError>): RequestResult<Remove16Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove16Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove17Data, ThrowOnError>): RequestResult<Remove17Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove17Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/shop/{id}',
             ...options
@@ -1846,8 +1952,8 @@ export class MallShopService {
     /**
      * 获取单个店铺
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get15Data, ThrowOnError>): RequestResult<Get15Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get15Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get16Data, ThrowOnError>): RequestResult<Get16Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get16Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/shop/{id}',
             ...options
@@ -1857,8 +1963,8 @@ export class MallShopService {
     /**
      * 更新店铺
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update11Data, ThrowOnError>): RequestResult<Update11Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update11Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update12Data, ThrowOnError>): RequestResult<Update12Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update12Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/shop/{id}',
             ...options,
@@ -1885,8 +1991,8 @@ export class MallGoodGroupService {
     /**
      * 获取平铺商品分组数据
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll14Data, ThrowOnError>): RequestResult<GetAll14Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll14Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll15Data, ThrowOnError>): RequestResult<GetAll15Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll15Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-group',
             ...options
@@ -1896,8 +2002,8 @@ export class MallGoodGroupService {
     /**
      * 创建商品分组
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create16Data, ThrowOnError>): RequestResult<Create16Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create16Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create17Data, ThrowOnError>): RequestResult<Create17Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create17Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-group',
             ...options,
@@ -1911,8 +2017,8 @@ export class MallGoodGroupService {
     /**
      * 删除商品分组
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove17Data, ThrowOnError>): RequestResult<Remove17Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove17Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove18Data, ThrowOnError>): RequestResult<Remove18Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove18Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-group/{id}',
             ...options
@@ -1922,8 +2028,8 @@ export class MallGoodGroupService {
     /**
      * 获取商品分组
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get16Data, ThrowOnError>): RequestResult<Get16Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get16Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get17Data, ThrowOnError>): RequestResult<Get17Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get17Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-group/{id}',
             ...options
@@ -1933,8 +2039,8 @@ export class MallGoodGroupService {
     /**
      * 更新商品分组
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update12Data, ThrowOnError>): RequestResult<Update12Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update12Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update13Data, ThrowOnError>): RequestResult<Update13Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update13Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-group/{id}',
             ...options,
@@ -1948,8 +2054,8 @@ export class MallGoodGroupService {
     /**
      * 获取商品分组树
      */
-    public static getTree<ThrowOnError extends boolean = false>(options?: Options<GetTreeData, ThrowOnError>): RequestResult<GetTreeResponses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetTreeResponses, unknown, ThrowOnError>({
+    public static getTree<ThrowOnError extends boolean = false>(options?: Options<GetTree2Data, ThrowOnError>): RequestResult<GetTree2Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetTree2Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/mall/good-group/tree',
             ...options
@@ -1961,8 +2067,8 @@ export class ChatMessageService {
     /**
      * 发送聊天
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create17Data, ThrowOnError>): RequestResult<Create17Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create17Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create18Data, ThrowOnError>): RequestResult<Create18Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create18Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/chat/message',
             ...options,
@@ -1989,8 +2095,8 @@ export class ChatSessionService {
     /**
      * 获取所有联系人
      */
-    public static get<ThrowOnError extends boolean = false>(options?: Options<Get17Data, ThrowOnError>): RequestResult<Get17Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<Get17Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options?: Options<Get18Data, ThrowOnError>): RequestResult<Get18Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<Get18Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/chat/session',
             ...options
@@ -2000,8 +2106,8 @@ export class ChatSessionService {
     /**
      * 添加聊天会话
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create18Data, ThrowOnError>): RequestResult<Create18Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create18Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create19Data, ThrowOnError>): RequestResult<Create19Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create19Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/chat/session',
             ...options,
@@ -2015,8 +2121,8 @@ export class ChatSessionService {
     /**
      * 删除聊天会话
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove18Data, ThrowOnError>): RequestResult<Remove18Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove18Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove19Data, ThrowOnError>): RequestResult<Remove19Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove19Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/chat/session/{id}',
             ...options
@@ -2028,8 +2134,8 @@ export class ChatContactsService {
     /**
      * 获取所有联系人
      */
-    public static get<ThrowOnError extends boolean = false>(options?: Options<Get18Data, ThrowOnError>): RequestResult<Get18Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<Get18Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options?: Options<Get19Data, ThrowOnError>): RequestResult<Get19Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<Get19Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/chat/contacts',
             ...options
@@ -2039,8 +2145,8 @@ export class ChatContactsService {
     /**
      * 添加联系人
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create19Data, ThrowOnError>): RequestResult<Create19Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create19Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create20Data, ThrowOnError>): RequestResult<Create20Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create20Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/chat/contacts',
             ...options,
@@ -2054,8 +2160,8 @@ export class ChatContactsService {
     /**
      * 删除联系人
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove19Data, ThrowOnError>): RequestResult<Remove19Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove19Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove20Data, ThrowOnError>): RequestResult<Remove20Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove20Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/chat/contacts/{id}',
             ...options
@@ -2117,8 +2223,8 @@ export class AiBaiduAccountService {
     /**
      * 获取所有百度账号信息
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll15Data, ThrowOnError>): RequestResult<GetAll15Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll15Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll16Data, ThrowOnError>): RequestResult<GetAll16Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll16Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/account',
             ...options
@@ -2128,8 +2234,8 @@ export class AiBaiduAccountService {
     /**
      * 新增百度账号信息
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create20Data, ThrowOnError>): RequestResult<Create20Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create20Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create21Data, ThrowOnError>): RequestResult<Create21Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create21Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/account',
             ...options,
@@ -2154,8 +2260,8 @@ export class AiBaiduAccountService {
     /**
      * 删除百度账号信息
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove20Data, ThrowOnError>): RequestResult<Remove20Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove20Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove21Data, ThrowOnError>): RequestResult<Remove21Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove21Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/account/{id}',
             ...options
@@ -2165,8 +2271,8 @@ export class AiBaiduAccountService {
     /**
      * 获取指定id百度账号信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get19Data, ThrowOnError>): RequestResult<Get19Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get19Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get20Data, ThrowOnError>): RequestResult<Get20Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get20Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/account/{id}',
             ...options
@@ -2176,8 +2282,8 @@ export class AiBaiduAccountService {
     /**
      * 更新指定id百度账号信息
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update13Data, ThrowOnError>): RequestResult<Update13Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).patch<Update13Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update14Data, ThrowOnError>): RequestResult<Update14Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).patch<Update14Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/account/{id}',
             ...options,
@@ -2193,8 +2299,8 @@ export class AiBaiduServiceService {
     /**
      * 获取所有服务
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll16Data, ThrowOnError>): RequestResult<GetAll16Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll16Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll17Data, ThrowOnError>): RequestResult<GetAll17Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll17Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/service',
             ...options
@@ -2204,8 +2310,8 @@ export class AiBaiduServiceService {
     /**
      * 新增服务
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create21Data, ThrowOnError>): RequestResult<Create21Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create21Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create22Data, ThrowOnError>): RequestResult<Create22Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create22Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/service',
             ...options,
@@ -2230,8 +2336,8 @@ export class AiBaiduServiceService {
     /**
      * 删除服务
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove21Data, ThrowOnError>): RequestResult<Remove21Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove21Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove22Data, ThrowOnError>): RequestResult<Remove22Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove22Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/service/{id}',
             ...options
@@ -2241,8 +2347,8 @@ export class AiBaiduServiceService {
     /**
      * 获取指定id服务
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get20Data, ThrowOnError>): RequestResult<Get20Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get20Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get21Data, ThrowOnError>): RequestResult<Get21Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get21Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/service/{id}',
             ...options
@@ -2252,8 +2358,8 @@ export class AiBaiduServiceService {
     /**
      * 更新指定id服务
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update14Data, ThrowOnError>): RequestResult<Update14Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).patch<Update14Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update15Data, ThrowOnError>): RequestResult<Update15Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).patch<Update15Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/service/{id}',
             ...options,
@@ -2269,8 +2375,8 @@ export class AiBaiduSessionService {
     /**
      * 获取所有会话
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll17Data, ThrowOnError>): RequestResult<GetAll17Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll17Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll18Data, ThrowOnError>): RequestResult<GetAll18Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll18Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/session',
             ...options
@@ -2280,8 +2386,8 @@ export class AiBaiduSessionService {
     /**
      * 新增会话
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create22Data, ThrowOnError>): RequestResult<Create22Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create22Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create23Data, ThrowOnError>): RequestResult<Create23Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create23Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/session',
             ...options,
@@ -2306,8 +2412,8 @@ export class AiBaiduSessionService {
     /**
      * 删除服务
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove22Data, ThrowOnError>): RequestResult<Remove22Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove22Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove23Data, ThrowOnError>): RequestResult<Remove23Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove23Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/session/{id}',
             ...options
@@ -2317,8 +2423,8 @@ export class AiBaiduSessionService {
     /**
      * 获取指定id会话
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get21Data, ThrowOnError>): RequestResult<Get21Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get21Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get22Data, ThrowOnError>): RequestResult<Get22Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get22Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/session/{id}',
             ...options
@@ -2328,8 +2434,8 @@ export class AiBaiduSessionService {
     /**
      * 更新指定id会话
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update15Data, ThrowOnError>): RequestResult<Update15Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).patch<Update15Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update16Data, ThrowOnError>): RequestResult<Update16Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).patch<Update16Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/session/{id}',
             ...options,
@@ -2356,8 +2462,8 @@ export class AiBaiduMessageService {
     /**
      * 新增百度消息
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create23Data, ThrowOnError>): RequestResult<Create23Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create23Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create24Data, ThrowOnError>): RequestResult<Create24Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create24Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/message',
             ...options,
@@ -2373,8 +2479,8 @@ export class AiBaiduOcrService {
     /**
      * 获取所有ocr任务
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll18Data, ThrowOnError>): RequestResult<GetAll18Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll18Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll19Data, ThrowOnError>): RequestResult<GetAll19Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll19Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/ocr',
             ...options
@@ -2384,8 +2490,8 @@ export class AiBaiduOcrService {
     /**
      * 新增ocr任务
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create24Data, ThrowOnError>): RequestResult<Create24Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create24Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create25Data, ThrowOnError>): RequestResult<Create25Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create25Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/ocr',
             ...options,
@@ -2410,8 +2516,8 @@ export class AiBaiduOcrService {
     /**
      * 获取指定id ocr任务
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get22Data, ThrowOnError>): RequestResult<Get22Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get22Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get23Data, ThrowOnError>): RequestResult<Get23Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get23Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/baidu/ocr/{id}',
             ...options
@@ -2423,8 +2529,8 @@ export class AiCommonServiceTypeService {
     /**
      * 获取所有ai服务类型
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll19Data, ThrowOnError>): RequestResult<GetAll19Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll19Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll20Data, ThrowOnError>): RequestResult<GetAll20Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll20Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/common/service-type',
             ...options
@@ -2434,8 +2540,8 @@ export class AiCommonServiceTypeService {
     /**
      * 新增服务类型
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create25Data, ThrowOnError>): RequestResult<Create25Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create25Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create26Data, ThrowOnError>): RequestResult<Create26Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create26Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/common/service-type',
             ...options,
@@ -2449,8 +2555,8 @@ export class AiCommonServiceTypeService {
     /**
      * 删除服务类型
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove23Data, ThrowOnError>): RequestResult<Remove23Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove23Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove24Data, ThrowOnError>): RequestResult<Remove24Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove24Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/common/service-type/{id}',
             ...options
@@ -2460,8 +2566,8 @@ export class AiCommonServiceTypeService {
     /**
      * 获取指定id服务类型
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get23Data, ThrowOnError>): RequestResult<Get23Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get23Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get24Data, ThrowOnError>): RequestResult<Get24Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get24Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/common/service-type/{id}',
             ...options
@@ -2471,8 +2577,8 @@ export class AiCommonServiceTypeService {
     /**
      * 更新指定id服务类型
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update16Data, ThrowOnError>): RequestResult<Update16Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).patch<Update16Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update17Data, ThrowOnError>): RequestResult<Update17Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).patch<Update17Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/common/service-type/{id}',
             ...options,
@@ -2524,8 +2630,8 @@ export class AiAliyunAccountService {
     /**
      * 获取所有阿里云账号信息
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll20Data, ThrowOnError>): RequestResult<GetAll20Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll20Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll21Data, ThrowOnError>): RequestResult<GetAll21Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll21Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/account',
             ...options
@@ -2535,8 +2641,8 @@ export class AiAliyunAccountService {
     /**
      * 新增阿里云账号信息
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create26Data, ThrowOnError>): RequestResult<Create26Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create26Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create27Data, ThrowOnError>): RequestResult<Create27Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create27Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/account',
             ...options,
@@ -2561,8 +2667,8 @@ export class AiAliyunAccountService {
     /**
      * 删除阿里云账号信息
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove24Data, ThrowOnError>): RequestResult<Remove24Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove24Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove25Data, ThrowOnError>): RequestResult<Remove25Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove25Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/account/{id}',
             ...options
@@ -2572,8 +2678,8 @@ export class AiAliyunAccountService {
     /**
      * 获取指定id百度账号信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get24Data, ThrowOnError>): RequestResult<Get24Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get24Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get25Data, ThrowOnError>): RequestResult<Get25Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get25Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/account/{id}',
             ...options
@@ -2583,8 +2689,8 @@ export class AiAliyunAccountService {
     /**
      * 更新指定id阿里云账号信息
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update17Data, ThrowOnError>): RequestResult<Update17Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).patch<Update17Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update18Data, ThrowOnError>): RequestResult<Update18Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).patch<Update18Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/account/{id}',
             ...options,
@@ -2600,8 +2706,8 @@ export class AiAliyunOcrService {
     /**
      * 获取所有ocr任务
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll21Data, ThrowOnError>): RequestResult<GetAll21Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll21Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll22Data, ThrowOnError>): RequestResult<GetAll22Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll22Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/ocr',
             ...options
@@ -2611,8 +2717,8 @@ export class AiAliyunOcrService {
     /**
      * 新增ocr任务
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create27Data, ThrowOnError>): RequestResult<Create27Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create27Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create28Data, ThrowOnError>): RequestResult<Create28Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create28Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/ocr',
             ...options,
@@ -2637,8 +2743,8 @@ export class AiAliyunOcrService {
     /**
      * 获取指定id ocr任务
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get25Data, ThrowOnError>): RequestResult<Get25Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get25Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get26Data, ThrowOnError>): RequestResult<Get26Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get26Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/ocr/{id}',
             ...options
@@ -2661,8 +2767,8 @@ export class AiAliyunServiceService {
     /**
      * 获取所有服务
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll22Data, ThrowOnError>): RequestResult<GetAll22Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll22Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll23Data, ThrowOnError>): RequestResult<GetAll23Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll23Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/service',
             ...options
@@ -2672,8 +2778,8 @@ export class AiAliyunServiceService {
     /**
      * 新增服务
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create28Data, ThrowOnError>): RequestResult<Create28Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create28Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create29Data, ThrowOnError>): RequestResult<Create29Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create29Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/service',
             ...options,
@@ -2698,8 +2804,8 @@ export class AiAliyunServiceService {
     /**
      * 删除服务
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove25Data, ThrowOnError>): RequestResult<Remove25Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove25Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove26Data, ThrowOnError>): RequestResult<Remove26Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove26Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/service/{id}',
             ...options
@@ -2709,8 +2815,8 @@ export class AiAliyunServiceService {
     /**
      * 获取指定id服务
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get26Data, ThrowOnError>): RequestResult<Get26Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get26Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get27Data, ThrowOnError>): RequestResult<Get27Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get27Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/service/{id}',
             ...options
@@ -2720,8 +2826,8 @@ export class AiAliyunServiceService {
     /**
      * 更新指定id服务
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update18Data, ThrowOnError>): RequestResult<Update18Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).patch<Update18Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update19Data, ThrowOnError>): RequestResult<Update19Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).patch<Update19Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/service/{id}',
             ...options,
@@ -2737,8 +2843,8 @@ export class AiAliyunSessionService {
     /**
      * 获取所有会话
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll23Data, ThrowOnError>): RequestResult<GetAll23Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll23Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll24Data, ThrowOnError>): RequestResult<GetAll24Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll24Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/session',
             ...options
@@ -2748,8 +2854,8 @@ export class AiAliyunSessionService {
     /**
      * 新增会话
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create29Data, ThrowOnError>): RequestResult<Create29Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create29Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create30Data, ThrowOnError>): RequestResult<Create30Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create30Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/session',
             ...options,
@@ -2774,8 +2880,8 @@ export class AiAliyunSessionService {
     /**
      * 删除服务
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove26Data, ThrowOnError>): RequestResult<Remove26Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove26Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove27Data, ThrowOnError>): RequestResult<Remove27Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove27Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/session/{id}',
             ...options
@@ -2785,8 +2891,8 @@ export class AiAliyunSessionService {
     /**
      * 获取指定id会话
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get27Data, ThrowOnError>): RequestResult<Get27Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get27Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get28Data, ThrowOnError>): RequestResult<Get28Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get28Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/session/{id}',
             ...options
@@ -2796,8 +2902,8 @@ export class AiAliyunSessionService {
     /**
      * 更新指定id会话
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update19Data, ThrowOnError>): RequestResult<Update19Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).patch<Update19Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update20Data, ThrowOnError>): RequestResult<Update20Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).patch<Update20Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/session/{id}',
             ...options,
@@ -2824,8 +2930,8 @@ export class AiAliyunMessageService {
     /**
      * 新增消息
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create30Data, ThrowOnError>): RequestResult<Create30Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create30Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create31Data, ThrowOnError>): RequestResult<Create31Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create31Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/ai/aliyun/message',
             ...options,
@@ -2841,8 +2947,8 @@ export class FsService {
     /**
      * 获取所有服务
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll24Data, ThrowOnError>): RequestResult<GetAll24Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll24Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll25Data, ThrowOnError>): RequestResult<GetAll25Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll25Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/fs',
             ...options
@@ -2852,8 +2958,8 @@ export class FsService {
     /**
      * 新增服务
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create31Data, ThrowOnError>): RequestResult<Create31Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create31Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create32Data, ThrowOnError>): RequestResult<Create32Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create32Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/fs',
             ...options,
@@ -2878,8 +2984,8 @@ export class FsService {
     /**
      * 删除服务
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove27Data, ThrowOnError>): RequestResult<Remove27Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove27Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove28Data, ThrowOnError>): RequestResult<Remove28Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove28Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/fs/{id}',
             ...options
@@ -2889,8 +2995,8 @@ export class FsService {
     /**
      * 获取指定id服务
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get28Data, ThrowOnError>): RequestResult<Get28Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get28Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get29Data, ThrowOnError>): RequestResult<Get29Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get29Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/fs/{id}',
             ...options
@@ -2900,8 +3006,8 @@ export class FsService {
     /**
      * 更新指定id服务
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update20Data, ThrowOnError>): RequestResult<Update20Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).patch<Update20Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update21Data, ThrowOnError>): RequestResult<Update21Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).patch<Update21Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/fs/{id}',
             ...options,
@@ -2950,8 +3056,8 @@ export class BiDataMetaService {
     /**
      * 获取所有信息
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll25Data, ThrowOnError>): RequestResult<GetAll25Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll25Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll26Data, ThrowOnError>): RequestResult<GetAll26Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll26Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta',
             ...options
@@ -2961,8 +3067,8 @@ export class BiDataMetaService {
     /**
      * 创建
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create32Data, ThrowOnError>): RequestResult<Create32Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create32Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create33Data, ThrowOnError>): RequestResult<Create33Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create33Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta',
             ...options,
@@ -2976,8 +3082,8 @@ export class BiDataMetaService {
     /**
      * 删除指定id
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove28Data, ThrowOnError>): RequestResult<Remove28Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove28Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove29Data, ThrowOnError>): RequestResult<Remove29Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove29Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta/{id}',
             ...options
@@ -2987,8 +3093,8 @@ export class BiDataMetaService {
     /**
      * 获取指定id信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get29Data, ThrowOnError>): RequestResult<Get29Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get29Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get30Data, ThrowOnError>): RequestResult<Get30Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get30Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta/{id}',
             ...options
@@ -2998,8 +3104,8 @@ export class BiDataMetaService {
     /**
      * 更新指定id
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update21Data, ThrowOnError>): RequestResult<Update21Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update21Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update22Data, ThrowOnError>): RequestResult<Update22Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update22Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta/{id}',
             ...options,
@@ -3026,8 +3132,8 @@ export class BiDataStructService {
     /**
      * 获取所有信息
      */
-    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll26Data, ThrowOnError>): RequestResult<GetAll26Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<GetAll26Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll27Data, ThrowOnError>): RequestResult<GetAll27Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<GetAll27Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta/{metaId}/struct',
             ...options
@@ -3037,8 +3143,8 @@ export class BiDataStructService {
     /**
      * 创建
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create33Data, ThrowOnError>): RequestResult<Create33Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create33Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create34Data, ThrowOnError>): RequestResult<Create34Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create34Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta/{metaId}/struct',
             ...options,
@@ -3052,8 +3158,8 @@ export class BiDataStructService {
     /**
      * 删除指定id
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove29Data, ThrowOnError>): RequestResult<Remove29Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove29Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove30Data, ThrowOnError>): RequestResult<Remove30Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove30Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/struct/{id}',
             ...options
@@ -3063,8 +3169,8 @@ export class BiDataStructService {
     /**
      * 获取指定id信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get30Data, ThrowOnError>): RequestResult<Get30Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get30Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get31Data, ThrowOnError>): RequestResult<Get31Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get31Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/struct/{id}',
             ...options
@@ -3074,8 +3180,8 @@ export class BiDataStructService {
     /**
      * 更新指定id
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update22Data, ThrowOnError>): RequestResult<Update22Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update22Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update23Data, ThrowOnError>): RequestResult<Update23Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update23Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/struct/{id}',
             ...options,
@@ -3091,8 +3197,8 @@ export class BiDataRuleService {
     /**
      * 获取指定id信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get31Data, ThrowOnError>): RequestResult<Get31Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get31Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get32Data, ThrowOnError>): RequestResult<Get32Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get32Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta/{metaId}/rule',
             ...options
@@ -3102,8 +3208,8 @@ export class BiDataRuleService {
     /**
      * 创建
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create34Data, ThrowOnError>): RequestResult<Create34Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create34Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create35Data, ThrowOnError>): RequestResult<Create35Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create35Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/meta/{metaId}/rule',
             ...options,
@@ -3117,8 +3223,8 @@ export class BiDataRuleService {
     /**
      * 更新指定id
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update23Data, ThrowOnError>): RequestResult<Update23Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update23Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update24Data, ThrowOnError>): RequestResult<Update24Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update24Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/rule/{id}',
             ...options,
@@ -3134,8 +3240,8 @@ export class BiDataViewService {
     /**
      * 数据数据预览
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get32Data, ThrowOnError>): RequestResult<Get32Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get32Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get33Data, ThrowOnError>): RequestResult<Get33Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get33Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/data/view/{metaId}',
             ...options
@@ -3147,8 +3253,8 @@ export class BiChartMetaService {
     /**
      * 获取所有信息
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll27Data, ThrowOnError>): RequestResult<GetAll27Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll27Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll28Data, ThrowOnError>): RequestResult<GetAll28Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll28Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/chart/meta',
             ...options
@@ -3158,8 +3264,8 @@ export class BiChartMetaService {
     /**
      * 创建
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create35Data, ThrowOnError>): RequestResult<Create35Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create35Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create36Data, ThrowOnError>): RequestResult<Create36Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create36Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/chart/meta',
             ...options,
@@ -3173,8 +3279,8 @@ export class BiChartMetaService {
     /**
      * 删除指定id
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove30Data, ThrowOnError>): RequestResult<Remove30Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove30Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove31Data, ThrowOnError>): RequestResult<Remove31Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove31Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/chart/meta/{id}',
             ...options
@@ -3184,8 +3290,8 @@ export class BiChartMetaService {
     /**
      * 获取指定id信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get33Data, ThrowOnError>): RequestResult<Get33Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get33Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get34Data, ThrowOnError>): RequestResult<Get34Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get34Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/chart/meta/{id}',
             ...options
@@ -3195,8 +3301,8 @@ export class BiChartMetaService {
     /**
      * 更新指定id
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update24Data, ThrowOnError>): RequestResult<Update24Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update24Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update25Data, ThrowOnError>): RequestResult<Update25Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update25Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/chart/meta/{id}',
             ...options,
@@ -3223,8 +3329,8 @@ export class BiChartSettingService {
     /**
      * 获取指定id信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get34Data, ThrowOnError>): RequestResult<Get34Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get34Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get35Data, ThrowOnError>): RequestResult<Get35Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get35Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/chart/meta/{metaId}/setting',
             ...options
@@ -3234,8 +3340,8 @@ export class BiChartSettingService {
     /**
      * 创建
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create36Data, ThrowOnError>): RequestResult<Create36Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create36Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create37Data, ThrowOnError>): RequestResult<Create37Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create37Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/chart/meta/{metaId}/setting',
             ...options,
@@ -3249,8 +3355,8 @@ export class BiChartSettingService {
     /**
      * 更新指定id
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update25Data, ThrowOnError>): RequestResult<Update25Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update25Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update26Data, ThrowOnError>): RequestResult<Update26Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update26Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/chart/setting/{id}',
             ...options,
@@ -3266,8 +3372,8 @@ export class BiViewMetaService {
     /**
      * 获取所有信息
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll28Data, ThrowOnError>): RequestResult<GetAll28Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll28Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll29Data, ThrowOnError>): RequestResult<GetAll29Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll29Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/view/meta',
             ...options
@@ -3277,8 +3383,8 @@ export class BiViewMetaService {
     /**
      * 创建
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create37Data, ThrowOnError>): RequestResult<Create37Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create37Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create38Data, ThrowOnError>): RequestResult<Create38Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create38Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/view/meta',
             ...options,
@@ -3292,8 +3398,8 @@ export class BiViewMetaService {
     /**
      * 删除指定id
      */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove31Data, ThrowOnError>): RequestResult<Remove31Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove31Responses, unknown, ThrowOnError>({
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove32Data, ThrowOnError>): RequestResult<Remove32Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove32Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/view/meta/{id}',
             ...options
@@ -3303,8 +3409,8 @@ export class BiViewMetaService {
     /**
      * 获取指定id信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get35Data, ThrowOnError>): RequestResult<Get35Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get35Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get36Data, ThrowOnError>): RequestResult<Get36Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get36Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/view/meta/{id}',
             ...options
@@ -3314,8 +3420,8 @@ export class BiViewMetaService {
     /**
      * 更新指定id
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update26Data, ThrowOnError>): RequestResult<Update26Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update26Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update27Data, ThrowOnError>): RequestResult<Update27Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update27Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/view/meta/{id}',
             ...options,
@@ -3353,8 +3459,8 @@ export class BiViewSettingService {
     /**
      * 获取指定id信息
      */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get36Data, ThrowOnError>): RequestResult<Get36Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get36Responses, unknown, ThrowOnError>({
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get37Data, ThrowOnError>): RequestResult<Get37Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get37Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/view/meta/{metaId}/setting',
             ...options
@@ -3364,8 +3470,8 @@ export class BiViewSettingService {
     /**
      * 创建
      */
-    public static create<ThrowOnError extends boolean = false>(options: Options<Create38Data, ThrowOnError>): RequestResult<Create38Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).post<Create38Responses, unknown, ThrowOnError>({
+    public static create<ThrowOnError extends boolean = false>(options: Options<Create39Data, ThrowOnError>): RequestResult<Create39Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).post<Create39Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/view/meta/{metaId}/setting',
             ...options,
@@ -3379,8 +3485,8 @@ export class BiViewSettingService {
     /**
      * 更新指定id
      */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update27Data, ThrowOnError>): RequestResult<Update27Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update27Responses, unknown, ThrowOnError>({
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update28Data, ThrowOnError>): RequestResult<Update28Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update28Responses, unknown, ThrowOnError>({
             responseType: 'json',
             url: '/api/bi/view/setting/{id}',
             ...options,

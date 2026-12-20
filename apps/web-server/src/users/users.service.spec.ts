@@ -21,7 +21,7 @@ vi.mock('src/common/password-hash', () => ({
   sha256Hex: vi.fn()
 }));
 
-import { hashPassword } from 'src/common/password-hash';
+import { hashPassword, verifyPassword } from 'src/common/password-hash';
 
 describe('UsersService', () => {
   let usersRepository: { find: Mock; findOne: Mock; findOneBy: Mock; findAndCount: Mock; save: Mock; delete: Mock };
@@ -30,6 +30,8 @@ describe('UsersService', () => {
   let passwordPolicyService: { validate: Mock; assertNotReused: Mock; record: Mock; forget: Mock };
   let audit: { record: Mock };
   let permissionCache: { invalidateUser: Mock };
+  let departmentsService: { assertAssignable: Mock };
+  let loginProtection: { recordFailure: Mock };
   let rolesService: { findByIds: Mock };
   let weixinPlatformUserService: { remove: Mock; getByAppidAndCode: Mock; bindUser: Mock };
   let smsService: { checkValidCode: Mock };
@@ -59,13 +61,15 @@ describe('UsersService', () => {
     passwordPolicyService = { validate: vi.fn(), assertNotReused: vi.fn(), record: vi.fn(), forget: vi.fn() };
     audit = { record: vi.fn(async () => undefined) };
     permissionCache = { invalidateUser: vi.fn() };
+    departmentsService = { assertAssignable: vi.fn() };
+    loginProtection = { recordFailure: vi.fn(async () => ({ locked: false })) };
     weixinPlatformUserService = { remove: vi.fn(), getByAppidAndCode: vi.fn(), bindUser: vi.fn() };
     smsService = { checkValidCode: vi.fn() };
     weixinMiniProgramService = { getPhoneNumber: vi.fn() };
 
     const managerRepos: Record<string, Record<string, Mock>> = {
-      user: { findOne: vi.fn(), delete: vi.fn() },
-      password: { delete: vi.fn() },
+      user: { findOne: vi.fn(), delete: vi.fn(), update: vi.fn() },
+      password: { delete: vi.fn(), save: vi.fn(async (entity) => ({ ...entity, id: 'p-new' })) },
       address: { delete: vi.fn() },
       weixinPlatformUser: { delete: vi.fn() }
     };
@@ -82,6 +86,8 @@ describe('UsersService', () => {
       passwordPolicyService as any,
       audit as any,
       permissionCache as any,
+      departmentsService as any,
+      loginProtection as any,
       passwordRepository as any,
       rolesService as any,
       weixinPlatformUserService as any,
@@ -91,6 +97,7 @@ describe('UsersService', () => {
     );
     (hashPassword as Mock).mockClear();
     (hashPassword as Mock).mockImplementation(async (plain: string) => `hashed(${plain})`);
+    (verifyPassword as Mock).mockReset();
   });
 
   describe('findOne', () => {
@@ -100,7 +107,7 @@ describe('UsersService', () => {
       await expect(service.findOne('u1')).resolves.toEqual({ id: 'u1' });
       expect(usersRepository.findOne).toHaveBeenCalledWith({
         where: { id: 'u1' },
-        relations: { roles: { resources: true } }
+        relations: { roles: { resources: true }, dept: true }
       });
     });
 
@@ -164,7 +171,45 @@ describe('UsersService', () => {
       expect(user).not.toHaveProperty('password');
     });
 
-    it('falls back to null for optional fields', async () => {
+    it('makes an account created by an administrator a staff member that has to change its password on first login', async () => {
+      rolesService.findByIds.mockResolvedValue([]);
+
+      const user = await service.create({ username: 'alice', password: 'secret' });
+
+      expect(user).toMatchObject({ kind: 'staff', deptId: null, mustChangePassword: true });
+    });
+
+    it('puts the account into the requested active department', async () => {
+      rolesService.findByIds.mockResolvedValue([]);
+      departmentsService.assertAssignable.mockResolvedValue({ id: 'd1', name: '研发部' });
+
+      const user = await service.create({ username: 'alice', deptId: 'd1', mustChangePassword: false });
+
+      expect(departmentsService.assertAssignable).toHaveBeenCalledWith('d1');
+      expect(user).toMatchObject({ kind: 'staff', deptId: 'd1', mustChangePassword: false });
+    });
+
+    it('refuses a department that does not exist or is disabled before anything is stored', async () => {
+      rolesService.findByIds.mockResolvedValue([]);
+      departmentsService.assertAssignable.mockRejectedValue(new Error('部门已停用'));
+
+      await expect(service.create({ username: 'alice', password: 'secret', deptId: 'd1' })).rejects.toThrow('部门已停用');
+
+      expect(passwordRepository.save).not.toHaveBeenCalled();
+      expect(usersRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('creates a customer account only without roles and without the forced password change', async () => {
+      rolesService.findByIds.mockResolvedValue([]);
+
+      const user = await service.create({ kind: 'customer', mobile: '13800000000', roleIds: [] });
+
+      expect(user).toMatchObject({ kind: 'customer', mustChangePassword: false, roles: [] });
+      await expect(service.create({ kind: 'customer', roleIds: ['r1'] })).rejects.toMatchObject({ response: { message: '客户账号不能分配角色' } });
+      expect(usersRepository.save).toHaveBeenCalledTimes(1);
+    });
+
+  it('falls back to null for optional fields', async () => {
       rolesService.findByIds.mockResolvedValue([]);
 
       const user = await service.create({});
@@ -356,6 +401,137 @@ describe('UsersService', () => {
     });
   });
 
+  describe('update account attributes', () => {
+    beforeEach(() => {
+      rolesService.findByIds.mockResolvedValue([]);
+    });
+
+    it('moves the account to another department or out of it', async () => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', roles: [], deptId: 'd1' });
+      departmentsService.assertAssignable.mockResolvedValue({ id: 'd2' });
+
+      await expect(service.update('u1', { roleIds: [], deptId: 'd2' })).resolves.toMatchObject({ deptId: 'd2' });
+      await expect(service.update('u1', { roleIds: [], deptId: null })).resolves.toMatchObject({ deptId: null });
+    });
+
+    it('leaves the department alone when the request does not mention it', async () => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', roles: [], deptId: 'd1' });
+
+      await expect(service.update('u1', { roleIds: [], username: 'bob' })).resolves.toMatchObject({ deptId: 'd1' });
+
+      expect(departmentsService.assertAssignable).not.toHaveBeenCalled();
+    });
+
+    it('changes the account type but never turns an account with roles into a customer', async () => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', roles: [], kind: 'customer' });
+
+      await expect(service.update('u1', { roleIds: [], kind: 'staff' })).resolves.toMatchObject({ kind: 'staff' });
+      await expect(service.update('u1', { roleIds: ['r1'], kind: 'customer' })).rejects.toMatchObject({
+        response: { message: '客户账号不能分配角色' }
+      });
+    });
+  });
+
+  describe('passwords set by an administrator', () => {
+    const load = (overrides: Record<string, unknown> = {}) => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', username: 'alice', mobile: '13800000000', password: { id: 'p-old', password: 'hashed(old)' }, ...overrides });
+    };
+
+    it('stores the new password, forgets the old one and holds the account back until it is changed', async () => {
+      load();
+
+      await service.resetPassword('u1', 'Str0ng!new');
+
+      expect(manager.getRepository('password').save).toHaveBeenCalledWith(expect.objectContaining({ password: 'hashed(Str0ng!new)' }));
+      expect(manager.getRepository('user').update).toHaveBeenCalledWith({ id: 'u1' }, { password: { id: 'p-new', password: 'hashed(Str0ng!new)' }, mustChangePassword: true });
+      expect(manager.getRepository('password').delete).toHaveBeenCalledWith('p-old');
+      expect(passwordPolicyService.record).toHaveBeenCalledWith('u1', 'hashed(Str0ng!new)');
+      expect(passwordPolicyService.assertNotReused).toHaveBeenCalledWith('u1', 'Str0ng!new');
+      expect(authSessionService.revokeAll).toHaveBeenCalledWith('u1', 'password_reset', undefined);
+      expect(audit.record).toHaveBeenCalledWith(undefined, { action: 'password.reset', result: 'success', userId: 'u1', details: { operator: null } });
+    });
+
+    it('never resets the password of a super administrator', async () => {
+      load({ isSuper: true });
+
+      const error = await service.resetPassword('u1', 'Str0ng!new').catch(e => e);
+
+      expect(error.getStatus()).toBe(403);
+      expect(manager.getRepository('password').save).not.toHaveBeenCalled();
+      expect(authSessionService.revokeAll).not.toHaveBeenCalled();
+    });
+
+    it('refuses a weak or reused password without touching the account', async () => {
+      load();
+      passwordPolicyService.validate.mockImplementation(() => {
+        throw new Error('too weak');
+      });
+
+      await expect(service.resetPassword('u1', 'weak')).rejects.toThrow('too weak');
+
+      expect(manager.getRepository('password').save).not.toHaveBeenCalled();
+      expect(authSessionService.revokeAll).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unknown account', async () => {
+      usersRepository.findOne.mockResolvedValue(null);
+
+      const error = await service.resetPassword('missing', 'Str0ng!new').catch(e => e);
+
+      expect(error.getStatus()).toBe(400);
+    });
+  });
+
+  describe('changePassword', () => {
+    const load = (overrides: Record<string, unknown> = {}) => {
+      usersRepository.findOne.mockResolvedValue({ id: 'u1', username: 'alice', mobile: '13800000000', mustChangePassword: true, password: { id: 'p-old', password: 'hashed(old)' }, ...overrides });
+    };
+
+    it('replaces the password, lifts the hold and records whether the change was forced', async () => {
+      load();
+      (verifyPassword as Mock).mockResolvedValue(true);
+
+      await service.changePassword('u1', 'old', 'Str0ng!new');
+
+      expect(manager.getRepository('user').update).toHaveBeenCalledWith({ id: 'u1' }, { password: { id: 'p-new', password: 'hashed(Str0ng!new)' }, mustChangePassword: false });
+      expect(manager.getRepository('password').delete).toHaveBeenCalledWith('p-old');
+      expect(passwordPolicyService.record).toHaveBeenCalledWith('u1', 'hashed(Str0ng!new)');
+      expect(audit.record).toHaveBeenCalledWith(undefined, { action: 'password.changed', result: 'success', userId: 'u1', details: { forced: true } });
+      expect(loginProtection.recordFailure).not.toHaveBeenCalled();
+    });
+
+    it('counts a wrong current password towards the login lock and says nothing more than that', async () => {
+      load();
+      (verifyPassword as Mock).mockResolvedValue(false);
+
+      const error = await service.changePassword('u1', 'wrong', 'Str0ng!new').catch(e => e);
+
+      expect(error.getResponse()).toEqual({ message: '原密码错误', code: 11022 });
+      expect(loginProtection.recordFailure).toHaveBeenCalledTimes(1);
+      expect(loginProtection.recordFailure.mock.calls[0][1]).toBe('wrong current password');
+      expect(audit.record).toHaveBeenCalledWith(undefined, { action: 'password.changed', result: 'failure', userId: 'u1', reason: 'wrong password' });
+      expect(manager.getRepository('password').save).not.toHaveBeenCalled();
+    });
+
+    it('tells an account without a password to bind a username first', async () => {
+      load({ password: null });
+
+      await expect(service.changePassword('u1', 'old', 'Str0ng!new')).rejects.toMatchObject({ response: { message: '当前账号未设置密码，请先绑定用户名和密码' } });
+
+      expect(verifyPassword).not.toHaveBeenCalled();
+    });
+
+    it('refuses a new password that was used recently', async () => {
+      load();
+      (verifyPassword as Mock).mockResolvedValue(true);
+      passwordPolicyService.assertNotReused.mockRejectedValue(new Error('reused'));
+
+      await expect(service.changePassword('u1', 'old', 'Str0ng!new')).rejects.toThrow('reused');
+
+      expect(manager.getRepository('password').save).not.toHaveBeenCalled();
+    });
+  });
+
   describe('update account state', () => {
     beforeEach(() => {
       rolesService.findByIds.mockResolvedValue([]);
@@ -418,7 +594,7 @@ describe('UsersService', () => {
       expect(args.skip).toBe(10);
       expect(args.take).toBe(10);
       expect(args.order).toEqual({ createDate: 'DESC' });
-      expect(args.relations).toEqual({ roles: true });
+      expect(args.relations).toEqual({ roles: true, dept: true });
     });
 
     it('does not filter by username when the filter is empty', async () => {

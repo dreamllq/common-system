@@ -1,6 +1,7 @@
 import { ElMessage } from 'element-plus';
 // import { ApiError } from '@/services/api';
 import { AuthorizationError, HttpError, InterfaceError } from '@/services/error-definition';
+import { PASSWORD_CHANGE_REQUIRED_CODE, requirePasswordChange } from '@/services/password-change';
 
 export default (error: unknown) => {
   console.error(error);
@@ -14,6 +15,10 @@ export default (error: unknown) => {
   } else if (error instanceof HttpError) {
     ElMessage.error(error.message);
   } else if (error instanceof InterfaceError) {
+    if (error.code === PASSWORD_CHANGE_REQUIRED_CODE) {
+      requirePasswordChange();
+      return;
+    }
     ElMessage.error(error.message);
   }
 };

@@ -20,7 +20,7 @@ describe('SessionService', () => {
 
     await expect(service.getLoginUser('u1')).resolves.toEqual({ id: 'u1' });
     expect(usersService.findOne).toHaveBeenCalledWith('u1', {
-      relations: { weixinPlatformUsers: { weixin: true } }
+      relations: { weixinPlatformUsers: { weixin: true }, dept: true }
     });
   });
 

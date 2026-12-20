@@ -40,6 +40,7 @@ export class InitializationService {
       superAdmin.nickName = '超级管理员';
       superAdmin.password = password;
       superAdmin.isSuper = true;
+      superAdmin.kind = 'staff';
       await manager.getRepository(User).save(superAdmin);
     });
   }

@@ -1,8 +1,11 @@
 import { ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { ExemptFromPasswordChange } from 'src/common/decorators/exempt-from-password-change.decorator';
+import { Public } from 'src/common/decorators/public.decorator';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { AUTH_ERROR_CODES, AuthSessionService } from '../session/auth-session.service';
-import { ActiveUserGuard, CSRF_ERROR_CODE, CsrfGuard, type AuthenticatedRequest } from './request-guards';
+import { ActiveUserGuard, CSRF_ERROR_CODE, CsrfGuard, PASSWORD_CHANGE_REQUIRED_CODE, PasswordChangeGuard, type AuthenticatedRequest } from './request-guards';
 
 const csrf = 'a'.repeat(32);
 
@@ -97,5 +100,67 @@ describe('CsrfGuard', () => {
     await expect(
       guard.canActivate(createContext(request({ headers: { cookie: `lws_csrf=${csrf}`, 'x-csrf-token': csrf.slice(1) } })))
     ).rejects.toMatchObject({ status: 403 });
+  });
+});
+
+class Routes {
+  plain() {}
+
+  @ExemptFromPasswordChange()
+  exempt() {}
+
+  @Public()
+  open() {}
+}
+
+@ExemptFromPasswordChange()
+class ExemptRoutes {
+  self() {}
+}
+
+describe('PasswordChangeGuard', () => {
+  const contextFor = (handler: () => unknown, klass: new () => unknown, request: Partial<AuthenticatedRequest>) =>
+    ({
+      switchToHttp: () => ({ getRequest: () => request }),
+      getHandler: () => handler,
+      getClass: () => klass
+    }) as unknown as ExecutionContext;
+
+  let audit: { record: Mock };
+  let guard: PasswordChangeGuard;
+
+  beforeEach(() => {
+    audit = { record: vi.fn(async () => undefined) };
+    guard = new PasswordChangeGuard(new Reflector(), audit as any);
+  });
+
+  it('ignores accounts without a pending password change', async () => {
+    const request = { user: { id: 'u1', sessionId: 's1', authMode: 'cookie', mustChangePassword: false }, method: 'GET', path: '/api/users' };
+
+    await expect(guard.canActivate(contextFor(Routes.prototype.plain, Routes, request as AuthenticatedRequest))).resolves.toBe(true);
+    await expect(guard.canActivate(contextFor(Routes.prototype.plain, Routes, {} as AuthenticatedRequest))).resolves.toBe(true);
+    expect(audit.record).not.toHaveBeenCalled();
+  });
+
+  it('holds back every other request until the password is changed', async () => {
+    const request = { user: { id: 'u1', sessionId: 's1', authMode: 'cookie', mustChangePassword: true }, method: 'DELETE', path: '/api/users/u2' };
+
+    const error = await guard.canActivate(contextFor(Routes.prototype.plain, Routes, request as AuthenticatedRequest)).catch(e => e);
+
+    expect(error.getStatus()).toBe(403);
+    expect(error.getResponse()).toEqual({ message: '请先修改密码后再继续操作', code: PASSWORD_CHANGE_REQUIRED_CODE });
+    expect(audit.record).toHaveBeenCalledWith(
+      request,
+      expect.objectContaining({ action: 'access.denied', result: 'denied', userId: 'u1', sessionId: 's1', reason: 'password change pending', target: 'DELETE /api/users/u2' })
+    );
+  });
+
+  it('still answers public routes, the routes that let the password be changed and class level exemptions', async () => {
+    const request = { user: { id: 'u1', sessionId: 's1', authMode: 'cookie', mustChangePassword: true } } as AuthenticatedRequest;
+
+    await expect(guard.canActivate(contextFor(Routes.prototype.open, Routes, request))).resolves.toBe(true);
+    await expect(guard.canActivate(contextFor(Routes.prototype.exempt, Routes, request))).resolves.toBe(true);
+    await expect(guard.canActivate(contextFor(ExemptRoutes.prototype.self, ExemptRoutes, request))).resolves.toBe(true);
+    expect(audit.record).not.toHaveBeenCalled();
   });
 });

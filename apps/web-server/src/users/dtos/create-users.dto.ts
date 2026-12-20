@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import type { AccountKind } from 'src/iam/auth-policy';
+import { IsArray, IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 
 export class CreateUsersDto {
 
@@ -38,4 +39,19 @@ export class CreateUsersDto {
   @IsOptional()
   @IsArray()
     roleIds: string[];
+
+  @ApiPropertyOptional({ description: '所属部门id' })
+  @IsOptional()
+  @IsString()
+    deptId?: string;
+
+  @ApiPropertyOptional({ enum: ['staff', 'customer'], description: '账号类型，缺省为员工' })
+  @IsOptional()
+  @IsIn(['staff', 'customer'])
+    kind?: AccountKind;
+
+  @ApiPropertyOptional({ description: '首次登录是否必须修改密码，设置了密码时缺省为 true' })
+  @IsOptional()
+  @IsBoolean()
+    mustChangePassword?: boolean;
 }

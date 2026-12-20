@@ -95,7 +95,7 @@ test.describe('@smoke', () => {
     const read = ((await (await admin.get('/api/resources')).json()).data as ResourceRow[]).find(row => row.key === 'mall_read')!;
     const role = ((await (await admin.post('/api/roles', { headers, data: { name: `e2e-mall-reader-${stamp}`, desc: 'mall_read', resourceIds: [read.id] } })).json()).data) as { id: string };
     const username = `e2e-mall-reader-${stamp}`;
-    expect((await admin.post('/api/users', { headers, data: { username, password: STRONG, nickName: 'reader', roleIds: [role.id] } })).status()).toBe(201);
+    expect((await admin.post('/api/users', { headers, data: { username, password: STRONG, nickName: 'reader', roleIds: [role.id], mustChangePassword: false } })).status()).toBe(201);
     const created = ((await (await admin.get('/api/users')).json()).data as UserRow[]).find(user => user.username === username)!;
 
     const reader = await newContext();
@@ -130,7 +130,7 @@ test.describe('@smoke', () => {
     const nothing = ((await (await admin.post('/api/roles', { headers, data: { name: `e2e-nothing-${stamp}`, desc: 'no resources', resourceIds: [] } })).json()).data) as { id: string };
     const readerRole = ((await (await admin.post('/api/roles', { headers, data: { name: `e2e-reader-${stamp}`, desc: 'users_read', resourceIds: [read.id] } })).json()).data) as { id: string };
     const username = `e2e-reader-${stamp}`;
-    expect((await admin.post('/api/users', { headers, data: { username, password: STRONG, nickName: 'reader', roleIds: [nothing.id] } })).status()).toBe(201);
+    expect((await admin.post('/api/users', { headers, data: { username, password: STRONG, nickName: 'reader', roleIds: [nothing.id], mustChangePassword: false } })).status()).toBe(201);
     const created = ((await (await admin.get('/api/users')).json()).data as UserRow[]).find(user => user.username === username)!;
 
     const reader = await newContext();

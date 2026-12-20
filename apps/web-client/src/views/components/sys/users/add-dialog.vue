@@ -33,8 +33,11 @@ const onSubmit = async () => {
   const data = await formRef.value.getData();
   await UsersService.create({
     body: {
+      kind: data.kind,
       username: data.username,
       password: data.password,
+      mustChangePassword: data.password ? data.mustChangePassword : undefined,
+      deptId: data.deptId || undefined,
       roleIds: data.roleIds,
       nickName: data.nickName,
       mobile: data.mobile,

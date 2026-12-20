@@ -8,7 +8,6 @@ import { WeixinPayCenterGetPayParamsResponse } from './responses/get-pay-params.
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('weixin-official-account')
 @UseInterceptors(new TransformInterceptor())
 @Controller('weixin-platform/pay-center')

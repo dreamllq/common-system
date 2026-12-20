@@ -9,6 +9,7 @@ import { SmsModule } from 'src/sms/sms.module';
 import { WeixinMiniProgramModule } from 'src/weixin-platform/weixin-mini-program/weixin-mini-program.module';
 import { WeixinPlatformUserModule } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.module';
 import { IamModule } from 'src/iam/iam.module';
+import { DepartmentModule } from 'src/department/department.module';
 
 @Module({
   imports: [
@@ -17,7 +18,8 @@ import { IamModule } from 'src/iam/iam.module';
     WeixinPlatformUserModule,
     SmsModule,
     WeixinMiniProgramModule,
-    IamModule
+    IamModule,
+    DepartmentModule
   ],
   providers: [UsersService],
   exports: [UsersService],

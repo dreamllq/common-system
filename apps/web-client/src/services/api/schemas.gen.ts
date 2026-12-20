@@ -182,6 +182,24 @@ export const AuthVerifyResponseSchema = {
     ]
 } as const;
 
+export const AuthChangePasswordDtoSchema = {
+    type: 'object',
+    properties: {
+        oldPassword: {
+            type: 'string',
+            description: '当前密码'
+        },
+        newPassword: {
+            type: 'string',
+            description: '新密码，须满足口令策略且不能是最近用过的'
+        }
+    },
+    required: [
+        'oldPassword',
+        'newPassword'
+    ]
+} as const;
+
 export const AuthRefreshDtoSchema = {
     type: 'object',
     properties: {
@@ -290,6 +308,70 @@ export const LoginByCodeDtoSchema = {
     },
     required: [
         'code'
+    ]
+} as const;
+
+export const DepartmentSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string',
+            description: '部门id'
+        },
+        name: {
+            type: 'string',
+            description: '部门名称'
+        },
+        sort: {
+            type: 'number',
+            description: '同级排序，小的在前'
+        },
+        areaCode: {
+            type: 'string',
+            description: '所属行政区划代码，用于按区域划分数据范围'
+        },
+        isActive: {
+            type: 'boolean',
+            description: '是否启用；停用后不能再把成员或下级部门归入其中'
+        },
+        parent: {
+            description: '上级部门，根部门为空',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/Department'
+                }
+            ]
+        },
+        children: {
+            description: '下级部门',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Department'
+            }
+        },
+        memberCount: {
+            type: 'number',
+            description: '成员数，仅部门树接口返回'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'name',
+        'sort',
+        'isActive',
+        'children',
+        'createDate',
+        'updateDate'
     ]
 } as const;
 
@@ -547,6 +629,30 @@ export const UserSchema = {
             type: 'string',
             description: '用户id'
         },
+        kind: {
+            type: 'string',
+            enum: [
+                'staff',
+                'customer'
+            ],
+            description: '账号类型：staff 员工（后台账号），customer 客户（自助注册）'
+        },
+        mustChangePassword: {
+            type: 'boolean',
+            description: '首次登录或密码被管理员重置后必须先修改密码'
+        },
+        deptId: {
+            type: 'string',
+            description: '所属部门id'
+        },
+        dept: {
+            description: '所属部门',
+            allOf: [
+                {
+                    $ref: '#/components/schemas/Department'
+                }
+            ]
+        },
         username: {
             type: 'string',
             description: '用户名'
@@ -609,6 +715,8 @@ export const UserSchema = {
     },
     required: [
         'id',
+        'kind',
+        'mustChangePassword',
         'username',
         'password',
         'nickName',
@@ -705,6 +813,22 @@ export const CreateUsersDtoSchema = {
             items: {
                 type: 'string'
             }
+        },
+        deptId: {
+            type: 'string',
+            description: '所属部门id'
+        },
+        kind: {
+            type: 'string',
+            enum: [
+                'staff',
+                'customer'
+            ],
+            description: '账号类型，缺省为员工'
+        },
+        mustChangePassword: {
+            type: 'boolean',
+            description: '首次登录是否必须修改密码，设置了密码时缺省为 true'
         }
     }
 } as const;
@@ -792,6 +916,19 @@ export const UserUpdateDtoSchema = {
         isActive: {
             type: 'boolean',
             description: '账号是否启用；停用后其全部会话立即失效'
+        },
+        deptId: {
+            type: 'string',
+            nullable: true,
+            description: '所属部门id，传 null 移出部门'
+        },
+        kind: {
+            type: 'string',
+            enum: [
+                'staff',
+                'customer'
+            ],
+            description: '账号类型；改为客户时不能带角色'
         }
     },
     required: [
@@ -817,6 +954,19 @@ export const UpdateSuccessResultSchema = {
     required: [
         'code',
         'data'
+    ]
+} as const;
+
+export const UserResetPasswordDtoSchema = {
+    type: 'object',
+    properties: {
+        password: {
+            type: 'string',
+            description: '新密码，须满足口令策略'
+        }
+    },
+    required: [
+        'password'
     ]
 } as const;
 
@@ -1731,6 +1881,113 @@ export const SettingSetDtoSchema = {
     required: [
         'data'
     ]
+} as const;
+
+export const DepartmentGetTreeResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Department'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentGetAllResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/Department'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentGetResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/Department'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const DepartmentCreateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string',
+            description: '部门名称'
+        },
+        parentId: {
+            type: 'string',
+            description: '上级部门id，缺省为根部门'
+        },
+        sort: {
+            type: 'number',
+            description: '同级排序，小的在前，缺省 0'
+        },
+        areaCode: {
+            type: 'string',
+            description: '行政区划代码'
+        }
+    },
+    required: [
+        'name'
+    ]
+} as const;
+
+export const DepartmentUpdateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string',
+            description: '部门名称'
+        },
+        parentId: {
+            type: 'string',
+            nullable: true,
+            description: '上级部门id，传 null 移到根级'
+        },
+        sort: {
+            type: 'number',
+            description: '同级排序，小的在前'
+        },
+        areaCode: {
+            type: 'string',
+            nullable: true,
+            description: '行政区划代码，传 null 清除'
+        },
+        isActive: {
+            type: 'boolean',
+            description: '是否启用；停用后不能再把成员或下级部门归入其中'
+        }
+    }
 } as const;
 
 export const FileUploadDtoSchema = {

@@ -1,15 +1,34 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Role } from 'src/roles/role.entity';
-import { Entity, Column, PrimaryGeneratedColumn, PrimaryColumn, CreateDateColumn, UpdateDateColumn, ManyToMany, JoinTable, OneToOne, JoinColumn, OneToMany } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, PrimaryColumn, CreateDateColumn, UpdateDateColumn, ManyToMany, JoinTable, OneToOne, JoinColumn, OneToMany, ManyToOne } from 'typeorm';
 import { Password } from './password.entity';
 import { Address } from 'src/address/address.entity';
 import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/weixin-platform-user.entity';
+import { Department } from 'src/department/department.entity';
+import type { AccountKind } from 'src/iam/auth-policy';
 
 @Entity()
 export class User {
   @ApiProperty({ description: '用户id' })
   @PrimaryGeneratedColumn('uuid')
     id: string;
+
+  @ApiProperty({ enum: ['staff', 'customer'], description: '账号类型：staff 员工（后台账号），customer 客户（自助注册）' })
+  @Column({ type: 'varchar', length: 16, default: 'customer' })
+    kind: AccountKind;
+
+  @ApiProperty({ description: '首次登录或密码被管理员重置后必须先修改密码' })
+  @Column({ default: false })
+    mustChangePassword: boolean;
+
+  @ApiPropertyOptional({ description: '所属部门id' })
+  @Column({ type: 'varchar', length: 36, nullable: true })
+    deptId: string | null;
+
+  @ApiPropertyOptional({ type: () => Department, description: '所属部门' })
+  @ManyToOne(() => Department, (department) => department.members, { nullable: true })
+  @JoinColumn()
+    dept: Department | null;
 
   @ApiProperty({ description: '用户名' })
   @Column({

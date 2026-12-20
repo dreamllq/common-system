@@ -9,6 +9,7 @@ import { LoginByCodeDto } from './dtos/login-by-code.dto';
 import { LoginBySmsCodeDto } from './dtos/login-by-sms-code.dto';
 import { LoginByWeixinDto } from './dtos/login-by-weixin.dto';
 import { LoginDto } from './dtos/login.dto';
+import { AuthChangePasswordDto } from './dtos/change-password.dto';
 import { AuthLoginSuccessResponse } from './responses/login.res';
 import { AuthVerifyResponse } from './responses/verify.res';
 import { Public } from 'src/common/decorators/public.decorator';
@@ -16,6 +17,7 @@ import { SuccessResult } from 'src/common-model';
 import { ACCESS_TOKEN_COOKIE, requestCookie } from 'src/iam/http';
 import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
+import { ExemptFromPasswordChange } from 'src/common/decorators/exempt-from-password-change.decorator';
 
 const bearerToken = (request: AuthenticatedRequest) => request.headers.authorization?.replace(/^Bearer\s+/i, '');
 
@@ -41,6 +43,7 @@ export class AuthController {
   }
 
   @AuthenticatedOnly()
+  @ExemptFromPasswordChange()
   @ApiOperation({
     summary: '退出登录，吊销当前会话',
     operationId: 'logout'
@@ -50,6 +53,21 @@ export class AuthController {
   @Post('logout')
   async logout(@Req() req: AuthenticatedRequest, @Res({ passthrough: true }) res: Response) {
     await this.authService.logout(req.user, { req, res });
+    return null;
+  }
+
+  @AuthenticatedOnly()
+  @ExemptFromPasswordChange()
+  @ApiOperation({
+    summary: '修改当前账号的密码；成功后其它设备上的登录全部失效',
+    operationId: 'changePassword'
+  })
+  @ApiBody({ type: AuthChangePasswordDto })
+  @ApiOkResponse({ type: SuccessResult })
+  @HttpCode(200)
+  @Post('password')
+  async changePassword(@Req() req: AuthenticatedRequest, @Body() dto: AuthChangePasswordDto) {
+    await this.authService.changePassword(req.user, dto.oldPassword, dto.newPassword, { req });
     return null;
   }
 

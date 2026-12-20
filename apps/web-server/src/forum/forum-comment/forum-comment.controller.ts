@@ -12,7 +12,6 @@ import { ForumCommentGetCountResponse } from './responses/get-count.res';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('forumComment')
 @UseInterceptors(new TransformInterceptor())
 @Controller('forum/comment')

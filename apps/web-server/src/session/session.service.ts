@@ -11,7 +11,7 @@ export class SessionService {
   ) {}
 
   async getLoginUser(loginUserId) {
-    const user = await this.usersService.findOne(loginUserId, { relations: { weixinPlatformUsers: { weixin: true } } });
+    const user = await this.usersService.findOne(loginUserId, { relations: { weixinPlatformUsers: { weixin: true }, dept: true } });
     return user;
   }
 

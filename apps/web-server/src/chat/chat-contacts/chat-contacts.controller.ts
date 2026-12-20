@@ -10,7 +10,6 @@ import { ChatService } from '../chat.service';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('chatContacts')
 @UseInterceptors(new TransformInterceptor())
 @Controller('chat/contacts')

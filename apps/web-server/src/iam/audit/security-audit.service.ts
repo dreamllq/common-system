@@ -13,7 +13,8 @@ export const AuditActions = {
   sessionRevoked: 'session.revoked',
   accessDenied: 'access.denied',
   accountDisabled: 'account.disabled',
-  passwordChanged: 'password.changed'
+  passwordChanged: 'password.changed',
+  passwordReset: 'password.reset'
 } as const;
 
 export type AuditAction = (typeof AuditActions)[keyof typeof AuditActions];

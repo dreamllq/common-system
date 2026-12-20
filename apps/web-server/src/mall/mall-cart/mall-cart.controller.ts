@@ -10,7 +10,6 @@ import { MallCartBatchUpdateDto } from './dtos/batch-update.dto';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('mallCart')
 @UseInterceptors(new TransformInterceptor())
 @Controller('mall/cart')

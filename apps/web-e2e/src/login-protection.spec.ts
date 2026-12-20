@@ -18,7 +18,7 @@ const adminContext = async () => {
 };
 
 const createUser = async (admin: APIRequestContext, headers: Record<string, string>, username: string, password: string) => {
-  const created = await admin.post('/api/users', { headers, data: { username, password, nickName: username, roleIds: [] } });
+  const created = await admin.post('/api/users', { headers, data: { username, password, nickName: username, roleIds: [], mustChangePassword: false } });
   expect(created.status()).toBe(201);
   const id = ((await (await admin.get('/api/users')).json()).data as { id: string; username: string }[]).find(user => user.username === username)!.id;
   return id;

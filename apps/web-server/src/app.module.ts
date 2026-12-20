@@ -48,7 +48,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from './auth/guards/permissions.guard';
-import { ActiveUserGuard, CsrfGuard } from './iam/guards/request-guards';
+import { ActiveUserGuard, CsrfGuard, PasswordChangeGuard } from './iam/guards/request-guards';
 import { IamModule } from './iam/iam.module';
 import { AuditInterceptor } from './audit/audit.interceptor';
 import { envValidationSchema } from './config/env.validation';
@@ -138,6 +138,10 @@ import { dataSourceOptions } from './data-source';
     {
       provide: APP_GUARD,
       useClass: CsrfGuard
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PasswordChangeGuard
     },
     {
       provide: APP_GUARD,

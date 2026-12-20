@@ -10,7 +10,6 @@ import { AddressGetResponse } from './responses/get.session.res';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('address')
 @UseInterceptors(new TransformInterceptor())
 @Controller('address')

@@ -18,6 +18,11 @@ const menuList: MenuItemConfig[] = [
         'permission': 'roles_read'
       },
       {
+        'key': 'sys-department',
+        'label': '部门维护',
+        'permission': 'department_read'
+      },
+      {
         'key': 'sys-users',
         'label': '用户管理',
         'permission': 'users_read'

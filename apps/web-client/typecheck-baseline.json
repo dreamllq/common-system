@@ -113,7 +113,7 @@
   "src/views/components/sys/roles/edit-dialog.vue": 7,
   "src/views/components/sys/roles/table.vue": 4,
   "src/views/components/sys/users/add-dialog.vue": 3,
-  "src/views/components/sys/users/edit-dialog.vue": 9,
+  "src/views/components/sys/users/edit-dialog.vue": 8,
   "src/views/components/sys/users/form.vue": 1,
   "src/views/components/sys/users/table.vue": 5,
   "src/views/components/weixin/management-center/add-dialog.vue": 3,

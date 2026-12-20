@@ -12,6 +12,18 @@
             <el-table-column
               prop='nickName'
               label='昵称' />
+            <el-table-column label='类型'>
+              <template #default='{row}'>
+                <el-tag :type='row.kind === "staff" ? "primary" : "success"'>
+                  {{ row.kind === 'staff' ? '员工' : '客户' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label='部门'>
+              <template #default='{row}'>
+                {{ row.dept?.name || '-' }}
+              </template>
+            </el-table-column>
             <el-table-column
               prop='username'
               label='用户名' />
@@ -29,6 +41,13 @@
                   type='primary'
                   @click='onEdit(row)'>
                   编辑
+                </el-button>
+                <el-button
+                  v-if='row.isSuper === false'
+                  link
+                  type='warning'
+                  @click='onResetPassword(row)'>
+                  重置密码
                 </el-button>
                 <el-button
                   v-if='row.isSuper === false'
@@ -54,6 +73,7 @@ import { ref, onMounted } from 'vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import BizEditDialog from './edit-dialog.vue';
 import { UsersService } from '@/services/api';
+import { meetsPasswordPolicy } from '@/services/password-policy';
 
 let filterData = {};
 
@@ -80,6 +100,19 @@ const bizEdit = ref();
 const onEdit = async ({ id }) => {
   await bizEdit.value.edit({ id });
   refresh();
+};
+
+const onResetPassword = async ({ id, username }: { id: string; username?: string }) => {
+  const { value } = await ElMessageBox.prompt(
+    `重置后「${username || '该用户'}」已登录的会话会全部失效，下次登录须先修改密码。请输入新密码：`,
+    '重置密码',
+    {
+      inputType: 'password',
+      inputValidator: text => meetsPasswordPolicy(text ?? '') || '至少 8 位，且包含大写字母、小写字母、数字、符号中的 3 类'
+    }
+  );
+  await UsersService.resetPassword({ path: { id }, body: { password: value } });
+  ElMessage.success('密码已重置，该用户下次登录须先修改密码');
 };
 
 const onDelete = async ({ id }) => {

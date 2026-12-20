@@ -34,6 +34,7 @@ export default defineConfig({
         'src/sms/sms.service.ts': { lines: 90 },
         'src/roles/roles.service.ts': { lines: 90 },
         'src/resources/resources.service.ts': { lines: 90 },
+        'src/department/department.service.ts': { lines: 90 },
         'src/setting/setting.service.ts': { lines: 90 },
         'src/custom-cache/*.service.ts': { lines: 90 },
         'src/weixin-platform/weixin-platform-user/*.service.ts': { lines: 90 },

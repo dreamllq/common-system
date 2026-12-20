@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'crypto';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
-import { DataSource, IsNull, Repository } from 'typeorm';
+import { DataSource, IsNull, Not, Repository } from 'typeorm';
 import type { CookieOptions, Request, Response } from 'express';
 import Redis from 'ioredis';
 import { User } from 'src/users/user.entity';
@@ -17,6 +17,7 @@ export interface RequestUser {
   id: string;
   sessionId: string;
   authMode: AuthMode;
+  mustChangePassword?: boolean;
 }
 
 export interface IssuedTokens {
@@ -46,10 +47,6 @@ const LOCK_ATTEMPTS = 10;
 const LOCK_WAIT_MS = 150;
 const USER_AGENT_LENGTH = 500;
 
-export function isStaffAccount(user: Pick<User, 'isSuper' | 'username'> & { roles?: unknown[] }): boolean {
-  return user.isSuper === true || !!user.username || (user.roles?.length ?? 0) > 0;
-}
-
 @Injectable()
 export class AuthSessionService {
   constructor(
@@ -68,7 +65,8 @@ export class AuthSessionService {
     if (!(await this.assertAccountActive(userId, req))) {
       throw this.authError(AUTH_ERROR_CODES.accountDisabled);
     }
-    const kind = await this.accountKind(userId);
+    const flags = await this.accountFlags(userId);
+    const kind = flags.kind;
     const ttl = this.policy.accessTokenTtl[mode];
     const idleSeconds = Math.max(this.policy.idle[kind], ttl);
     const now = Date.now();
@@ -83,7 +81,8 @@ export class AuthSessionService {
       previousRefreshTokenHash: null,
       previousValidUntil: 0,
       idleExpiresAt: now + idleSeconds * 1000,
-      absoluteExpiresAt: now + Math.max(this.policy.absolute[kind], idleSeconds) * 1000
+      absoluteExpiresAt: now + Math.max(this.policy.absolute[kind], idleSeconds) * 1000,
+      mustChangePassword: flags.mustChangePassword
     };
     await this.store.save(session);
     try {
@@ -95,6 +94,7 @@ export class AuthSessionService {
         refreshTokenHash: session.refreshTokenHash,
         ip: clientAddress(req),
         userAgent: this.userAgent(req),
+        mustChangePassword: flags.mustChangePassword,
         lastRefreshedAt: new Date(now),
         idleExpiresAt: new Date(session.idleExpiresAt),
         absoluteExpiresAt: new Date(session.absoluteExpiresAt),
@@ -148,7 +148,12 @@ export class AuthSessionService {
       await this.revokeStored(session, 'expired');
       throw this.authError(AUTH_ERROR_CODES.tokenInvalid);
     }
-    return { id: payload.sub, sessionId: payload.sid, authMode: payload.am ?? 'bearer' };
+    return {
+      id: payload.sub,
+      sessionId: payload.sid,
+      authMode: payload.am ?? 'bearer',
+      mustChangePassword: session.mustChangePassword === true
+    };
   }
 
   async refresh(context: SessionContext & { refreshToken?: string }): Promise<IssuedTokens> {
@@ -251,15 +256,21 @@ export class AuthSessionService {
     await this.repository.update({ id: sessionId, revokedAt: IsNull() }, { revokedAt: new Date(), revokeReason: reason });
   }
 
-  async revokeAll(userId: string, reason: string, request?: Request): Promise<number> {
+  async revokeAll(userId: string, reason: string, request?: Request, exceptSessionId?: string): Promise<number> {
     const sessionIds = await this.store.list(userId);
     let revoked = 0;
     for (const sessionId of sessionIds) {
+      if (sessionId === exceptSessionId) {
+        continue;
+      }
       if (await this.store.markRevoked(sessionId, userId, reason)) {
         revoked += 1;
       }
     }
-    await this.repository.update({ userId, revokedAt: IsNull() }, { revokedAt: new Date(), revokeReason: reason });
+    await this.repository.update(
+      exceptSessionId ? { userId, revokedAt: IsNull(), id: Not(exceptSessionId) } : { userId, revokedAt: IsNull() },
+      { revokedAt: new Date(), revokeReason: reason }
+    );
     await this.audit.record(request, {
       action: AuditActions.sessionRevoked,
       result: reason === 'disabled' ? 'denied' : 'success',
@@ -294,12 +305,22 @@ export class AuthSessionService {
     await this.redis.del(this.accountStatusKey(userId));
   }
 
-  async accountKind(userId: string): Promise<AccountKind> {
+  async passwordChanged(userId: string, currentSessionId: string): Promise<void> {
+    const session = await this.store.get(currentSessionId);
+    if (session && !session.revoked) {
+      session.mustChangePassword = false;
+      await this.store.save(session);
+    }
+    await this.repository.update({ id: currentSessionId }, { mustChangePassword: false });
+    await this.revokeAll(userId, 'password_changed', undefined, currentSessionId);
+  }
+
+  async accountFlags(userId: string): Promise<{ kind: AccountKind; mustChangePassword: boolean }> {
     const user = await this.dataSource.getRepository(User).findOne({
       where: { id: userId },
-      relations: { roles: true }
+      select: { kind: true, mustChangePassword: true }
     });
-    return user && isStaffAccount(user) ? 'staff' : 'customer';
+    return { kind: user?.kind === 'staff' ? 'staff' : 'customer', mustChangePassword: user?.mustChangePassword === true };
   }
 
   authError(code: number, message: string = AUTH_ERROR_MESSAGES[code]): HttpException {

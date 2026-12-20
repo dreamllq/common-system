@@ -26,6 +26,9 @@ export class IamSession {
   @Column({ type: 'varchar', length: 500, nullable: true })
     userAgent: string | null;
 
+  @Column({ default: false })
+    mustChangePassword: boolean;
+
   @CreateDateColumn({ type: 'datetime' })
     createDate: Date;
 

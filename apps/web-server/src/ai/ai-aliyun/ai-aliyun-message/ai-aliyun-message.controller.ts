@@ -10,7 +10,6 @@ import { TransformInterceptor } from 'src/interceptors/transform.interceptor';
 import { AuthenticatedOnly } from 'src/common/decorators/authenticated-only.decorator';
 
 @AuthenticatedOnly()
-@AuthenticatedOnly()
 @ApiTags('ai-aliyun-message')
 @UseInterceptors(new TransformInterceptor())
 @Controller('ai/aliyun/message')
