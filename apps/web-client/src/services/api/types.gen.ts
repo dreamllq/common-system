@@ -1599,6 +1599,95 @@ export type ChatContactsGetResponse = {
     data: Array<ChatContacts>;
 };
 
+export type IamAuditEvent = {
+    id: string;
+    /**
+     * 账号 id，匿名请求为空
+     */
+    userId?: string;
+    /**
+     * 会话 id
+     */
+    sessionId?: string;
+    /**
+     * 事件类型，如 login.success
+     */
+    action: string;
+    result: 'success' | 'failure' | 'denied';
+    /**
+     * 原因
+     */
+    reason?: string;
+    /**
+     * 对象，如权限键或请求
+     */
+    target?: string;
+    ip?: string;
+    userAgent?: string;
+    details?: {
+        [key: string]: unknown;
+    };
+    createDate: string;
+};
+
+export type AuditSecurityList = {
+    list: Array<IamAuditEvent>;
+    count: number;
+};
+
+export type AuditSecurityPaginateResponse = {
+    code: number;
+    data: AuditSecurityList;
+};
+
+export type AuditAction = {
+    action: string;
+    label: string;
+};
+
+export type AuditActionCatalogResponse = {
+    code: number;
+    data: Array<AuditAction>;
+};
+
+export type AuditLog = {
+    id: string;
+    /**
+     * 操作人id
+     */
+    userId: string;
+    /**
+     * HTTP方法
+     */
+    method: string;
+    /**
+     * 请求路径
+     */
+    path: string;
+    /**
+     * 来源IP
+     */
+    ip: string;
+    /**
+     * User-Agent
+     */
+    userAgent: string;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+};
+
+export type AuditRequestList = {
+    list: Array<AuditLog>;
+    count: number;
+};
+
+export type AuditRequestPaginateResponse = {
+    code: number;
+    data: AuditRequestList;
+};
+
 export type CreateAiBaiduAccountDto = {
     /**
      * 名称
@@ -5396,6 +5485,103 @@ export type UpdateStatusResponses = {
 };
 
 export type UpdateStatusResponse = UpdateStatusResponses[keyof UpdateStatusResponses];
+
+export type SecurityEventsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * 页码，从 1 开始
+         */
+        pageNo?: number;
+        /**
+         * 每页条数
+         */
+        pageSize?: number;
+        /**
+         * 账号 id
+         */
+        userId?: string;
+        /**
+         * 起始时间（含）
+         */
+        from?: string;
+        /**
+         * 结束时间（含）
+         */
+        to?: string;
+        /**
+         * 事件类型，如 login.success
+         */
+        action?: string;
+        /**
+         * 结果：success、failure、denied
+         */
+        result?: string;
+    };
+    url: '/api/audit/security';
+};
+
+export type SecurityEventsResponses = {
+    200: AuditSecurityPaginateResponse;
+};
+
+export type SecurityEventsResponse = SecurityEventsResponses[keyof SecurityEventsResponses];
+
+export type SecurityActionCatalogData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/audit/security/catalog';
+};
+
+export type SecurityActionCatalogResponses = {
+    200: AuditActionCatalogResponse;
+};
+
+export type SecurityActionCatalogResponse = SecurityActionCatalogResponses[keyof SecurityActionCatalogResponses];
+
+export type RequestLogsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * 页码，从 1 开始
+         */
+        pageNo?: number;
+        /**
+         * 每页条数
+         */
+        pageSize?: number;
+        /**
+         * 账号 id
+         */
+        userId?: string;
+        /**
+         * 起始时间（含）
+         */
+        from?: string;
+        /**
+         * 结束时间（含）
+         */
+        to?: string;
+        /**
+         * HTTP 方法
+         */
+        method?: string;
+        /**
+         * 路径（部分匹配）
+         */
+        path?: string;
+    };
+    url: '/api/audit/requests';
+};
+
+export type RequestLogsResponses = {
+    200: AuditRequestPaginateResponse;
+};
+
+export type RequestLogsResponse = RequestLogsResponses[keyof RequestLogsResponses];
 
 export type GetAll15Data = {
     body?: never;

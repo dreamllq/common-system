@@ -15,6 +15,8 @@ import { Address } from 'src/address/address.entity';
 import { hashPassword } from 'src/common/password-hash';
 import { AuthSessionService } from 'src/iam/session/auth-session.service';
 import { PasswordPolicyService } from 'src/iam/password/password-policy.service';
+import { AuditActions, SecurityAuditService } from 'src/iam/audit/security-audit.service';
+import type { AuthenticatedRequest } from 'src/iam/guards/request-guards';
 
 @Injectable()
 export class UsersService {
@@ -23,6 +25,7 @@ export class UsersService {
     private usersRepository: Repository<User>,
     private readonly authSessionService: AuthSessionService,
     private readonly passwordPolicyService: PasswordPolicyService,
+    private readonly audit: SecurityAuditService,
     @InjectRepository(Password)
     private passwordRepository: Repository<Password>,
     private readonly rolesService: RolesService,
@@ -116,7 +119,7 @@ export class UsersService {
     return saved;
   }
 
-  async update(id, userOption) {
+  async update(id, userOption, request?: AuthenticatedRequest) {
     const user = await this.usersRepository.findOne({
       where: { id },
       relations: { roles: true }
@@ -142,6 +145,12 @@ export class UsersService {
     await this.authSessionService.invalidateAccountStatus(user.id);
     if (disabling) {
       await this.authSessionService.revokeAll(user.id, 'disabled');
+      await this.audit.record(request, {
+        action: AuditActions.accountDisabled,
+        result: 'success',
+        userId: user.id,
+        details: { operator: request?.user?.id ?? null }
+      });
     }
     return saved;
   }
@@ -219,7 +228,7 @@ export class UsersService {
     return this.usersRepository.save(user);
   }
 
-  async bindUsername(id, username, password) {
+  async bindUsername(id, username, password, request?: AuthenticatedRequest) {
     const user = await this.usersRepository.findOneBy({ id });
     if (!user) {
       throw new HttpException({ message: '用户不存在' }, HttpStatus.BAD_REQUEST);
@@ -234,6 +243,7 @@ export class UsersService {
     const saved = await this.usersRepository.save(user);
     delete saved.password;
     await this.passwordPolicyService.record(id, pw.password);
+    await this.audit.record(request, { action: AuditActions.passwordChanged, result: 'success', userId: id });
     return saved;
   }
 }

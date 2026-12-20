@@ -28,6 +28,7 @@ describe('UsersService', () => {
   let passwordRepository: { save: Mock; delete: Mock; update: Mock };
   let authSessionService: { revokeAll: Mock; invalidateAccountStatus: Mock };
   let passwordPolicyService: { validate: Mock; assertNotReused: Mock; record: Mock; forget: Mock };
+  let audit: { record: Mock };
   let rolesService: { findByIds: Mock };
   let weixinPlatformUserService: { remove: Mock; getByAppidAndCode: Mock; bindUser: Mock };
   let smsService: { checkValidCode: Mock };
@@ -55,6 +56,7 @@ describe('UsersService', () => {
     rolesService = { findByIds: vi.fn() };
     authSessionService = { revokeAll: vi.fn().mockResolvedValue(1), invalidateAccountStatus: vi.fn() };
     passwordPolicyService = { validate: vi.fn(), assertNotReused: vi.fn(), record: vi.fn(), forget: vi.fn() };
+    audit = { record: vi.fn(async () => undefined) };
     weixinPlatformUserService = { remove: vi.fn(), getByAppidAndCode: vi.fn(), bindUser: vi.fn() };
     smsService = { checkValidCode: vi.fn() };
     weixinMiniProgramService = { getPhoneNumber: vi.fn() };
@@ -76,6 +78,7 @@ describe('UsersService', () => {
       usersRepository as any,
       authSessionService as any,
       passwordPolicyService as any,
+      audit as any,
       passwordRepository as any,
       rolesService as any,
       weixinPlatformUserService as any,
@@ -196,6 +199,7 @@ describe('UsersService', () => {
       expect(manager.getRepository('password').delete).toHaveBeenCalledWith('p1');
       expect(authSessionService.revokeAll).toHaveBeenCalledWith('u1', 'account_removed');
       expect(authSessionService.invalidateAccountStatus).toHaveBeenCalledWith('u1');
+      expect(passwordPolicyService.forget).toHaveBeenCalledWith('u1');
     });
 
     it('does not touch sessions when the account could not be removed', async () => {
@@ -330,6 +334,7 @@ describe('UsersService', () => {
       expect(passwordPolicyService.validate).toHaveBeenCalledWith('Str0ng!pass', { username: 'bob', mobile: '13800000000' });
       expect(passwordPolicyService.assertNotReused).toHaveBeenCalledWith('u1', 'Str0ng!pass');
       expect(passwordPolicyService.record).toHaveBeenCalledWith('u1', 'hashed(Str0ng!pass)');
+      expect(audit.record).toHaveBeenCalledWith(undefined, { action: 'password.changed', result: 'success', userId: 'u1' });
     });
 
     it('does not touch the password when the policy rejects it', async () => {
@@ -357,6 +362,7 @@ describe('UsersService', () => {
       expect(usersRepository.save.mock.calls[0][0]).toMatchObject({ isActive: false });
       expect(authSessionService.invalidateAccountStatus).toHaveBeenCalledWith('u1');
       expect(authSessionService.revokeAll).toHaveBeenCalledWith('u1', 'disabled');
+      expect(audit.record).toHaveBeenCalledWith(undefined, expect.objectContaining({ action: 'account.disabled', result: 'success', userId: 'u1' }));
     });
 
     it('refuses to disable a super administrator', async () => {

@@ -4,7 +4,7 @@ import { SecurityAuditService, AuditActions } from '../audit/security-audit.serv
 import { CSRF_COOKIE, CSRF_HEADER, requestCookie, safeEqual } from '../http';
 import { AUTH_ERROR_CODES, AuthSessionService, type RequestUser } from '../session/auth-session.service';
 
-export type AuthenticatedRequest = Request & { user?: RequestUser };
+export type AuthenticatedRequest = Omit<Request, 'user'> & { user?: RequestUser };
 
 export const CSRF_ERROR_CODE = 11013;
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];

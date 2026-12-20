@@ -4347,6 +4347,210 @@ export const ChatContactsGetResponseSchema = {
     ]
 } as const;
 
+export const IamAuditEventSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        userId: {
+            type: 'string',
+            description: '账号 id，匿名请求为空'
+        },
+        sessionId: {
+            type: 'string',
+            description: '会话 id'
+        },
+        action: {
+            type: 'string',
+            description: '事件类型，如 login.success'
+        },
+        result: {
+            type: 'string',
+            enum: [
+                'success',
+                'failure',
+                'denied'
+            ]
+        },
+        reason: {
+            type: 'string',
+            description: '原因'
+        },
+        target: {
+            type: 'string',
+            description: '对象，如权限键或请求'
+        },
+        ip: {
+            type: 'string'
+        },
+        userAgent: {
+            type: 'string'
+        },
+        details: {
+            type: 'object'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string'
+        }
+    },
+    required: [
+        'id',
+        'action',
+        'result',
+        'createDate'
+    ]
+} as const;
+
+export const AuditSecurityListSchema = {
+    type: 'object',
+    properties: {
+        list: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/IamAuditEvent'
+            }
+        },
+        count: {
+            type: 'number'
+        }
+    },
+    required: [
+        'list',
+        'count'
+    ]
+} as const;
+
+export const AuditSecurityPaginateResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/AuditSecurityList'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const AuditActionSchema = {
+    type: 'object',
+    properties: {
+        action: {
+            type: 'string'
+        },
+        label: {
+            type: 'string'
+        }
+    },
+    required: [
+        'action',
+        'label'
+    ]
+} as const;
+
+export const AuditActionCatalogResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/AuditAction'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const AuditLogSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        userId: {
+            type: 'string',
+            description: '操作人id'
+        },
+        method: {
+            type: 'string',
+            description: 'HTTP方法'
+        },
+        path: {
+            type: 'string',
+            description: '请求路径'
+        },
+        ip: {
+            type: 'string',
+            description: '来源IP'
+        },
+        userAgent: {
+            type: 'string',
+            description: 'User-Agent'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        }
+    },
+    required: [
+        'id',
+        'userId',
+        'method',
+        'path',
+        'ip',
+        'userAgent',
+        'createDate'
+    ]
+} as const;
+
+export const AuditRequestListSchema = {
+    type: 'object',
+    properties: {
+        list: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/AuditLog'
+            }
+        },
+        count: {
+            type: 'number'
+        }
+    },
+    required: [
+        'list',
+        'count'
+    ]
+} as const;
+
+export const AuditRequestPaginateResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/AuditRequestList'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
 export const CreateAiBaiduAccountDtoSchema = {
     type: 'object',
     properties: {

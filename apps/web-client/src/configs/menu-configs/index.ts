@@ -28,6 +28,11 @@ const menuList: MenuItemConfig[] = [
         'permission': 'resources_read'
       },
       {
+        'key': 'sys-audit',
+        'label': '安全审计',
+        'permission': 'audit_read'
+      },
+      {
         'key': 'sys-setting',
         'label': '系统设置'
       }

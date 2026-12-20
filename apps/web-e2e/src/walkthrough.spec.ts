@@ -8,6 +8,7 @@ const menuPages = [
   '/sys/roles',
   '/sys/resources',
   '/sys/setting',
+  '/sys/audit',
   '/fs',
   '/bi',
   '/bi/data',
