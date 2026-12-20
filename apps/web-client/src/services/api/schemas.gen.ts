@@ -995,6 +995,327 @@ export const WeixinPlatformUserPaginateResponseSchema = {
     ]
 } as const;
 
+export const WeixinPayCreateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string'
+        },
+        mchid: {
+            type: 'string'
+        },
+        partnerKey: {
+            type: 'string',
+            description: 'API v2 密钥，已不再使用'
+        },
+        pfx: {
+            type: 'string',
+            description: 'API v2 商户证书，已不再使用'
+        },
+        notifyUrl: {
+            type: 'string'
+        },
+        spbillCreateIp: {
+            type: 'string',
+            description: 'API v2 终端 IP，已不再使用'
+        },
+        apiV3Key: {
+            type: 'string',
+            description: 'APIv3 密钥，32 个字符'
+        },
+        serialNo: {
+            type: 'string',
+            description: '商户 API 证书序列号'
+        },
+        privateKey: {
+            type: 'string',
+            description: '商户 API 私钥 apiclient_key.pem 的文件 id'
+        },
+        platformSerial: {
+            type: 'string',
+            description: '微信支付公钥 ID 或平台证书序列号'
+        },
+        platformPublicKey: {
+            type: 'string',
+            description: '微信支付公钥或平台证书公钥 pem 文件的文件 id'
+        }
+    },
+    required: [
+        'name',
+        'mchid',
+        'notifyUrl',
+        'apiV3Key',
+        'serialNo',
+        'privateKey',
+        'platformSerial',
+        'platformPublicKey'
+    ]
+} as const;
+
+export const WeixinPayUpdateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string'
+        },
+        mchid: {
+            type: 'string'
+        },
+        partnerKey: {
+            type: 'string',
+            description: 'API v2 密钥，已不再使用'
+        },
+        pfx: {
+            type: 'string',
+            description: 'API v2 商户证书，已不再使用'
+        },
+        notifyUrl: {
+            type: 'string'
+        },
+        spbillCreateIp: {
+            type: 'string',
+            description: 'API v2 终端 IP，已不再使用'
+        },
+        apiV3Key: {
+            type: 'string',
+            description: 'APIv3 密钥，32 个字符'
+        },
+        serialNo: {
+            type: 'string',
+            description: '商户 API 证书序列号'
+        },
+        privateKey: {
+            type: 'string',
+            description: '商户 API 私钥 apiclient_key.pem 的文件 id'
+        },
+        platformSerial: {
+            type: 'string',
+            description: '微信支付公钥 ID 或平台证书序列号'
+        },
+        platformPublicKey: {
+            type: 'string',
+            description: '微信支付公钥或平台证书公钥 pem 文件的文件 id'
+        }
+    },
+    required: [
+        'name',
+        'mchid',
+        'notifyUrl',
+        'apiV3Key',
+        'serialNo',
+        'privateKey',
+        'platformSerial',
+        'platformPublicKey'
+    ]
+} as const;
+
+export const WeixinPaySchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        name: {
+            type: 'string'
+        },
+        mchid: {
+            type: 'string'
+        },
+        partnerKey: {
+            type: 'string',
+            description: 'API v2 密钥，已不再使用'
+        },
+        pfx: {
+            type: 'string',
+            description: 'API v2 商户证书，已不再使用'
+        },
+        notifyUrl: {
+            type: 'string'
+        },
+        spbillCreateIp: {
+            type: 'string',
+            description: 'API v2 终端 IP，已不再使用'
+        },
+        apiV3Key: {
+            type: 'string',
+            description: 'APIv3 密钥，32 个字符'
+        },
+        serialNo: {
+            type: 'string',
+            description: '商户 API 证书序列号'
+        },
+        privateKey: {
+            type: 'string',
+            description: '商户 API 私钥 apiclient_key.pem 的文件 id'
+        },
+        platformSerial: {
+            type: 'string',
+            description: '微信支付公钥 ID 或平台证书序列号'
+        },
+        platformPublicKey: {
+            type: 'string',
+            description: '微信支付公钥或平台证书公钥 pem 文件的文件 id'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'name',
+        'mchid',
+        'notifyUrl',
+        'apiV3Key',
+        'serialNo',
+        'privateKey',
+        'platformSerial',
+        'platformPublicKey',
+        'createDate',
+        'updateDate'
+    ]
+} as const;
+
+export const WeixinPayPaginatePageInfoSchema = {
+    type: 'object',
+    properties: {
+        list: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/WeixinPay'
+            }
+        },
+        count: {
+            type: 'number'
+        }
+    },
+    required: [
+        'list',
+        'count'
+    ]
+} as const;
+
+export const WeixinPayPaginateResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        message: {
+            type: 'string'
+        },
+        data: {
+            $ref: '#/components/schemas/WeixinPayPaginatePageInfo'
+        }
+    },
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
+} as const;
+
+export const WeixinPayGetResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        message: {
+            type: 'string'
+        },
+        data: {
+            $ref: '#/components/schemas/WeixinPay'
+        }
+    },
+    required: [
+        'code',
+        'message',
+        'data'
+    ]
+} as const;
+
+export const WeixinOfficialAccountConfigSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        token: {
+            type: 'string'
+        },
+        encodingAesKey: {
+            type: 'string'
+        },
+        checkSignature: {
+            type: 'boolean'
+        },
+        weixin: {
+            $ref: '#/components/schemas/Weixin'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'token',
+        'encodingAesKey',
+        'checkSignature',
+        'createDate',
+        'updateDate'
+    ]
+} as const;
+
+export const WeixinOfficialAccountConfigGetByWeixinSuccessResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/WeixinOfficialAccountConfig'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const WeixinOfficialAccountConfigUpdateDtoSchema = {
+    type: 'object',
+    properties: {
+        token: {
+            type: 'string'
+        },
+        encodingAesKey: {
+            type: 'string'
+        },
+        checkSignature: {
+            type: 'boolean'
+        }
+    },
+    required: [
+        'token',
+        'encodingAesKey',
+        'checkSignature'
+    ]
+} as const;
+
 export const WeixinGetAllResponseSchema = {
     type: 'object',
     properties: {
@@ -1102,251 +1423,6 @@ export const WeixinUpdateDtoSchema = {
     required: [
         'appSecret',
         'appType'
-    ]
-} as const;
-
-export const WeixinOfficialAccountConfigSchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string'
-        },
-        token: {
-            type: 'string'
-        },
-        encodingAesKey: {
-            type: 'string'
-        },
-        checkSignature: {
-            type: 'boolean'
-        },
-        weixin: {
-            $ref: '#/components/schemas/Weixin'
-        },
-        createDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '创建时间'
-        },
-        updateDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '更新时间'
-        }
-    },
-    required: [
-        'id',
-        'token',
-        'encodingAesKey',
-        'checkSignature',
-        'createDate',
-        'updateDate'
-    ]
-} as const;
-
-export const WeixinOfficialAccountConfigGetByWeixinSuccessResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        data: {
-            $ref: '#/components/schemas/WeixinOfficialAccountConfig'
-        }
-    },
-    required: [
-        'code',
-        'data'
-    ]
-} as const;
-
-export const WeixinOfficialAccountConfigUpdateDtoSchema = {
-    type: 'object',
-    properties: {
-        token: {
-            type: 'string'
-        },
-        encodingAesKey: {
-            type: 'string'
-        },
-        checkSignature: {
-            type: 'boolean'
-        }
-    },
-    required: [
-        'token',
-        'encodingAesKey',
-        'checkSignature'
-    ]
-} as const;
-
-export const WeixinPayCreateDtoSchema = {
-    type: 'object',
-    properties: {
-        name: {
-            type: 'string'
-        },
-        mchid: {
-            type: 'string'
-        },
-        partnerKey: {
-            type: 'string'
-        },
-        pfx: {
-            type: 'string'
-        },
-        notifyUrl: {
-            type: 'string'
-        },
-        spbillCreateIp: {
-            type: 'string'
-        }
-    },
-    required: [
-        'name',
-        'mchid',
-        'partnerKey',
-        'pfx',
-        'notifyUrl',
-        'spbillCreateIp'
-    ]
-} as const;
-
-export const WeixinPayUpdateDtoSchema = {
-    type: 'object',
-    properties: {
-        name: {
-            type: 'string'
-        },
-        mchid: {
-            type: 'string'
-        },
-        partnerKey: {
-            type: 'string'
-        },
-        pfx: {
-            type: 'string'
-        },
-        notifyUrl: {
-            type: 'string'
-        },
-        spbillCreateIp: {
-            type: 'string'
-        }
-    },
-    required: [
-        'name',
-        'mchid',
-        'partnerKey',
-        'notifyUrl',
-        'spbillCreateIp'
-    ]
-} as const;
-
-export const WeixinPaySchema = {
-    type: 'object',
-    properties: {
-        id: {
-            type: 'string'
-        },
-        name: {
-            type: 'string'
-        },
-        mchid: {
-            type: 'string'
-        },
-        partnerKey: {
-            type: 'string'
-        },
-        pfx: {
-            type: 'string'
-        },
-        notifyUrl: {
-            type: 'string'
-        },
-        spbillCreateIp: {
-            type: 'string'
-        },
-        createDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '创建时间'
-        },
-        updateDate: {
-            format: 'date-time',
-            type: 'string',
-            description: '更新时间'
-        }
-    },
-    required: [
-        'id',
-        'name',
-        'mchid',
-        'partnerKey',
-        'pfx',
-        'notifyUrl',
-        'spbillCreateIp',
-        'createDate',
-        'updateDate'
-    ]
-} as const;
-
-export const WeixinPayPaginatePageInfoSchema = {
-    type: 'object',
-    properties: {
-        list: {
-            type: 'array',
-            items: {
-                $ref: '#/components/schemas/WeixinPay'
-            }
-        },
-        count: {
-            type: 'number'
-        }
-    },
-    required: [
-        'list',
-        'count'
-    ]
-} as const;
-
-export const WeixinPayPaginateResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        message: {
-            type: 'string'
-        },
-        data: {
-            $ref: '#/components/schemas/WeixinPayPaginatePageInfo'
-        }
-    },
-    required: [
-        'code',
-        'message',
-        'data'
-    ]
-} as const;
-
-export const WeixinPayGetResponseSchema = {
-    type: 'object',
-    properties: {
-        code: {
-            type: 'number'
-        },
-        message: {
-            type: 'string'
-        },
-        data: {
-            $ref: '#/components/schemas/WeixinPay'
-        }
-    },
-    required: [
-        'code',
-        'message',
-        'data'
     ]
 } as const;
 
@@ -1826,23 +1902,35 @@ export const SendTemplateDtoSchema = {
 export const WeixinPayCenterGetPayParamsDtoSchema = {
     type: 'object',
     properties: {
+        description: {
+            type: 'string',
+            description: '商品描述'
+        },
         out_trade_no: {
-            type: 'string'
+            type: 'string',
+            description: '商户内部订单号'
         },
-        body: {
-            type: 'string'
-        },
-        total_fee: {
-            type: 'number'
+        total: {
+            type: 'number',
+            description: '订单金额，单位为分'
         },
         openid: {
-            type: 'string'
+            type: 'string',
+            description: '付款用户的 openid'
+        },
+        notify_url: {
+            type: 'string',
+            description: '支付通知地址，缺省使用商户配置的通知地址'
+        },
+        attach: {
+            type: 'string',
+            description: '随通知原样返回的附加数据'
         }
     },
     required: [
+        'description',
         'out_trade_no',
-        'body',
-        'total_fee',
+        'total',
         'openid'
     ]
 } as const;
@@ -1850,28 +1938,32 @@ export const WeixinPayCenterGetPayParamsDtoSchema = {
 export const WeixinPayCenterGetPayParamsResultSchema = {
     type: 'object',
     properties: {
-        appid: {
+        appId: {
             type: 'string'
         },
-        time_stamp: {
+        timeStamp: {
             type: 'string'
         },
-        nonce_str: {
+        nonceStr: {
             type: 'string'
         },
         package: {
             type: 'string'
         },
-        sign_type: {
+        signType: {
+            type: 'string'
+        },
+        paySign: {
             type: 'string'
         }
     },
     required: [
-        'appid',
-        'time_stamp',
-        'nonce_str',
+        'appId',
+        'timeStamp',
+        'nonceStr',
         'package',
-        'sign_type'
+        'signType',
+        'paySign'
     ]
 } as const;
 

@@ -4,6 +4,15 @@ import { WeixinPay } from './weixin-pay.entity';
 import { Repository } from 'typeorm';
 import { IPaginationOptions } from 'src/types';
 
+export type WeixinPayData = Pick<
+  WeixinPay,
+  'name' | 'mchid' | 'notifyUrl' | 'partnerKey' | 'pfx' | 'spbillCreateIp' | 'apiV3Key' | 'serialNo' | 'privateKey' | 'platformSerial' | 'platformPublicKey'
+>;
+
+const V2_FIELDS = ['partnerKey', 'pfx', 'spbillCreateIp'] as const;
+const V3_FIELDS = ['apiV3Key', 'serialNo', 'privateKey', 'platformSerial', 'platformPublicKey'] as const;
+const WRITABLE_FIELDS = ['name', 'mchid', 'notifyUrl', ...V2_FIELDS, ...V3_FIELDS] as const;
+
 @Injectable()
 export class WeixinPayService {
   
@@ -12,30 +21,16 @@ export class WeixinPayService {
     private weixinPayRepository: Repository<WeixinPay>,
   ) {}
 
-  create(data:{name: string, mchid: string, partnerKey:string, pfx: string, notifyUrl: string, spbillCreateIp:string }) {
-    return this.weixinPayRepository.insert({
-      name: data.name,
-      mchid: data.mchid,
-      partnerKey: data.partnerKey,
-      pfx: data.pfx,
-      notifyUrl: data.notifyUrl,
-      spbillCreateIp: data.spbillCreateIp
-    });
+  create(data: WeixinPayData) {
+    return this.weixinPayRepository.insert(this.pickFields(data));
   }
 
   remove(id:string) {
     return this.weixinPayRepository.delete(id);
   }
 
-  update(id:string, data:{name: string, mchid: string, partnerKey:string, pfx?: string, notifyUrl: string, spbillCreateIp:string }) {
-    return this.weixinPayRepository.update(id, {
-      name: data.name,
-      mchid: data.mchid,
-      partnerKey: data.partnerKey,
-      pfx: data.pfx,
-      notifyUrl: data.notifyUrl,
-      spbillCreateIp: data.spbillCreateIp
-    });
+  update(id:string, data: Partial<WeixinPayData>) {
+    return this.weixinPayRepository.update(id, this.pickFields(data));
   }
 
   findOne(id:string) {
@@ -60,5 +55,15 @@ export class WeixinPayService {
       list,
       count 
     };
+  }
+
+  private pickFields(data: Partial<WeixinPayData>): Partial<WeixinPayData> {
+    const picked: Partial<WeixinPayData> = {};
+    for (const field of WRITABLE_FIELDS) {
+      if (data[field] !== undefined) {
+        picked[field] = data[field];
+      }
+    }
+    return picked;
   }
 }

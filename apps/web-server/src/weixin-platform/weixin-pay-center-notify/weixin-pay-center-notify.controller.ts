@@ -1,24 +1,30 @@
+import { Controller, HttpCode, Logger, Post, Req } from '@nestjs/common';
 import { Public } from 'src/common/decorators/public.decorator';
-import { Controller, Logger, Post, Req } from '@nestjs/common';
+import { WeixinPayNotifyRequest } from './weixin-pay-notify.middleware';
 
 @Public()
 @Controller('weixin-platform/pay-center/notify')
 export class WeixinPayCenterNotifyController {
   private readonly logger = new Logger('WeixinPayCenterNotifyController');
 
+  @HttpCode(200)
   @Post('commonPay/:appid/:mchid')
-  commonPay(@Req() req) {
-    this.logger.log(`[commonPay] weixin data: ${JSON.stringify(req.weixin)}`);
+  commonPay(@Req() req: WeixinPayNotifyRequest) {
+    this.logger.log(`[commonPay] ${req.params.appid} ${req.params.mchid} event: ${JSON.stringify(req.wechatPayNotification)}`);
+    return { code: 'SUCCESS', message: '成功' };
   }
 
+  @HttpCode(200)
   @Post('nativePay/:appid/:mchid')
-  nativePay(@Req() req) {
-    this.logger.log(`[nativePay] weixin data: ${JSON.stringify(req.weixin)}`);
-
+  nativePay(@Req() req: WeixinPayNotifyRequest) {
+    this.logger.log(`[nativePay] ${req.params.appid} ${req.params.mchid} event: ${JSON.stringify(req.wechatPayNotification)}`);
+    return { code: 'SUCCESS', message: '成功' };
   }
 
+  @HttpCode(200)
   @Post('refund/:appid/:mchid')
-  refund(@Req() req) {
-    this.logger.log(`[refund] weixin data: ${JSON.stringify(req.weixin)}`);
+  refund(@Req() req: WeixinPayNotifyRequest) {
+    this.logger.log(`[refund] ${req.params.appid} ${req.params.mchid} event: ${JSON.stringify(req.wechatPayNotification)}`);
+    return { code: 'SUCCESS', message: '成功' };
   }
 }

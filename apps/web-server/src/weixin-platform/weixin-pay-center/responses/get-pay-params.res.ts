@@ -1,16 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-class WeixinPayCenterGetPayParamsResult {
+export class WeixinPayCenterGetPayParamsResult {
   @ApiProperty()
-    appid: string;
+    appId: string;
   @ApiProperty()
-    time_stamp: string;
+    timeStamp: string;
   @ApiProperty()
-    nonce_str: string;
+    nonceStr: string;
   @ApiProperty()
     package: string;
   @ApiProperty()
-    sign_type: string;
+    signType: string;
+  @ApiProperty()
+    paySign: string;
 }
 
 export class WeixinPayCenterGetPayParamsResponse {

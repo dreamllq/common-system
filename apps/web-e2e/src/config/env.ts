@@ -15,6 +15,15 @@ export const wechatAccount = {
   encodingAesKey: Buffer.alloc(32, 1).toString('base64').slice(0, 43)
 };
 
+export const wechatPayMerchant = {
+  name: 'E2E 商户',
+  mchid: 'e2e-merchant-0001',
+  apiV3Key: 'e2e-only-apiv3-key-0123456789abc',
+  serialNo: 'E2E-MERCHANT-SERIAL',
+  platformSerial: 'PUB_KEY_ID_E2E',
+  notifyUrl: 'https://e2e.invalid/weixin-pay/notify'
+};
+
 export const serverEnv: Record<string, string> = {
   NODE_ENV: 'test',
   LWS_MYSQL_HOST: '127.0.0.1',

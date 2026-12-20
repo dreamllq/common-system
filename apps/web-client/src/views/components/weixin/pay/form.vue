@@ -7,20 +7,26 @@
     <el-form-item label='支付配置名称' prop='name'>
       <el-input v-model='form.name' placeholder='请输入支付配置名称' />
     </el-form-item>
-    <el-form-item label='mchid' prop='mchid'>
-      <el-input v-model='form.mchid' placeholder='请输入mchid' />
+    <el-form-item label='商户号 mchid' prop='mchid'>
+      <el-input v-model='form.mchid' placeholder='请输入微信支付商户号' />
     </el-form-item>
-    <el-form-item label='partnerKey' prop='partnerKey'>
-      <el-input v-model='form.partnerKey' placeholder='请输入partnerKey' />
+    <el-form-item label='APIv3 密钥' prop='apiV3Key'>
+      <el-input v-model='form.apiV3Key' placeholder='32 个字符的 APIv3 密钥' />
     </el-form-item>
-    <el-form-item label='pfx' prop='pfx'>
-      <single-upload-file v-model='form.pfx' />
+    <el-form-item label='商户 API 证书序列号' prop='serialNo'>
+      <el-input v-model='form.serialNo' placeholder='请输入商户 API 证书序列号' />
     </el-form-item>
-    <el-form-item label='notifyUrl' prop='notifyUrl'>
-      <el-input v-model='form.notifyUrl' placeholder='请输入notifyUrl' />
+    <el-form-item label='商户 API 私钥' prop='privateKey'>
+      <single-upload-file v-model='form.privateKey' />
     </el-form-item>
-    <el-form-item label='spbillCreateIp' prop='spbillCreateIp'>
-      <el-input v-model='form.spbillCreateIp' placeholder='请输入spbillCreateIp' />
+    <el-form-item label='微信支付公钥 ID' prop='platformSerial'>
+      <el-input v-model='form.platformSerial' placeholder='例如 PUB_KEY_ID_0114xxxx' />
+    </el-form-item>
+    <el-form-item label='微信支付公钥' prop='platformPublicKey'>
+      <single-upload-file v-model='form.platformPublicKey' />
+    </el-form-item>
+    <el-form-item label='支付通知地址' prop='notifyUrl'>
+      <el-input v-model='form.notifyUrl' placeholder='请输入支付通知地址' />
     </el-form-item>
   </el-form>
 </template>
@@ -49,10 +55,12 @@ const props = defineProps({
 const form = reactive({
   name: '',
   mchid: '',
-  partnerKey: '',
-  pfx: '',
-  notifyUrl: '',
-  spbillCreateIp: '' 
+  apiV3Key: '',
+  serialNo: '',
+  privateKey: '',
+  platformSerial: '',
+  platformPublicKey: '',
+  notifyUrl: ''
 });
 
 const rules = reactive<FormRules>({
@@ -61,16 +69,22 @@ const rules = reactive<FormRules>({
       required: true,
       message: '请输入支付配置名称' 
     }
+  ],
+  mchid: [
+    {
+      required: true,
+      message: '请输入商户号'
+    }
   ]
 });
 
 onBeforeMount(() => {
   form.name = props.defaultData?.name || '';
   form.mchid = props.defaultData?.mchid || '';
-  form.partnerKey = props.defaultData?.partnerKey || '';
-  form.pfx = props.defaultData?.pfx || '';
+  form.apiV3Key = props.defaultData?.apiV3Key || '';
+  form.serialNo = props.defaultData?.serialNo || '';
+  form.platformSerial = props.defaultData?.platformSerial || '';
   form.notifyUrl = props.defaultData?.notifyUrl || '';
-  form.spbillCreateIp = props.defaultData?.spbillCreateIp || '';
 });
 
 const formRef = ref<FormInstance>();

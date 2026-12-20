@@ -432,25 +432,25 @@ export class WeixinPlatformUserService {
     }
 }
 
-export class WeixinService {
+export class WeixinPayService {
     /**
-     * 获取所有微信应用数据
+     * 获取所有数据
      */
-    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll4Data, ThrowOnError>): RequestResult<GetAll4Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<GetAll4Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll4Data, ThrowOnError>): RequestResult<GetAll4Responses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<GetAll4Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/weixin',
+            url: '/api/weixin/pay',
             ...options
         });
     }
     
     /**
-     * 创建微信应用
+     * 创建支付配置
      */
     public static create<ThrowOnError extends boolean = false>(options: Options<Create4Data, ThrowOnError>): RequestResult<Create4Responses, unknown, ThrowOnError> {
         return (options.client ?? client).post<Create4Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/weixin',
+            url: '/api/weixin/pay',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -460,50 +460,50 @@ export class WeixinService {
     }
     
     /**
-     * 获取分页微信应用数据
-     */
-    public static paginate<ThrowOnError extends boolean = false>(options: Options<Paginate5Data, ThrowOnError>): RequestResult<Paginate5Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Paginate5Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/weixin/page',
-            ...options
-        });
-    }
-    
-    /**
-     * 删除微信应用
+     * 删除支付配置
      */
     public static remove<ThrowOnError extends boolean = false>(options: Options<Remove4Data, ThrowOnError>): RequestResult<Remove4Responses, unknown, ThrowOnError> {
         return (options.client ?? client).delete<Remove4Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/weixin/{id}',
+            url: '/api/weixin/pay/{id}',
             ...options
         });
     }
     
     /**
-     * 获取指定id微信应用数据
+     * id数据
      */
     public static get<ThrowOnError extends boolean = false>(options: Options<Get4Data, ThrowOnError>): RequestResult<Get4Responses, unknown, ThrowOnError> {
         return (options.client ?? client).get<Get4Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/weixin/{id}',
+            url: '/api/weixin/pay/{id}',
             ...options
         });
     }
     
     /**
-     * 更新指定id微信应用数据
+     * 更新支付配置
      */
     public static update<ThrowOnError extends boolean = false>(options: Options<Update4Data, ThrowOnError>): RequestResult<Update4Responses, unknown, ThrowOnError> {
         return (options.client ?? client).put<Update4Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/weixin/{id}',
+            url: '/api/weixin/pay/{id}',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
                 ...options.headers
             }
+        });
+    }
+    
+    /**
+     * 分页
+     */
+    public static paginate<ThrowOnError extends boolean = false>(options: Options<Paginate5Data, ThrowOnError>): RequestResult<Paginate5Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Paginate5Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/weixin/pay/page',
+            ...options
         });
     }
 }
@@ -536,25 +536,25 @@ export class WeixinOfficialAccountConfigService {
     }
 }
 
-export class WeixinPayService {
+export class WeixinService {
     /**
-     * 获取所有数据
+     * 获取所有微信应用数据
      */
-    public static getAll<ThrowOnError extends boolean = false>(options?: Options<GetAll5Data, ThrowOnError>): RequestResult<GetAll5Responses, unknown, ThrowOnError> {
-        return (options?.client ?? client).get<GetAll5Responses, unknown, ThrowOnError>({
+    public static getAll<ThrowOnError extends boolean = false>(options: Options<GetAll5Data, ThrowOnError>): RequestResult<GetAll5Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<GetAll5Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/weixin/pay',
+            url: '/api/weixin',
             ...options
         });
     }
     
     /**
-     * 创建支付配置
+     * 创建微信应用
      */
     public static create<ThrowOnError extends boolean = false>(options: Options<Create5Data, ThrowOnError>): RequestResult<Create5Responses, unknown, ThrowOnError> {
         return (options.client ?? client).post<Create5Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/weixin/pay',
+            url: '/api/weixin',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -564,50 +564,50 @@ export class WeixinPayService {
     }
     
     /**
-     * 删除支付配置
-     */
-    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove5Data, ThrowOnError>): RequestResult<Remove5Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).delete<Remove5Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/weixin/pay/{id}',
-            ...options
-        });
-    }
-    
-    /**
-     * id数据
-     */
-    public static get<ThrowOnError extends boolean = false>(options: Options<Get5Data, ThrowOnError>): RequestResult<Get5Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).get<Get5Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/weixin/pay/{id}',
-            ...options
-        });
-    }
-    
-    /**
-     * 更新支付配置
-     */
-    public static update<ThrowOnError extends boolean = false>(options: Options<Update6Data, ThrowOnError>): RequestResult<Update6Responses, unknown, ThrowOnError> {
-        return (options.client ?? client).put<Update6Responses, unknown, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/weixin/pay/{id}',
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                ...options.headers
-            }
-        });
-    }
-    
-    /**
-     * 分页
+     * 获取分页微信应用数据
      */
     public static paginate<ThrowOnError extends boolean = false>(options: Options<Paginate6Data, ThrowOnError>): RequestResult<Paginate6Responses, unknown, ThrowOnError> {
         return (options.client ?? client).get<Paginate6Responses, unknown, ThrowOnError>({
             responseType: 'json',
-            url: '/api/weixin/pay/page',
+            url: '/api/weixin/page',
             ...options
+        });
+    }
+    
+    /**
+     * 删除微信应用
+     */
+    public static remove<ThrowOnError extends boolean = false>(options: Options<Remove5Data, ThrowOnError>): RequestResult<Remove5Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).delete<Remove5Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/weixin/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * 获取指定id微信应用数据
+     */
+    public static get<ThrowOnError extends boolean = false>(options: Options<Get5Data, ThrowOnError>): RequestResult<Get5Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).get<Get5Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/weixin/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * 更新指定id微信应用数据
+     */
+    public static update<ThrowOnError extends boolean = false>(options: Options<Update6Data, ThrowOnError>): RequestResult<Update6Responses, unknown, ThrowOnError> {
+        return (options.client ?? client).put<Update6Responses, unknown, ThrowOnError>({
+            responseType: 'json',
+            url: '/api/weixin/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }
@@ -838,7 +838,7 @@ export class WeixinOfficialAccountService {
     }
     
     /**
-     * 获取微信JSSDK支付参数(自动下单, 兼容小程序)
+     * 获取微信 JSAPI / 小程序支付参数（API v3 下单）
      */
     public static getPayParams<ThrowOnError extends boolean = false>(options: Options<GetPayParamsData, ThrowOnError>): RequestResult<GetPayParamsResponses, unknown, ThrowOnError> {
         return (options.client ?? client).post<GetPayParamsResponses, unknown, ThrowOnError>({

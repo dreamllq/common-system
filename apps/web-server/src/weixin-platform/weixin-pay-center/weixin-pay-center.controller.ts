@@ -15,7 +15,7 @@ export class WeixinPayCenterController {
   ) {}
 
   @ApiOperation({
-    summary: '获取微信JSSDK支付参数(自动下单, 兼容小程序)',
+    summary: '获取微信 JSAPI / 小程序支付参数（API v3 下单）',
     operationId: 'getPayParams'
   })
   @ApiParam({ name: 'appid' })

@@ -77,7 +77,6 @@
     "reflect-metadata": "^0.1.13",
     "rxjs": "^7.8.1",
     "swagger-ui-express": "^4.6.2",
-    "tenpay": "^2.1.18",
     "typeorm": "^1.1.4",
     "uuid": "^9.0.0",
     "yauzl": "^3.4.0"

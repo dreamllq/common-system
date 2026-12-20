@@ -26,8 +26,10 @@ import { WeixinPayService } from '@/services/api';
 
 const dialogVisible = ref(false);
 const formRef = ref<InstanceType<typeof BizForm> | null>(null);
-let deferred = null;
+let deferred: Deferred | null = null;
 let success = false;
+
+const uploadedFileId = (value: unknown) => (value ? (value as { fileId?: string }).fileId : undefined);
 
 const onSubmit = async () => {
   const data = await formRef.value!.getData();
@@ -36,9 +38,11 @@ const onSubmit = async () => {
       mchid: data.mchid,
       name: data.name,
       notifyUrl: data.notifyUrl,
-      partnerKey: data.partnerKey,
-      pfx: data.pfx.fileId,
-      spbillCreateIp: data.spbillCreateIp
+      apiV3Key: data.apiV3Key,
+      serialNo: data.serialNo,
+      privateKey: uploadedFileId(data.privateKey),
+      platformSerial: data.platformSerial,
+      platformPublicKey: uploadedFileId(data.platformPublicKey)
     }
   });
   success = true;
@@ -47,7 +51,7 @@ const onSubmit = async () => {
 };
 
 const onClosed = () => {
-  success === true ? deferred.resolve() : deferred.reject();
+  success === true ? deferred!.resolve() : deferred!.reject();
   deferred = null;
 };
 

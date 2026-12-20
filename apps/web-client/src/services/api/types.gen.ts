@@ -424,6 +424,173 @@ export type WeixinPlatformUserPaginateResponse = {
     data: WeixinPlatformUserPaginatePage;
 };
 
+export type WeixinPayCreateDto = {
+    name: string;
+    mchid: string;
+    /**
+     * API v2 密钥，已不再使用
+     */
+    partnerKey?: string;
+    /**
+     * API v2 商户证书，已不再使用
+     */
+    pfx?: string;
+    notifyUrl: string;
+    /**
+     * API v2 终端 IP，已不再使用
+     */
+    spbillCreateIp?: string;
+    /**
+     * APIv3 密钥，32 个字符
+     */
+    apiV3Key: string;
+    /**
+     * 商户 API 证书序列号
+     */
+    serialNo: string;
+    /**
+     * 商户 API 私钥 apiclient_key.pem 的文件 id
+     */
+    privateKey: string;
+    /**
+     * 微信支付公钥 ID 或平台证书序列号
+     */
+    platformSerial: string;
+    /**
+     * 微信支付公钥或平台证书公钥 pem 文件的文件 id
+     */
+    platformPublicKey: string;
+};
+
+export type WeixinPayUpdateDto = {
+    name: string;
+    mchid: string;
+    /**
+     * API v2 密钥，已不再使用
+     */
+    partnerKey?: string;
+    /**
+     * API v2 商户证书，已不再使用
+     */
+    pfx?: string;
+    notifyUrl: string;
+    /**
+     * API v2 终端 IP，已不再使用
+     */
+    spbillCreateIp?: string;
+    /**
+     * APIv3 密钥，32 个字符
+     */
+    apiV3Key: string;
+    /**
+     * 商户 API 证书序列号
+     */
+    serialNo: string;
+    /**
+     * 商户 API 私钥 apiclient_key.pem 的文件 id
+     */
+    privateKey: string;
+    /**
+     * 微信支付公钥 ID 或平台证书序列号
+     */
+    platformSerial: string;
+    /**
+     * 微信支付公钥或平台证书公钥 pem 文件的文件 id
+     */
+    platformPublicKey: string;
+};
+
+export type WeixinPay = {
+    id: string;
+    name: string;
+    mchid: string;
+    /**
+     * API v2 密钥，已不再使用
+     */
+    partnerKey?: string;
+    /**
+     * API v2 商户证书，已不再使用
+     */
+    pfx?: string;
+    notifyUrl: string;
+    /**
+     * API v2 终端 IP，已不再使用
+     */
+    spbillCreateIp?: string;
+    /**
+     * APIv3 密钥，32 个字符
+     */
+    apiV3Key: string;
+    /**
+     * 商户 API 证书序列号
+     */
+    serialNo: string;
+    /**
+     * 商户 API 私钥 apiclient_key.pem 的文件 id
+     */
+    privateKey: string;
+    /**
+     * 微信支付公钥 ID 或平台证书序列号
+     */
+    platformSerial: string;
+    /**
+     * 微信支付公钥或平台证书公钥 pem 文件的文件 id
+     */
+    platformPublicKey: string;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate: string;
+};
+
+export type WeixinPayPaginatePageInfo = {
+    list: Array<WeixinPay>;
+    count: number;
+};
+
+export type WeixinPayPaginateResponse = {
+    code: number;
+    message: string;
+    data: WeixinPayPaginatePageInfo;
+};
+
+export type WeixinPayGetResponse = {
+    code: number;
+    message: string;
+    data: WeixinPay;
+};
+
+export type WeixinOfficialAccountConfig = {
+    id: string;
+    token: string;
+    encodingAesKey: string;
+    checkSignature: boolean;
+    weixin?: Weixin;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate: string;
+};
+
+export type WeixinOfficialAccountConfigGetByWeixinSuccessResponse = {
+    code: number;
+    data: WeixinOfficialAccountConfig;
+};
+
+export type WeixinOfficialAccountConfigUpdateDto = {
+    token: string;
+    encodingAesKey: string;
+    checkSignature: boolean;
+};
+
 export type WeixinGetAllResponse = {
     code: number;
     data: Array<Weixin>;
@@ -454,86 +621,6 @@ export type WeixinGetSuccessResponse = {
 export type WeixinUpdateDto = {
     appSecret: string;
     appType: string;
-};
-
-export type WeixinOfficialAccountConfig = {
-    id: string;
-    token: string;
-    encodingAesKey: string;
-    checkSignature: boolean;
-    weixin?: Weixin;
-    /**
-     * 创建时间
-     */
-    createDate: string;
-    /**
-     * 更新时间
-     */
-    updateDate: string;
-};
-
-export type WeixinOfficialAccountConfigGetByWeixinSuccessResponse = {
-    code: number;
-    data: WeixinOfficialAccountConfig;
-};
-
-export type WeixinOfficialAccountConfigUpdateDto = {
-    token: string;
-    encodingAesKey: string;
-    checkSignature: boolean;
-};
-
-export type WeixinPayCreateDto = {
-    name: string;
-    mchid: string;
-    partnerKey: string;
-    pfx: string;
-    notifyUrl: string;
-    spbillCreateIp: string;
-};
-
-export type WeixinPayUpdateDto = {
-    name: string;
-    mchid: string;
-    partnerKey: string;
-    pfx?: string;
-    notifyUrl: string;
-    spbillCreateIp: string;
-};
-
-export type WeixinPay = {
-    id: string;
-    name: string;
-    mchid: string;
-    partnerKey: string;
-    pfx: string;
-    notifyUrl: string;
-    spbillCreateIp: string;
-    /**
-     * 创建时间
-     */
-    createDate: string;
-    /**
-     * 更新时间
-     */
-    updateDate: string;
-};
-
-export type WeixinPayPaginatePageInfo = {
-    list: Array<WeixinPay>;
-    count: number;
-};
-
-export type WeixinPayPaginateResponse = {
-    code: number;
-    message: string;
-    data: WeixinPayPaginatePageInfo;
-};
-
-export type WeixinPayGetResponse = {
-    code: number;
-    message: string;
-    data: WeixinPay;
 };
 
 export type Watermark = {
@@ -713,18 +800,39 @@ export type SendTemplateDto = {
 };
 
 export type WeixinPayCenterGetPayParamsDto = {
+    /**
+     * 商品描述
+     */
+    description: string;
+    /**
+     * 商户内部订单号
+     */
     out_trade_no: string;
-    body: string;
-    total_fee: number;
+    /**
+     * 订单金额，单位为分
+     */
+    total: number;
+    /**
+     * 付款用户的 openid
+     */
     openid: string;
+    /**
+     * 支付通知地址，缺省使用商户配置的通知地址
+     */
+    notify_url?: string;
+    /**
+     * 随通知原样返回的附加数据
+     */
+    attach?: string;
 };
 
 export type WeixinPayCenterGetPayParamsResult = {
-    appid: string;
-    time_stamp: string;
-    nonce_str: string;
+    appId: string;
+    timeStamp: string;
+    nonceStr: string;
     package: string;
-    sign_type: string;
+    signType: string;
+    paySign: string;
 };
 
 export type WeixinPayCenterGetPayParamsResponse = {
@@ -3315,23 +3423,21 @@ export type Paginate4Response = Paginate4Responses[keyof Paginate4Responses];
 export type GetAll4Data = {
     body?: never;
     path?: never;
-    query: {
-        type: 'app' | 'mp' | 'web' | 'official_account';
-    };
-    url: '/api/weixin';
+    query?: never;
+    url: '/api/weixin/pay';
 };
 
 export type GetAll4Responses = {
-    200: WeixinGetAllResponse;
+    200: WeixinPayGetResponse;
 };
 
 export type GetAll4Response = GetAll4Responses[keyof GetAll4Responses];
 
 export type Create4Data = {
-    body: WeixinCreateDto;
+    body: WeixinPayCreateDto;
     path?: never;
     query?: never;
-    url: '/api/weixin';
+    url: '/api/weixin/pay';
 };
 
 export type Create4Responses = {
@@ -3340,33 +3446,13 @@ export type Create4Responses = {
 
 export type Create4Response = Create4Responses[keyof Create4Responses];
 
-export type Paginate5Data = {
-    body?: never;
-    path?: never;
-    query: {
-        pageNo: number;
-        pageSize: number;
-        /**
-         * 应用名称
-         */
-        name?: string;
-    };
-    url: '/api/weixin/page';
-};
-
-export type Paginate5Responses = {
-    200: WeixinPaginateSuccessResponse;
-};
-
-export type Paginate5Response = Paginate5Responses[keyof Paginate5Responses];
-
 export type Remove4Data = {
     body?: never;
     path: {
-        id: string;
+        id: unknown;
     };
     query?: never;
-    url: '/api/weixin/{id}';
+    url: '/api/weixin/pay/{id}';
 };
 
 export type Remove4Responses = {
@@ -3378,25 +3464,25 @@ export type Remove4Response = Remove4Responses[keyof Remove4Responses];
 export type Get4Data = {
     body?: never;
     path: {
-        id: string;
+        id: unknown;
     };
     query?: never;
-    url: '/api/weixin/{id}';
+    url: '/api/weixin/pay/{id}';
 };
 
 export type Get4Responses = {
-    200: WeixinGetSuccessResponse;
+    200: WeixinPayGetResponse;
 };
 
 export type Get4Response = Get4Responses[keyof Get4Responses];
 
 export type Update4Data = {
-    body: WeixinUpdateDto;
+    body: WeixinPayUpdateDto;
     path: {
-        id: string;
+        id: unknown;
     };
     query?: never;
-    url: '/api/weixin/{id}';
+    url: '/api/weixin/pay/{id}';
 };
 
 export type Update4Responses = {
@@ -3404,6 +3490,22 @@ export type Update4Responses = {
 };
 
 export type Update4Response = Update4Responses[keyof Update4Responses];
+
+export type Paginate5Data = {
+    body?: never;
+    path?: never;
+    query: {
+        pageNo: number;
+        pageSize: number;
+    };
+    url: '/api/weixin/pay/page';
+};
+
+export type Paginate5Responses = {
+    200: WeixinPayPaginateResponse;
+};
+
+export type Paginate5Response = Paginate5Responses[keyof Paginate5Responses];
 
 export type GetAndCreateByWeixinData = {
     body?: never;
@@ -3438,21 +3540,23 @@ export type Update5Response = Update5Responses[keyof Update5Responses];
 export type GetAll5Data = {
     body?: never;
     path?: never;
-    query?: never;
-    url: '/api/weixin/pay';
+    query: {
+        type: 'app' | 'mp' | 'web' | 'official_account';
+    };
+    url: '/api/weixin';
 };
 
 export type GetAll5Responses = {
-    200: WeixinPayGetResponse;
+    200: WeixinGetAllResponse;
 };
 
 export type GetAll5Response = GetAll5Responses[keyof GetAll5Responses];
 
 export type Create5Data = {
-    body: WeixinPayCreateDto;
+    body: WeixinCreateDto;
     path?: never;
     query?: never;
-    url: '/api/weixin/pay';
+    url: '/api/weixin';
 };
 
 export type Create5Responses = {
@@ -3461,13 +3565,33 @@ export type Create5Responses = {
 
 export type Create5Response = Create5Responses[keyof Create5Responses];
 
+export type Paginate6Data = {
+    body?: never;
+    path?: never;
+    query: {
+        pageNo: number;
+        pageSize: number;
+        /**
+         * 应用名称
+         */
+        name?: string;
+    };
+    url: '/api/weixin/page';
+};
+
+export type Paginate6Responses = {
+    200: WeixinPaginateSuccessResponse;
+};
+
+export type Paginate6Response = Paginate6Responses[keyof Paginate6Responses];
+
 export type Remove5Data = {
     body?: never;
     path: {
-        id: unknown;
+        id: string;
     };
     query?: never;
-    url: '/api/weixin/pay/{id}';
+    url: '/api/weixin/{id}';
 };
 
 export type Remove5Responses = {
@@ -3479,25 +3603,25 @@ export type Remove5Response = Remove5Responses[keyof Remove5Responses];
 export type Get5Data = {
     body?: never;
     path: {
-        id: unknown;
+        id: string;
     };
     query?: never;
-    url: '/api/weixin/pay/{id}';
+    url: '/api/weixin/{id}';
 };
 
 export type Get5Responses = {
-    200: WeixinPayGetResponse;
+    200: WeixinGetSuccessResponse;
 };
 
 export type Get5Response = Get5Responses[keyof Get5Responses];
 
 export type Update6Data = {
-    body: WeixinPayUpdateDto;
+    body: WeixinUpdateDto;
     path: {
-        id: unknown;
+        id: string;
     };
     query?: never;
-    url: '/api/weixin/pay/{id}';
+    url: '/api/weixin/{id}';
 };
 
 export type Update6Responses = {
@@ -3505,22 +3629,6 @@ export type Update6Responses = {
 };
 
 export type Update6Response = Update6Responses[keyof Update6Responses];
-
-export type Paginate6Data = {
-    body?: never;
-    path?: never;
-    query: {
-        pageNo: number;
-        pageSize: number;
-    };
-    url: '/api/weixin/pay/page';
-};
-
-export type Paginate6Responses = {
-    200: WeixinPayPaginateResponse;
-};
-
-export type Paginate6Response = Paginate6Responses[keyof Paginate6Responses];
 
 export type WeixinOfficialAccountOauthControllerOauthJumpInfoData = {
     body?: never;
@@ -3837,7 +3945,7 @@ export type WeixinPayCenterNotifyControllerCommonPayData = {
 };
 
 export type WeixinPayCenterNotifyControllerCommonPayResponses = {
-    201: unknown;
+    200: unknown;
 };
 
 export type WeixinPayCenterNotifyControllerNativePayData = {
@@ -3848,7 +3956,7 @@ export type WeixinPayCenterNotifyControllerNativePayData = {
 };
 
 export type WeixinPayCenterNotifyControllerNativePayResponses = {
-    201: unknown;
+    200: unknown;
 };
 
 export type WeixinPayCenterNotifyControllerRefundData = {
@@ -3859,7 +3967,7 @@ export type WeixinPayCenterNotifyControllerRefundData = {
 };
 
 export type WeixinPayCenterNotifyControllerRefundResponses = {
-    201: unknown;
+    200: unknown;
 };
 
 export type GetPayParamsData = {

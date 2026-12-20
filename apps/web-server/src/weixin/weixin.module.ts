@@ -19,9 +19,9 @@ import { WeixinPay } from './weixin-pay/weixin-pay.entity';
     ])
   ],
   controllers: [
-    WeixinController,
+    WeixinPayController,
     WeixinOfficialAccountConfigController,
-    WeixinPayController
+    WeixinController
   ],
   providers: [
     WeixinService,

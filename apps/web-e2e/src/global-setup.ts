@@ -1,9 +1,46 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { generateKeyPairSync } from 'node:crypto';
 import { request, type APIRequestContext } from '@playwright/test';
-import { e2eEnv, wechatAccount } from './config/env';
+import { e2eEnv, wechatAccount, wechatPayMerchant } from './config/env';
 
 const authStateFile = path.resolve(import.meta.dirname, '../.auth/admin.json');
+export const wechatPayKeysFile = path.resolve(import.meta.dirname, '../.auth/wechat-pay.json');
+
+const generateKeyPair = () =>
+  generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
+  });
+
+async function ensureWechatPayMerchant(api: APIRequestContext, headers: Record<string, string>) {
+  const merchant = generateKeyPair();
+  const platform = generateKeyPair();
+  const upload = async (name: string, content: string) => {
+    const uploaded = await api.post('/api/file/upload', {
+      headers,
+      multipart: { file: { name, mimeType: 'application/octet-stream', buffer: Buffer.from(content) } }
+    });
+    if (!uploaded.ok()) {
+      throw new Error(`seed: unable to upload ${name} (${uploaded.status()} ${await uploaded.text()})`);
+    }
+    return (await uploaded.json()).data.fileId as string;
+  };
+
+  const privateKey = await upload('apiclient_key.pem', merchant.privateKey);
+  const platformPublicKey = await upload('wechatpay_public_key.pem', platform.publicKey);
+  const list = (await (await api.get('/api/weixin/pay', { headers })).json()).data as { id: string; mchid: string }[];
+  const existing = list.find(item => item.mchid === wechatPayMerchant.mchid);
+  const saved = existing
+    ? await api.put(`/api/weixin/pay/${existing.id}`, { headers, data: { ...wechatPayMerchant, privateKey, platformPublicKey } })
+    : await api.post('/api/weixin/pay', { headers, data: { ...wechatPayMerchant, privateKey, platformPublicKey } });
+  if (!saved.ok()) {
+    throw new Error(`seed: unable to save the wechat pay merchant (${saved.status()} ${await saved.text()})`);
+  }
+
+  writeFileSync(wechatPayKeysFile, JSON.stringify({ platformPrivateKey: platform.privateKey, apiV3Key: wechatPayMerchant.apiV3Key }));
+}
 
 async function ensureWechatOfficialAccount(api: APIRequestContext, headers: Record<string, string>) {
   const listApps = async () => ((await (await api.get('/api/weixin', { headers })).json()).data as { id: string; appid: string }[]);
@@ -69,6 +106,8 @@ export default async function globalSetup() {
   }
 
   await ensureWechatOfficialAccount(api, headers);
+
+  await ensureWechatPayMerchant(api, headers);
 
   mkdirSync(path.dirname(authStateFile), { recursive: true });
   writeFileSync(authStateFile, JSON.stringify({

@@ -31,9 +31,11 @@ import { WeixinPayService } from '@/services/api';
 
 const dialogVisible = ref(false);
 const formRef = ref<InstanceType<typeof BizForm> | null>(null);
-let deferred = null;
+let deferred: Deferred | null = null;
 let success = false;
 let id = '';
+
+const uploadedFileId = (value: unknown) => (value ? (value as { fileId?: string }).fileId : undefined);
 
 const onSubmit = async () => {
   const data = await formRef.value!.getData();
@@ -44,9 +46,11 @@ const onSubmit = async () => {
       mchid: data.mchid,
       name: data.name,
       notifyUrl: data.notifyUrl,
-      partnerKey: data.partnerKey,
-      pfx: data.pfx.fileId ?? undefined,
-      spbillCreateIp: data.spbillCreateIp
+      apiV3Key: data.apiV3Key,
+      serialNo: data.serialNo,
+      privateKey: uploadedFileId(data.privateKey),
+      platformSerial: data.platformSerial,
+      platformPublicKey: uploadedFileId(data.platformPublicKey)
     }
   });
   success = true;
@@ -55,16 +59,17 @@ const onSubmit = async () => {
 };
 
 const onClosed = () => {
-  success === true ? deferred.resolve() : deferred.reject();
+  success === true ? deferred!.resolve() : deferred!.reject();
   deferred = null;
 };
 
 const editDefaultData = reactive({
   name: '',
   mchid: '',
-  partnerKey: '',
-  notifyUrl: '',
-  spbillCreateIp: '' 
+  apiV3Key: '',
+  serialNo: '',
+  platformSerial: '',
+  notifyUrl: ''
 });
 const loadingDataFlag = ref(false);
 
@@ -77,12 +82,12 @@ const edit = async (data:{ id:string }) => {
 
   // TODO 接口调用
   const res = await WeixinPayService.get({ path: { id } });
-  editDefaultData.name = res.data?.data.name;
-  editDefaultData.mchid = res.data?.data.mchid;
-  editDefaultData.partnerKey = res.data?.data.partnerKey;
-  // editDefaultData.pfx = res.data?.data.pfx;
-  editDefaultData.notifyUrl = res.data?.data.notifyUrl;
-  editDefaultData.spbillCreateIp = res.data?.data.spbillCreateIp;
+  editDefaultData.name = res.data?.data.name ?? '';
+  editDefaultData.mchid = res.data?.data.mchid ?? '';
+  editDefaultData.apiV3Key = res.data?.data.apiV3Key ?? '';
+  editDefaultData.serialNo = res.data?.data.serialNo ?? '';
+  editDefaultData.platformSerial = res.data?.data.platformSerial ?? '';
+  editDefaultData.notifyUrl = res.data?.data.notifyUrl ?? '';
 
   loadingDataFlag.value = false;
   return deferred.promise;
