@@ -463,6 +463,244 @@ export const SystemUpdateDtoSchema = {
     }
 } as const;
 
+export const EnabledProviderSchema = {
+    type: 'object',
+    properties: {
+        provider: {
+            type: 'string',
+            enum: [
+                'wechat',
+                'qq',
+                'dingtalk',
+                'feishu'
+            ]
+        },
+        name: {
+            type: 'string'
+        }
+    },
+    required: [
+        'provider',
+        'name'
+    ]
+} as const;
+
+export const EnabledProvidersResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/EnabledProvider'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const AuthorizationUrlResultSchema = {
+    type: 'object',
+    properties: {
+        url: {
+            type: 'string',
+            description: '把浏览器重定向到这个地址，由第三方完成认证后带 code 与 state 回来'
+        },
+        state: {
+            type: 'string'
+        }
+    },
+    required: [
+        'url',
+        'state'
+    ]
+} as const;
+
+export const AuthorizationUrlResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/AuthorizationUrlResult'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const IdentityLoginDtoSchema = {
+    type: 'object',
+    properties: {
+        provider: {
+            type: 'string',
+            enum: [
+                'wechat',
+                'qq',
+                'dingtalk',
+                'feishu'
+            ]
+        },
+        code: {
+            type: 'string',
+            description: '第三方回调带回的授权码'
+        },
+        state: {
+            type: 'string',
+            description: '从 authorize-url 取到的 state'
+        }
+    },
+    required: [
+        'provider',
+        'code',
+        'state'
+    ]
+} as const;
+
+export const IamIdentityProviderSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        provider: {
+            type: 'string',
+            enum: [
+                'wechat',
+                'qq',
+                'dingtalk',
+                'feishu'
+            ]
+        },
+        name: {
+            type: 'string',
+            description: '显示在登录按钮上的名字'
+        },
+        enabled: {
+            type: 'boolean',
+            description: '停用后登录按钮消失，授权地址与回调一律拒绝'
+        },
+        clientId: {
+            type: 'string',
+            description: 'AppID / ClientID / AppKey'
+        },
+        scopes: {
+            type: 'string',
+            description: '申请的权限范围，留空用各平台的缺省值'
+        },
+        autoRegister: {
+            type: 'boolean',
+            description: '第一次见到的第三方账号是否自动注册为本系统账号'
+        },
+        redirectUri: {
+            type: 'string',
+            description: '回调地址；留空时按服务的协议与主机自动生成 /api/auth/identity/<provider>/callback'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'provider',
+        'name',
+        'enabled',
+        'clientId',
+        'scopes',
+        'autoRegister',
+        'redirectUri',
+        'createDate'
+    ]
+} as const;
+
+export const ProviderListResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/IamIdentityProvider'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const IdentityProviderUpdateDtoSchema = {
+    type: 'object',
+    properties: {
+        name: {
+            type: 'string',
+            description: '登录按钮上显示的名字'
+        },
+        enabled: {
+            type: 'boolean',
+            description: '启用后登录按钮出现；需要先填好 AppID 与 AppSecret'
+        },
+        clientId: {
+            type: 'string',
+            description: 'AppID / ClientID / AppKey'
+        },
+        clientSecret: {
+            type: 'string',
+            description: 'AppSecret / ClientSecret；不回显，留空表示不改'
+        },
+        scopes: {
+            type: 'string',
+            description: '申请的权限范围，留空用平台缺省值'
+        },
+        autoRegister: {
+            type: 'boolean',
+            description: '第一次见到的第三方账号是否自动注册'
+        },
+        redirectUri: {
+            type: 'string',
+            description: '回调地址，留空自动生成'
+        },
+        endpoints: {
+            type: 'object',
+            description: '覆盖接口地址（authorize / token / user），只在对接测试环境时使用；传空对象恢复缺省'
+        }
+    }
+} as const;
+
+export const ProviderResponseSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/IamIdentityProvider'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
 export const DepartmentSchema = {
     type: 'object',
     properties: {
@@ -1129,6 +1367,57 @@ export const AddressSchema = {
     ]
 } as const;
 
+export const IamIdentitySchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        userId: {
+            type: 'string',
+            description: '本系统账号id'
+        },
+        provider: {
+            type: 'string',
+            description: '第三方平台：wechat 微信开放平台网站应用，qq，dingtalk 钉钉，feishu 飞书'
+        },
+        openId: {
+            type: 'string',
+            description: '第三方账号在该应用下的唯一标识；有 unionId 的平台优先用 unionId'
+        },
+        unionId: {
+            type: 'string'
+        },
+        nickname: {
+            type: 'string'
+        },
+        avatar: {
+            type: 'string'
+        },
+        user: {
+            $ref: '#/components/schemas/User'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'userId',
+        'provider',
+        'openId',
+        'user',
+        'createDate'
+    ]
+} as const;
+
 export const UserSchema = {
     type: 'object',
     properties: {
@@ -1214,6 +1503,13 @@ export const UserSchema = {
             type: 'array',
             items: {
                 $ref: '#/components/schemas/Address'
+            }
+        },
+        identities: {
+            description: '绑定的第三方账号',
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/IamIdentity'
             }
         },
         createDate: {
@@ -1356,8 +1652,7 @@ export const CreateUsersDtoSchema = {
 } as const;
 
 export const InsertResultSchema = {
-    type: 'object',
-    properties: {}
+    type: 'object'
 } as const;
 
 export const InsertSuccessResultSchema = {
@@ -1377,8 +1672,7 @@ export const InsertSuccessResultSchema = {
 } as const;
 
 export const DeleteResultSchema = {
-    type: 'object',
-    properties: {}
+    type: 'object'
 } as const;
 
 export const DeleteSuccessResultSchema = {
@@ -1466,8 +1760,7 @@ export const UserUpdateDtoSchema = {
 } as const;
 
 export const UpdateResultSchema = {
-    type: 'object',
-    properties: {}
+    type: 'object'
 } as const;
 
 export const UpdateSuccessResultSchema = {
@@ -2654,8 +2947,7 @@ export const FileUploadDtoSchema = {
 } as const;
 
 export const BufferSchema = {
-    type: 'object',
-    properties: {}
+    type: 'object'
 } as const;
 
 export const FileBufferSchema = {
@@ -4137,8 +4429,7 @@ export const MallGoodGetResponseSchema = {
 } as const;
 
 export const MallGoodGetAllResponseSchema = {
-    type: 'object',
-    properties: {}
+    type: 'object'
 } as const;
 
 export const MallCartCreateDtoSchema = {
@@ -6519,13 +6810,11 @@ export const UpdateAiServiceTypeDtoSchema = {
 } as const;
 
 export const CreateAiSessionDtoSchema = {
-    type: 'object',
-    properties: {}
+    type: 'object'
 } as const;
 
 export const UpdateAiSessionDtoSchema = {
-    type: 'object',
-    properties: {}
+    type: 'object'
 } as const;
 
 export const CreateAiAliyunAccountDtoSchema = {
@@ -8565,4 +8854,135 @@ export const UpdateBiViewSettingDtoSchema = {
             type: 'string'
         }
     }
+} as const;
+
+export const IamIdentityProviderWritableSchema = {
+    type: 'object',
+    properties: {
+        id: {
+            type: 'string'
+        },
+        provider: {
+            type: 'string',
+            enum: [
+                'wechat',
+                'qq',
+                'dingtalk',
+                'feishu'
+            ]
+        },
+        name: {
+            type: 'string',
+            description: '显示在登录按钮上的名字'
+        },
+        enabled: {
+            type: 'boolean',
+            description: '停用后登录按钮消失，授权地址与回调一律拒绝'
+        },
+        clientId: {
+            type: 'string',
+            description: 'AppID / ClientID / AppKey'
+        },
+        clientSecret: {
+            type: 'string',
+            writeOnly: true,
+            description: 'AppSecret / ClientSecret；不回显，留空表示不改'
+        },
+        scopes: {
+            type: 'string',
+            description: '申请的权限范围，留空用各平台的缺省值'
+        },
+        autoRegister: {
+            type: 'boolean',
+            description: '第一次见到的第三方账号是否自动注册为本系统账号'
+        },
+        redirectUri: {
+            type: 'string',
+            description: '回调地址；留空时按服务的协议与主机自动生成 /api/auth/identity/<provider>/callback'
+        },
+        createDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '创建时间'
+        },
+        updateDate: {
+            format: 'date-time',
+            type: 'string',
+            description: '更新时间'
+        }
+    },
+    required: [
+        'id',
+        'provider',
+        'name',
+        'enabled',
+        'clientId',
+        'scopes',
+        'autoRegister',
+        'redirectUri',
+        'createDate'
+    ]
+} as const;
+
+export const ProviderListResponseWritableSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/IamIdentityProviderWritable'
+            }
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const ProviderResponseWritableSchema = {
+    type: 'object',
+    properties: {
+        code: {
+            type: 'number'
+        },
+        data: {
+            $ref: '#/components/schemas/IamIdentityProviderWritable'
+        }
+    },
+    required: [
+        'code',
+        'data'
+    ]
+} as const;
+
+export const InsertResultWritableSchema = {
+    type: 'object'
+} as const;
+
+export const DeleteResultWritableSchema = {
+    type: 'object'
+} as const;
+
+export const UpdateResultWritableSchema = {
+    type: 'object'
+} as const;
+
+export const BufferWritableSchema = {
+    type: 'object'
+} as const;
+
+export const MallGoodGetAllResponseWritableSchema = {
+    type: 'object'
+} as const;
+
+export const CreateAiSessionDtoWritableSchema = {
+    type: 'object'
+} as const;
+
+export const UpdateAiSessionDtoWritableSchema = {
+    type: 'object'
 } as const;

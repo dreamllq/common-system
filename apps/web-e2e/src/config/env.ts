@@ -39,7 +39,9 @@ export const serverEnv: Record<string, string> = {
   LWS_PORT: '3100',
   LWS_AUTH_ACCESS_TOKEN_TTL_SECONDS: '3600',
   LWS_AUTH_LOGIN_FAILURE_WINDOW_SECONDS: '60',
-  LWS_AUTH_LOGIN_LOCK_SECONDS: '2'
+  LWS_AUTH_LOGIN_LOCK_SECONDS: '2',
+  LWS_WEB_URL: e2eEnv.webUrl,
+  LWS_SERVER_URL: e2eEnv.apiUrl
 };
 
 export const loginProtection = {

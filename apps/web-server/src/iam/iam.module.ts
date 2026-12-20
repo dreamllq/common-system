@@ -17,6 +17,13 @@ import { AuthzExplainService } from './authz/abac/authz-explain.service';
 import { DataScopeService } from './authz/data-scope.service';
 import { SensitiveFieldsInterceptor } from './authz/sensitive-fields.interceptor';
 import { SystemService } from './authz/system/system.service';
+import { IamIdentity } from './identity/iam-identity.entity';
+import { IamIdentityProvider } from './identity/iam-identity-provider.entity';
+import { IDENTITY_PROVIDER_REGISTRY } from './identity/identity-provider';
+import { createIdentityProviders } from './identity/providers';
+import { IdentityService } from './identity/identity.service';
+import { IdentityController } from './identity/identity.controller';
+import { IdentityProviderController } from './identity/identity-provider.controller';
 import { IamSystem } from './authz/system/iam-system.entity';
 import { SystemController } from './authz/system/system.controller';
 import { Role } from 'src/roles/role.entity';
@@ -45,11 +52,14 @@ import { SessionStore } from './session/session.store';
       IamGrantRule,
       IamSystem,
       Role,
+      IamIdentity,
+      IamIdentityProvider,
     ]),
   ],
-  controllers: [AuthzController, SystemController],
+  controllers: [AuthzController, SystemController, IdentityController, IdentityProviderController],
   providers: [
     { provide: AUTH_POLICY, useFactory: () => loadAuthPolicy() },
+    { provide: IDENTITY_PROVIDER_REGISTRY, useFactory: () => createIdentityProviders() },
     SessionStore,
     AuthSessionService,
     SecurityAuditService,
@@ -65,6 +75,7 @@ import { SessionStore } from './session/session.store';
     DataScopeService,
     SensitiveFieldsInterceptor,
     SystemService,
+    IdentityService,
   ],
   exports: [
     JwtModule,
@@ -79,6 +90,8 @@ import { SessionStore } from './session/session.store';
     GrantLoaderService,
     DataScopeService,
     SystemService,
+    IDENTITY_PROVIDER_REGISTRY,
+    IdentityService,
   ],
 })
 export class IamModule {}

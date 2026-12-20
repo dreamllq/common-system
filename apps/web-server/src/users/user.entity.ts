@@ -7,6 +7,7 @@ import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/wei
 import { Department } from 'src/department/department.entity';
 import type { AccountKind } from 'src/iam/auth-policy';
 import { IamSystem } from 'src/iam/authz/system/iam-system.entity';
+import { IamIdentity } from 'src/iam/identity/iam-identity.entity';
 
 @Entity()
 export class User {
@@ -94,6 +95,10 @@ export class User {
   @ApiProperty({ type: () => [Address] })
   @OneToMany(() => Address, (address) => address.user)
     addresses: Address[];
+
+  @ApiPropertyOptional({ type: () => [IamIdentity], description: '绑定的第三方账号' })
+  @OneToMany(() => IamIdentity, (identity) => identity.user)
+    identities: IamIdentity[];
 
   @ApiProperty({ description: '创建时间' })
   @CreateDateColumn()

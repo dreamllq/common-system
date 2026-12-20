@@ -12,6 +12,8 @@ export const PERMISSIONS: PermissionDefinition[] = [
   { key: 'roles_create', name: '角色管理-创建' },
   { key: 'roles_update', name: '角色管理-更新' },
   { key: 'roles_delete', name: '角色管理-删除' },
+  { key: 'identity_read', name: '第三方登录-查询' },
+  { key: 'identity_write', name: '第三方登录-修改' },
   { key: 'system_read', name: '系统管理-查询' },
   { key: 'system_write', name: '系统管理-修改' },
   { key: 'system_delete', name: '系统管理-删除' },

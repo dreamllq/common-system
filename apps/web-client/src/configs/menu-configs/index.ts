@@ -28,6 +28,11 @@ const menuList: MenuItemConfig[] = [
         'permission': 'system_read'
       },
       {
+        'key': 'sys-identity-provider',
+        'label': '第三方登录',
+        'permission': 'identity_read'
+      },
+      {
         'key': 'sys-users',
         'label': '用户管理',
         'permission': 'users_read'
@@ -52,6 +57,11 @@ const menuList: MenuItemConfig[] = [
         'label': '系统设置'
       }
     ]
+  },
+  {
+    key: 'account',
+    label: '账号绑定',
+    icon: 'User'
   },
   {
     key: 'fs',

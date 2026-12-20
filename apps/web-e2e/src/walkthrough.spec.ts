@@ -4,10 +4,12 @@ import { e2eEnv } from './config/env';
 
 const menuPages = [
   '/welcome',
+  '/account',
   '/sys/users',
   '/sys/roles',
   '/sys/department',
   '/sys/system',
+  '/sys/identity-provider',
   '/sys/resources',
   '/sys/setting',
   '/sys/audit',

@@ -35,6 +35,7 @@ export interface SessionContext {
   req?: Request;
   res?: Response;
   system?: string;
+  forceCookie?: boolean;
 }
 
 export const AUTH_ERROR_CODES = {
@@ -71,7 +72,7 @@ export class AuthSessionService {
 
   async issue(userId: string, context: SessionContext & { req: Request; methods: string[] }): Promise<IssuedTokens> {
     const { req } = context;
-    const mode = this.resolveMode(req);
+    const mode = context.forceCookie ? 'cookie' : this.resolveMode(req);
     if (!(await this.assertAccountActive(userId, req))) {
       throw this.authError(AUTH_ERROR_CODES.accountDisabled);
     }

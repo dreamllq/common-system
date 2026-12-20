@@ -217,6 +217,125 @@ export type SystemUpdateDto = {
     isActive?: boolean;
 };
 
+export type EnabledProvider = {
+    provider: 'wechat' | 'qq' | 'dingtalk' | 'feishu';
+    name: string;
+};
+
+export type EnabledProvidersResponse = {
+    code: number;
+    data: Array<EnabledProvider>;
+};
+
+export type AuthorizationUrlResult = {
+    /**
+     * 把浏览器重定向到这个地址，由第三方完成认证后带 code 与 state 回来
+     */
+    url: string;
+    state: string;
+};
+
+export type AuthorizationUrlResponse = {
+    code: number;
+    data: AuthorizationUrlResult;
+};
+
+export type IdentityLoginDto = {
+    provider: 'wechat' | 'qq' | 'dingtalk' | 'feishu';
+    /**
+     * 第三方回调带回的授权码
+     */
+    code: string;
+    /**
+     * 从 authorize-url 取到的 state
+     */
+    state: string;
+};
+
+export type IamIdentityProvider = {
+    id: string;
+    provider: 'wechat' | 'qq' | 'dingtalk' | 'feishu';
+    /**
+     * 显示在登录按钮上的名字
+     */
+    name: string;
+    /**
+     * 停用后登录按钮消失，授权地址与回调一律拒绝
+     */
+    enabled: boolean;
+    /**
+     * AppID / ClientID / AppKey
+     */
+    clientId: string;
+    /**
+     * 申请的权限范围，留空用各平台的缺省值
+     */
+    scopes: string;
+    /**
+     * 第一次见到的第三方账号是否自动注册为本系统账号
+     */
+    autoRegister: boolean;
+    /**
+     * 回调地址；留空时按服务的协议与主机自动生成 /api/auth/identity/<provider>/callback
+     */
+    redirectUri: string;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate?: string;
+};
+
+export type ProviderListResponse = {
+    code: number;
+    data: Array<IamIdentityProvider>;
+};
+
+export type IdentityProviderUpdateDto = {
+    /**
+     * 登录按钮上显示的名字
+     */
+    name?: string;
+    /**
+     * 启用后登录按钮出现；需要先填好 AppID 与 AppSecret
+     */
+    enabled?: boolean;
+    /**
+     * AppID / ClientID / AppKey
+     */
+    clientId?: string;
+    /**
+     * AppSecret / ClientSecret；不回显，留空表示不改
+     */
+    clientSecret?: string;
+    /**
+     * 申请的权限范围，留空用平台缺省值
+     */
+    scopes?: string;
+    /**
+     * 第一次见到的第三方账号是否自动注册
+     */
+    autoRegister?: boolean;
+    /**
+     * 回调地址，留空自动生成
+     */
+    redirectUri?: string;
+    /**
+     * 覆盖接口地址（authorize / token / user），只在对接测试环境时使用；传空对象恢复缺省
+     */
+    endpoints?: {
+        [key: string]: unknown;
+    };
+};
+
+export type ProviderResponse = {
+    code: number;
+    data: IamIdentityProvider;
+};
+
 export type Department = {
     /**
      * 部门id
@@ -567,6 +686,34 @@ export type Address = {
     updateDate: string;
 };
 
+export type IamIdentity = {
+    id: string;
+    /**
+     * 本系统账号id
+     */
+    userId: string;
+    /**
+     * 第三方平台：wechat 微信开放平台网站应用，qq，dingtalk 钉钉，feishu 飞书
+     */
+    provider: string;
+    /**
+     * 第三方账号在该应用下的唯一标识；有 unionId 的平台优先用 unionId
+     */
+    openId: string;
+    unionId?: string;
+    nickname?: string;
+    avatar?: string;
+    user: User;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate?: string;
+};
+
 export type User = {
     /**
      * 用户id
@@ -620,6 +767,10 @@ export type User = {
     roles: Array<Role>;
     weixinPlatformUsers: Array<WeixinPlatformUser>;
     addresses: Array<Address>;
+    /**
+     * 绑定的第三方账号
+     */
+    identities?: Array<IamIdentity>;
     /**
      * 创建时间
      */
@@ -3592,6 +3743,85 @@ export type UpdateBiViewSettingDto = {
     config?: string;
 };
 
+export type IamIdentityProviderWritable = {
+    id: string;
+    provider: 'wechat' | 'qq' | 'dingtalk' | 'feishu';
+    /**
+     * 显示在登录按钮上的名字
+     */
+    name: string;
+    /**
+     * 停用后登录按钮消失，授权地址与回调一律拒绝
+     */
+    enabled: boolean;
+    /**
+     * AppID / ClientID / AppKey
+     */
+    clientId: string;
+    /**
+     * AppSecret / ClientSecret；不回显，留空表示不改
+     */
+    clientSecret?: string;
+    /**
+     * 申请的权限范围，留空用各平台的缺省值
+     */
+    scopes: string;
+    /**
+     * 第一次见到的第三方账号是否自动注册为本系统账号
+     */
+    autoRegister: boolean;
+    /**
+     * 回调地址；留空时按服务的协议与主机自动生成 /api/auth/identity/<provider>/callback
+     */
+    redirectUri: string;
+    /**
+     * 创建时间
+     */
+    createDate: string;
+    /**
+     * 更新时间
+     */
+    updateDate?: string;
+};
+
+export type ProviderListResponseWritable = {
+    code: number;
+    data: Array<IamIdentityProviderWritable>;
+};
+
+export type ProviderResponseWritable = {
+    code: number;
+    data: IamIdentityProviderWritable;
+};
+
+export type InsertResultWritable = {
+    [key: string]: unknown;
+};
+
+export type DeleteResultWritable = {
+    [key: string]: unknown;
+};
+
+export type UpdateResultWritable = {
+    [key: string]: unknown;
+};
+
+export type BufferWritable = {
+    [key: string]: unknown;
+};
+
+export type MallGoodGetAllResponseWritable = {
+    [key: string]: unknown;
+};
+
+export type CreateAiSessionDtoWritable = {
+    [key: string]: unknown;
+};
+
+export type UpdateAiSessionDtoWritable = {
+    [key: string]: unknown;
+};
+
 export type RouteInventoryData = {
     body?: never;
     path?: never;
@@ -3734,6 +3964,162 @@ export type UpdateSystemResponses = {
 };
 
 export type UpdateSystemResponse = UpdateSystemResponses[keyof UpdateSystemResponses];
+
+export type IdentityProvidersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/identity/providers';
+};
+
+export type IdentityProvidersResponses = {
+    200: EnabledProvidersResponse;
+};
+
+export type IdentityProvidersResponse = IdentityProvidersResponses[keyof IdentityProvidersResponses];
+
+export type IdentityAuthorizeUrlData = {
+    body?: never;
+    path: {
+        provider: string;
+    };
+    query?: {
+        /**
+         * login 登录（缺省）；bind 为当前登录人绑定第三方账号
+         */
+        mode?: 'login' | 'bind';
+        /**
+         * 登录目标系统代码，缺省按账号已授权的系统取
+         */
+        system?: string;
+        /**
+         * 第三方回调完成后回到本站的路径，须以 / 开头
+         */
+        returnTo?: string;
+    };
+    url: '/api/auth/identity/{provider}/authorize-url';
+};
+
+export type IdentityAuthorizeUrlResponses = {
+    200: AuthorizationUrlResponse;
+};
+
+export type IdentityAuthorizeUrlResponse = IdentityAuthorizeUrlResponses[keyof IdentityAuthorizeUrlResponses];
+
+export type IdentityBindUrlData = {
+    body?: never;
+    path: {
+        provider: string;
+    };
+    query?: {
+        /**
+         * login 登录（缺省）；bind 为当前登录人绑定第三方账号
+         */
+        mode?: 'login' | 'bind';
+        /**
+         * 登录目标系统代码，缺省按账号已授权的系统取
+         */
+        system?: string;
+        /**
+         * 第三方回调完成后回到本站的路径，须以 / 开头
+         */
+        returnTo?: string;
+    };
+    url: '/api/auth/identity/{provider}/bind-url';
+};
+
+export type IdentityBindUrlResponses = {
+    200: AuthorizationUrlResponse;
+};
+
+export type IdentityBindUrlResponse = IdentityBindUrlResponses[keyof IdentityBindUrlResponses];
+
+export type IdentityCallbackData = {
+    body?: never;
+    path: {
+        provider: string;
+    };
+    query: {
+        code: string;
+        state: string;
+    };
+    url: '/api/auth/identity/{provider}/callback';
+};
+
+export type IdentityCallbackResponses = {
+    200: unknown;
+};
+
+export type IdentityLoginData = {
+    body: IdentityLoginDto;
+    path?: never;
+    query?: never;
+    url: '/api/auth/identity/login';
+};
+
+export type IdentityLoginResponses = {
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type IdentityLoginResponse = IdentityLoginResponses[keyof IdentityLoginResponses];
+
+export type MyIdentitiesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/identity/mine';
+};
+
+export type MyIdentitiesResponses = {
+    200: SuccessResult;
+};
+
+export type MyIdentitiesResponse = MyIdentitiesResponses[keyof MyIdentitiesResponses];
+
+export type UnbindIdentityData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/auth/identity/mine/{id}';
+};
+
+export type UnbindIdentityResponses = {
+    200: SuccessResult;
+};
+
+export type UnbindIdentityResponse = UnbindIdentityResponses[keyof UnbindIdentityResponses];
+
+export type IdentityProviderListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/authz/identity-providers';
+};
+
+export type IdentityProviderListResponses = {
+    200: ProviderListResponse;
+};
+
+export type IdentityProviderListResponse = IdentityProviderListResponses[keyof IdentityProviderListResponses];
+
+export type IdentityProviderUpdateData = {
+    body: IdentityProviderUpdateDto;
+    path: {
+        provider: 'wechat' | 'qq' | 'dingtalk' | 'feishu';
+    };
+    query?: never;
+    url: '/api/authz/identity-providers/{provider}';
+};
+
+export type IdentityProviderUpdateResponses = {
+    200: ProviderResponse;
+};
+
+export type IdentityProviderUpdateResponse = IdentityProviderUpdateResponses[keyof IdentityProviderUpdateResponses];
 
 export type GetTreeData = {
     body?: never;
@@ -6812,7 +7198,7 @@ export type AiSessionControllerFindAllResponses = {
 };
 
 export type AiSessionControllerCreateData = {
-    body: CreateAiSessionDto;
+    body: CreateAiSessionDtoWritable;
     path?: never;
     query?: never;
     url: '/api/ai-session';
@@ -6849,7 +7235,7 @@ export type AiSessionControllerFindOneResponses = {
 };
 
 export type AiSessionControllerUpdateData = {
-    body: UpdateAiSessionDto;
+    body: UpdateAiSessionDtoWritable;
     path: {
         id: string;
     };

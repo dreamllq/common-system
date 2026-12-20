@@ -18,7 +18,11 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
   [AuditActions.passwordChanged]: '口令修改',
   [AuditActions.passwordReset]: '口令被重置',
   [AuditActions.reauthSuccess]: '验证身份成功',
-  [AuditActions.reauthFailure]: '验证身份失败'
+  [AuditActions.reauthFailure]: '验证身份失败',
+  [AuditActions.identityLogin]: '第三方登录',
+  [AuditActions.identityRegistered]: '第三方账号自动注册',
+  [AuditActions.identityBound]: '绑定第三方账号',
+  [AuditActions.identityUnbound]: '解绑第三方账号'
 };
 
 export interface AuditQuery {

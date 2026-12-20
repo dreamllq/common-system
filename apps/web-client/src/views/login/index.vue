@@ -47,21 +47,55 @@
             </el-form>
           </el-tab-pane>
         </el-tabs>
+        <div
+          v-if='thirdParty.length > 0'
+          class='third-party'>
+          <el-divider>其它登录方式</el-divider>
+          <el-button
+            v-for='item in thirdParty'
+            :key='item.provider'
+            @click='onThirdParty(item)'>
+            {{ item.name }} 登录
+          </el-button>
+        </div>
       </el-card>
     </el-row>
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
+import { onBeforeMount, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { cookieAuthHeaders, markAuthenticatedFor } from '@/services/auth-session';
 import { AuthService, SmsService } from '@/services/api';
 import { ElMessage } from 'element-plus';
 import { InterfaceError } from '@/services/error-definition';
+import { callbackNotice, enabledProviders, type EnabledProvider, redirectTo, sortedProviders } from '@/services/third-party';
 
 const activeName = ref('login');
 const route = useRoute();
+
+const thirdParty = ref<EnabledProvider[]>([]);
+
+onBeforeMount(async () => {
+  const notice = callbackNotice(route.query as Record<string, unknown>);
+  if (notice) {
+    if (notice.type === 'success') {
+      ElMessage.success(notice.text);
+    } else {
+      ElMessage.error(notice.text);
+    }
+  }
+  thirdParty.value = sortedProviders(enabledProviders((await AuthService.identityProviders()).data?.data ?? []));
+});
+
+const onThirdParty = async (item: EnabledProvider) => {
+  const started = await AuthService.identityAuthorizeUrl({ path: { provider: item.provider as 'wechat' | 'qq' | 'dingtalk' | 'feishu' }, query: { returnTo: `${import.meta.env.BASE_URL}` } });
+  const url = started.data?.data?.url;
+  if (url) {
+    redirectTo(url);
+  }
+};
 
 const adminUserForm = reactive({
   username: 'admin',
