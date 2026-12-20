@@ -35,12 +35,25 @@ const addCsrfHeader = (config: InternalAxiosRequestConfig) => {
   }
 };
 
+export const businessErrorOf = (error: AxiosError): InterfaceError | null => {
+  const body = error.response?.data as { code?: unknown; message?: unknown } | undefined;
+  if (!body || typeof body !== 'object') {
+    return null;
+  }
+  const { code, message } = body;
+  if (typeof code !== 'number' || typeof message !== 'string' || message.length === 0) {
+    return null;
+  }
+  return code === error.response?.status ? null : new InterfaceError(message, code);
+};
+
 const mapFailure = (error: AxiosError): never => {
   if (error.response) {
+    const business = businessErrorOf(error);
     if (error.response.status === 401) {
-      throw new AuthorizationError('登录过期');
+      throw new AuthorizationError(business?.message ?? '登录过期');
     }
-    throw new HttpError('响应超时，请重试', error.response.status);
+    throw business ?? new HttpError('响应超时，请重试', error.response.status);
   }
   if (error.code === 'ECONNABORTED' && error.message.startsWith('timeout')) {
     throw new HttpError('接口调用超时', TIMEOUT_STATUS);

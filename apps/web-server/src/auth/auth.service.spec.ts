@@ -4,7 +4,7 @@ import type { Mock } from 'vitest';
 import { vi } from 'vitest';
 import { AuthService } from './auth.service';
 import { SmsTypeEnum } from 'src/sms/types';
-import { needsRehash, verifyPassword } from 'src/common/password-hash';
+import { hashPassword, needsRehash, verifyPassword } from 'src/common/password-hash';
 
 vi.mock('src/common/password-hash', () => ({
   hashPassword: vi.fn(async (plain: string) => `hashed(${plain})`),
@@ -17,11 +17,12 @@ vi.mock('src/common/password-hash', () => ({
 describe('AuthService', () => {
   let usersService: Record<string, Mock>;
   let authSessionService: { issue: Mock; verifyAccessToken: Mock; verifyPayload: Mock; logout: Mock; refresh: Mock };
+  let loginProtection: { assertAllowed: Mock; recordFailure: Mock; recordSuccess: Mock };
   let smsService: { checkValidCode: Mock };
   let cacheService: { set: Mock; get: Mock; del: Mock };
   let weixinMiniProgramService: { getPhoneNumber: Mock };
   let service: AuthService;
-  const context: any = { req: { headers: {} }, res: {} };
+  const context: any = { req: { headers: {}, ip: '203.0.113.9' }, res: {} };
   const issued = { accessToken: 'access-1', refreshToken: 'refresh-1', expiresIn: 60 };
 
   beforeEach(() => {
@@ -40,12 +41,18 @@ describe('AuthService', () => {
       logout: vi.fn(),
       refresh: vi.fn()
     };
+    loginProtection = {
+      assertAllowed: vi.fn(),
+      recordFailure: vi.fn().mockResolvedValue({ failures: 1, locked: false, scope: null, lockSeconds: null }),
+      recordSuccess: vi.fn()
+    };
     smsService = { checkValidCode: vi.fn() };
     cacheService = { set: vi.fn(), get: vi.fn(), del: vi.fn() };
     weixinMiniProgramService = { getPhoneNumber: vi.fn() };
     service = new AuthService(
       usersService as any,
       authSessionService as any,
+      loginProtection as any,
       smsService as any,
       cacheService as any,
       weixinMiniProgramService as any
@@ -101,6 +108,95 @@ describe('AuthService', () => {
 
       usersService.findUserByName.mockResolvedValue({ id: 'u2', password: null });
       await expect(service.validateUser('nobody', 'plain')).resolves.toBeNull();
+    });
+  });
+
+  describe('login protection', () => {
+    const storedUser = { id: 'u1', username: 'admin', password: { id: 'p1', password: 'stored-hash' } };
+
+    it('asks the protection service before it looks the account up', async () => {
+      usersService.findUserByName.mockResolvedValue(storedUser);
+      (verifyPassword as Mock).mockResolvedValue(true);
+
+      await service.validateUser('admin', 'secret');
+
+      expect(loginProtection.assertAllowed).toHaveBeenCalledWith({ username: 'admin', ip: null }, undefined);
+    });
+
+    it('counts a wrong password and reports it without a request origin', async () => {
+      usersService.findUserByName.mockResolvedValue(storedUser);
+      (verifyPassword as Mock).mockResolvedValue(false);
+
+      await expect(service.validateUser('admin', 'wrong')).resolves.toBeNull();
+
+      expect(loginProtection.recordFailure).toHaveBeenCalledWith({ username: 'admin', ip: null }, 'wrong password', undefined);
+      expect(loginProtection.recordSuccess).not.toHaveBeenCalled();
+    });
+
+    it('counts an unknown account and spends the same hashing time as for a real one', async () => {
+      usersService.findUserByName.mockResolvedValue(undefined);
+
+      await expect(service.validateUser('nobody', 'plain')).resolves.toBeNull();
+
+      expect(hashPassword as Mock).toHaveBeenCalledWith('plain');
+      expect(loginProtection.recordFailure).toHaveBeenCalledWith({ username: 'nobody', ip: null }, 'unknown account', undefined);
+    });
+
+    it('derives the network address of the attempt from the request', async () => {
+      usersService.findUserByName.mockResolvedValue(undefined);
+      const request = { ip: '203.0.113.9' };
+
+      await service.validateUser('admin', 'wrong', request as any);
+
+      expect(loginProtection.assertAllowed).toHaveBeenCalledWith({ username: 'admin', ip: '203.0.113.9' }, request);
+    });
+
+    it('tells the caller when the failure locked the account', async () => {
+      usersService.findUserByName.mockResolvedValue(storedUser);
+      (verifyPassword as Mock).mockResolvedValue(false);
+      loginProtection.recordFailure.mockResolvedValue({ failures: 5, locked: true, scope: 'account', lockSeconds: 900 });
+      const lockedError = vi.fn(() => 'locked-error');
+      (loginProtection as any).lockedError = lockedError;
+
+      const error = await service.validateUser('admin', 'wrong').catch(e => e);
+
+      expect(error).toBe('locked-error');
+      expect(lockedError).toHaveBeenCalledWith('account', 900);
+    });
+
+    it('passes a lock refusal through untouched', async () => {
+      const refusal = new Error('locked');
+      loginProtection.assertAllowed.mockRejectedValueOnce(refusal);
+
+      await expect(service.validateUser('admin', 'secret')).rejects.toBe(refusal);
+      expect(usersService.findUserByName).not.toHaveBeenCalled();
+    });
+
+    it('clears the failure counter after a successful password login', async () => {
+      usersService.findUserByName.mockResolvedValue(storedUser);
+      (verifyPassword as Mock).mockResolvedValue(true);
+
+      await service.validateUser('admin', 'secret');
+
+      expect(loginProtection.recordSuccess).toHaveBeenCalledWith('admin');
+      expect(loginProtection.recordFailure).not.toHaveBeenCalled();
+    });
+
+    it('counts a wrong sms code against the requesting address', async () => {
+      smsService.checkValidCode.mockResolvedValue(false);
+
+      await expect(service.loginBySmsCode('13800000000', '000000', context)).rejects.toMatchObject({ status: 400 });
+
+      expect(loginProtection.assertAllowed).toHaveBeenCalledWith({ username: null, ip: '203.0.113.9' }, context.req);
+      expect(loginProtection.recordFailure).toHaveBeenCalledWith({ username: null, ip: '203.0.113.9' }, 'wrong sms code', context.req);
+    });
+
+    it('reports a locked address instead of checking the sms code', async () => {
+      const refusal = new Error('address locked');
+      loginProtection.assertAllowed.mockRejectedValueOnce(refusal);
+
+      await expect(service.loginBySmsCode('13800000000', '123456', context)).rejects.toBe(refusal);
+      expect(smsService.checkValidCode).not.toHaveBeenCalled();
     });
   });
 

@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { User } from 'src/users/user.entity';
 import { Password } from 'src/users/password.entity';
 import { hashPassword } from 'src/common/password-hash';
+import { PasswordPolicyService } from 'src/iam/password/password-policy.service';
 
 export type CreateSuperAdminOptions = {
   username: string;
@@ -11,9 +12,13 @@ export type CreateSuperAdminOptions = {
 
 @Injectable()
 export class InitializationService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly passwordPolicyService: PasswordPolicyService
+  ) {}
 
   async createSuperAdmin(user: CreateSuperAdminOptions): Promise<void> {
+    this.passwordPolicyService.validate(user.password, { username: user.username });
     await this.dataSource.transaction(async (manager) => {
       const existing = await manager.getRepository(User).findOne({
         where: { isSuper: true },

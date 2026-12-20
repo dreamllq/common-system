@@ -2,7 +2,7 @@ import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { AuthorizationError, HttpError, InterfaceError } from './error-definition';
-import { installHttpAuth } from './http-auth';
+import { businessErrorOf, installHttpAuth } from './http-auth';
 import { authExpiresAt, clearAuth, csrfToken, refreshSession } from './auth-session';
 
 vi.mock('./auth-session', async (importOriginal) => ({
@@ -108,6 +108,32 @@ describe('installHttpAuth', () => {
     await expect(created.get('/api/session/user')).rejects.toBeInstanceOf(AuthorizationError);
     expect(calls()).toBe(1);
     expect(clearAuth).toHaveBeenCalledTimes(1);
+  });
+
+  it('surfaces the reason the server gives for a refused login', async () => {
+    const { instance: created } = setup(() => ({ status: 429, data: { code: 11014, message: '失败次数过多，账号已锁定，请 15 分钟后再试' } }));
+
+    await expect(created.post('/api/auth/login', {})).rejects.toMatchObject({ name: 'Error', message: '失败次数过多，账号已锁定，请 15 分钟后再试', code: 11014 });
+  });
+
+  it('names a disabled account on a protected endpoint and still ends the session', async () => {
+    vi.mocked(refreshSession).mockResolvedValue(false);
+    const { instance: created } = setup(() => ({ status: 401, data: { code: 11012, message: '账号已停用' } }));
+
+    const error = await created.get('/api/session/user').catch(e => e);
+
+    expect(error).toBeInstanceOf(AuthorizationError);
+    expect(error.message).toBe('账号已停用');
+    expect(clearAuth).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to the status based messages when the body carries no business code', async () => {
+    const { instance: created } = setup(() => ({ status: 401, data: { code: 401, message: 'Unauthorized' } }));
+
+    await expect(created.post('/api/auth/login', {})).rejects.toMatchObject({ message: '登录过期' });
+    expect(businessErrorOf({ response: { status: 403, data: { code: 403, message: 'Forbidden' } } } as AxiosError)).toBeNull();
+    expect(businessErrorOf({ response: { status: 500, data: '<html>' } } as AxiosError)).toBeNull();
+    expect(businessErrorOf({ response: { status: 400, data: { code: 'x', message: 'm' } } } as AxiosError)).toBeNull();
   });
 
   it('never retries a second time', async () => {

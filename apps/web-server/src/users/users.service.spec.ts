@@ -27,6 +27,7 @@ describe('UsersService', () => {
   let usersRepository: { find: Mock; findOne: Mock; findOneBy: Mock; findAndCount: Mock; save: Mock; delete: Mock };
   let passwordRepository: { save: Mock; delete: Mock; update: Mock };
   let authSessionService: { revokeAll: Mock; invalidateAccountStatus: Mock };
+  let passwordPolicyService: { validate: Mock; assertNotReused: Mock; record: Mock; forget: Mock };
   let rolesService: { findByIds: Mock };
   let weixinPlatformUserService: { remove: Mock; getByAppidAndCode: Mock; bindUser: Mock };
   let smsService: { checkValidCode: Mock };
@@ -53,6 +54,7 @@ describe('UsersService', () => {
     passwordRepository = { save: vi.fn(arg => arg), delete: vi.fn(), update: vi.fn() };
     rolesService = { findByIds: vi.fn() };
     authSessionService = { revokeAll: vi.fn().mockResolvedValue(1), invalidateAccountStatus: vi.fn() };
+    passwordPolicyService = { validate: vi.fn(), assertNotReused: vi.fn(), record: vi.fn(), forget: vi.fn() };
     weixinPlatformUserService = { remove: vi.fn(), getByAppidAndCode: vi.fn(), bindUser: vi.fn() };
     smsService = { checkValidCode: vi.fn() };
     weixinMiniProgramService = { getPhoneNumber: vi.fn() };
@@ -73,6 +75,7 @@ describe('UsersService', () => {
     service = new UsersService(
       usersRepository as any,
       authSessionService as any,
+      passwordPolicyService as any,
       passwordRepository as any,
       rolesService as any,
       weixinPlatformUserService as any,
@@ -286,6 +289,58 @@ describe('UsersService', () => {
         mobile: null,
         headimg: undefined
       });
+    });
+  });
+
+  describe('password policy', () => {
+    it('refuses a weak password before anything is hashed or stored', async () => {
+      passwordPolicyService.validate.mockImplementation(() => {
+        throw new Error('too weak');
+      });
+
+      await expect(service.create({ username: 'bob', password: '12345678', roleIds: [] })).rejects.toThrow('too weak');
+
+      expect(passwordPolicyService.validate).toHaveBeenCalledWith('12345678', { username: 'bob', mobile: undefined });
+      expect(hashPassword).not.toHaveBeenCalled();
+      expect(passwordRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('records the hash of an accepted password in the history', async () => {
+      rolesService.findByIds.mockResolvedValue([]);
+
+      await service.create({ username: 'bob', password: 'Str0ng!pass', mobile: '13800000000', roleIds: [] });
+
+      expect(passwordPolicyService.record.mock.calls[0][1]).toBe('hashed(Str0ng!pass)');
+    });
+
+    it('keeps the history when an account is removed', async () => {
+      manager.getRepository('user').findOne.mockResolvedValue({ id: 'u1', addresses: [], weixinPlatformUsers: [], password: null });
+
+      await service.remove('u1');
+
+      expect(passwordPolicyService.forget).toHaveBeenCalledWith('u1');
+    });
+
+    it('validates a password bound with a username against the account and its history', async () => {
+      usersRepository.findOneBy.mockResolvedValue({ id: 'u1', username: null, mobile: '13800000000' });
+      passwordRepository.save.mockImplementation(arg => arg);
+
+      await service.bindUsername('u1', 'bob', 'Str0ng!pass');
+
+      expect(passwordPolicyService.validate).toHaveBeenCalledWith('Str0ng!pass', { username: 'bob', mobile: '13800000000' });
+      expect(passwordPolicyService.assertNotReused).toHaveBeenCalledWith('u1', 'Str0ng!pass');
+      expect(passwordPolicyService.record).toHaveBeenCalledWith('u1', 'hashed(Str0ng!pass)');
+    });
+
+    it('does not touch the password when the policy rejects it', async () => {
+      usersRepository.findOneBy.mockResolvedValue({ id: 'u1', username: null, mobile: null });
+      passwordPolicyService.validate.mockImplementation(() => {
+        throw new Error('too weak');
+      });
+
+      await expect(service.bindUsername('u1', 'bob', 'weak')).rejects.toThrow('too weak');
+
+      expect(passwordRepository.save).not.toHaveBeenCalled();
     });
   });
 

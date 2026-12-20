@@ -6,8 +6,10 @@ import { CustomCacheService } from 'src/custom-cache/custom-cache.service';
 import { v4 as uuidv4 } from 'uuid';
 import { SmsTypeEnum } from 'src/sms/types';
 import { WeixinMiniProgramService } from 'src/weixin-platform/weixin-mini-program/weixin-mini-program.service';
-import { needsRehash, verifyPassword } from 'src/common/password-hash';
+import { hashPassword, needsRehash, verifyPassword } from 'src/common/password-hash';
+import { loginAttemptFrom } from 'src/iam/login-protection/login-protection.service';
 import { AuthSessionService, type IssuedTokens, type RequestUser, type SessionContext } from 'src/iam/session/auth-session.service';
+import { LoginProtectionService } from 'src/iam/login-protection/login-protection.service';
 
 type LoginContext = SessionContext & { req: Request };
 
@@ -16,28 +18,39 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly authSessionService: AuthSessionService,
+    private readonly loginProtection: LoginProtectionService,
     private readonly smsService: SmsService,
     private readonly cacheService: CustomCacheService,
     private readonly weixinMiniProgramService: WeixinMiniProgramService
   ) {}
 
-  async validateUser(username: string, presented: string): Promise<any> {
+  async validateUser(username: string, presented: string, request?: Request): Promise<any> {
+    const attempt = loginAttemptFrom(request, username);
+    await this.loginProtection.assertAllowed(attempt, request);
     const user = await this.usersService.findUserByName(username, { password: true });
     if (!user?.password?.password) {
+      await hashPassword(presented);
+      await this.failLogin(attempt, 'unknown account', request);
       return null;
     }
-
     const matched = await verifyPassword(user.password.password, presented);
     if (!matched) {
+      await this.failLogin(attempt, 'wrong password', request);
       return null;
     }
-
+    await this.loginProtection.recordSuccess(username);
     if (needsRehash(user.password.password)) {
       await this.usersService.rehashPassword(user.id, user.password.id, presented);
     }
-
     const { password, ...result } = user;
     return result;
+  }
+
+  private async failLogin(attempt: ReturnType<typeof loginAttemptFrom>, reason: string, request?: Request): Promise<void> {
+    const outcome = await this.loginProtection.recordFailure(attempt, reason, request);
+    if (outcome.locked && outcome.scope) {
+      throw this.loginProtection.lockedError(outcome.scope, outcome.lockSeconds ?? 0);
+    }
   }
 
   verifyAccessToken(token: string | undefined) {
@@ -65,8 +78,14 @@ export class AuthService {
   }
 
   async loginBySmsCode(mobile, code, context: LoginContext): Promise<IssuedTokens> {
+    const attempt = loginAttemptFrom(context.req);
+    await this.loginProtection.assertAllowed(attempt, context.req);
     const check = await this.smsService.checkValidCode(mobile, SmsTypeEnum.Login, code);
     if (check === false) {
+      const outcome = await this.loginProtection.recordFailure(attempt, 'wrong sms code', context.req);
+      if (outcome.locked && outcome.scope) {
+        throw this.loginProtection.lockedError(outcome.scope, outcome.lockSeconds ?? 0);
+      }
       throw new HttpException({
         message: '登录失败',
         code: 11002

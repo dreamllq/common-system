@@ -29,6 +29,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     let error = REASON_PHRASES[status];
     let message = 'Internal Server Error';
     let details: unknown = undefined;
+    let retryAfterSeconds: number | undefined = undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -38,6 +39,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       error = REASON_PHRASES[status] || `HTTP ${status}`;
       message = exception.message;
       details = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).details : undefined;
+      const rawRetryAfter = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).retryAfterSeconds : undefined;
+      retryAfterSeconds = typeof rawRetryAfter === 'number' && rawRetryAfter > 0 ? Math.ceil(rawRetryAfter) : undefined;
     } else if (exception instanceof QueryFailedError && DUPLICATE_ENTRY_CODES.includes(String((exception as any).code))) {
       status = HttpStatus.CONFLICT;
       code = status;
@@ -47,8 +50,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
       this.logger.error((exception as Error)?.message, (exception as Error)?.stack);
     }
 
+    if (retryAfterSeconds !== undefined) {
+      response.setHeader('Retry-After', String(retryAfterSeconds));
+    }
     response.status(status).json({
       code,
+      ...(retryAfterSeconds !== undefined ? { retryAfterSeconds } : {}),
       timestamp: new Date().toISOString(),
       path: request.url,
       error,

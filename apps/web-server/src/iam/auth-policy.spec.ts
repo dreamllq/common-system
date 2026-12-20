@@ -11,7 +11,15 @@ describe('loadAuthPolicy', () => {
       idle: { staff: 1800, customer: 2592000 },
       absolute: { staff: 43200, customer: 2592000 },
       refreshGraceSeconds: 30,
-      accountStatusCacheSeconds: 60
+      accountStatusCacheSeconds: 60,
+      loginProtection: {
+        windowSeconds: 900,
+        accountMaxFailures: 5,
+        accountLockSeconds: 900,
+        ipMaxFailures: 30,
+        ipLockSeconds: 900
+      },
+      password: { minLength: 8, minCharacterClasses: 3, history: 5 }
     });
   });
 

@@ -23,5 +23,13 @@ export const envValidationSchema = Joi.object({
   LWS_AUTH_STAFF_IDLE_SECONDS: Joi.number().integer().min(60).optional(),
   LWS_AUTH_CUSTOMER_IDLE_SECONDS: Joi.number().integer().min(60).optional(),
   LWS_AUTH_STAFF_ABSOLUTE_SECONDS: Joi.number().integer().min(60).optional(),
-  LWS_AUTH_CUSTOMER_ABSOLUTE_SECONDS: Joi.number().integer().min(60).optional()
+  LWS_AUTH_CUSTOMER_ABSOLUTE_SECONDS: Joi.number().integer().min(60).optional(),
+  LWS_AUTH_LOGIN_FAILURE_WINDOW_SECONDS: Joi.number().integer().min(1).optional(),
+  LWS_AUTH_LOGIN_MAX_FAILURES: Joi.number().integer().min(0).optional(),
+  LWS_AUTH_LOGIN_LOCK_SECONDS: Joi.number().integer().min(0).optional(),
+  LWS_AUTH_LOGIN_IP_MAX_FAILURES: Joi.number().integer().min(0).optional(),
+  LWS_AUTH_LOGIN_IP_LOCK_SECONDS: Joi.number().integer().min(0).optional(),
+  LWS_AUTH_PASSWORD_MIN_LENGTH: Joi.number().integer().min(4).optional(),
+  LWS_AUTH_PASSWORD_MIN_CLASSES: Joi.number().integer().min(1).max(4).optional(),
+  LWS_AUTH_PASSWORD_HISTORY: Joi.number().integer().min(0).optional()
 });

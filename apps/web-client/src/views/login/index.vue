@@ -58,6 +58,7 @@ import { useRoute } from 'vue-router';
 import { cookieAuthHeaders, markAuthenticatedFor } from '@/services/auth-session';
 import { AuthService, SmsService } from '@/services/api';
 import { ElMessage } from 'element-plus';
+import { InterfaceError } from '@/services/error-definition';
 
 const activeName = ref('login');
 const route = useRoute();
@@ -85,7 +86,7 @@ const onAdminUserSubmit = async () => {
     const redirect = route.query.redirect;
     window.location.href = typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/web';
   } catch (e) {
-    ElMessage.error('用户名或密码错误');
+    ElMessage.error(e instanceof InterfaceError ? e.message : '用户名或密码错误');
   }
 };
 
@@ -112,7 +113,7 @@ const onSmsCodeLogin = async() => {
     const redirect = route.query.redirect;
     window.location.href = typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/web';
   } catch (e) {
-    ElMessage.error('验证码错误或已过期');
+    ElMessage.error(e instanceof InterfaceError ? e.message : '验证码错误或已过期');
   }
 };
 </script>

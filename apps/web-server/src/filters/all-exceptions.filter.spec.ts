@@ -6,13 +6,15 @@ import { AllExceptionsFilter } from './all-exceptions.filter';
 
 const createHost = (url: string) => {
   const json = vi.fn();
+  const setHeader = vi.fn();
   const status = vi.fn(() => ({ json }));
-  const res = { status };
+  const res = { status, setHeader };
   const host = {
     switchToHttp: () => ({ getResponse: () => res, getRequest: () => ({ url }) })
   };
-  return { host: host as any, status, json };
+  return { host: host as any, status, json, setHeader };
 };
+
 
 describe('AllExceptionsFilter', () => {
   let filter: AllExceptionsFilter;
@@ -46,6 +48,23 @@ describe('AllExceptionsFilter', () => {
 
     expect(status).toHaveBeenCalledWith(400);
     expect(json).toHaveBeenCalledWith(expect.objectContaining({ code: 11002, message: '登录失败' }));
+  });
+
+  it('forwards a retry hint as a header and a field', () => {
+    const created = createHost('/api/auth/login');
+    filter.catch(new HttpException({ message: '稍后再试', code: 11014, retryAfterSeconds: 2.2 }, 429), created.host);
+
+    expect(created.status).toHaveBeenCalledWith(429);
+    expect(created.setHeader).toHaveBeenCalledWith('Retry-After', '3');
+    expect(created.json.mock.calls[0][0]).toMatchObject({ code: 11014, message: '稍后再试', retryAfterSeconds: 3 });
+  });
+
+  it('leaves the retry hint out when the exception carries none', () => {
+    const created = createHost('/api/x');
+    filter.catch(new HttpException({ message: 'x' }, 400), created.host);
+
+    expect(created.setHeader).not.toHaveBeenCalled();
+    expect(created.json.mock.calls[0][0]).not.toHaveProperty('retryAfterSeconds');
   });
 
   it('labels the error with the reason phrase of its status', () => {

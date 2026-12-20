@@ -14,6 +14,7 @@ import { WeixinPlatformUser } from 'src/weixin-platform/weixin-platform-user/wei
 import { Address } from 'src/address/address.entity';
 import { hashPassword } from 'src/common/password-hash';
 import { AuthSessionService } from 'src/iam/session/auth-session.service';
+import { PasswordPolicyService } from 'src/iam/password/password-policy.service';
 
 @Injectable()
 export class UsersService {
@@ -21,6 +22,7 @@ export class UsersService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private readonly authSessionService: AuthSessionService,
+    private readonly passwordPolicyService: PasswordPolicyService,
     @InjectRepository(Password)
     private passwordRepository: Repository<Password>,
     private readonly rolesService: RolesService,
@@ -88,9 +90,13 @@ export class UsersService {
     });
     await this.authSessionService.revokeAll(id, 'account_removed');
     await this.authSessionService.invalidateAccountStatus(id);
+    await this.passwordPolicyService.forget(id);
   }
 
   async create(userOption) {
+    if (userOption.password) {
+      this.passwordPolicyService.validate(userOption.password, { username: userOption.username, mobile: userOption.mobile });
+    }
     const roles = await this.rolesService.findByIds(userOption.roleIds);
     const password = new Password();
     password.password = userOption.password ? await hashPassword(userOption.password) : null;
@@ -106,6 +112,7 @@ export class UsersService {
     user.headimg = userOption.headimg;
     const saved = await this.usersRepository.save(user);
     delete saved.password;
+    await this.passwordPolicyService.record(saved.id, password.password);
     return saved;
   }
 
@@ -217,6 +224,8 @@ export class UsersService {
     if (!user) {
       throw new HttpException({ message: '用户不存在' }, HttpStatus.BAD_REQUEST);
     }
+    this.passwordPolicyService.validate(password, { username, mobile: user.mobile });
+    await this.passwordPolicyService.assertNotReused(id, password);
     const pw = new Password();
     pw.password = await hashPassword(password);
     await this.passwordRepository.save(pw);
@@ -224,6 +233,7 @@ export class UsersService {
     user.password = pw;
     const saved = await this.usersRepository.save(user);
     delete saved.password;
+    await this.passwordPolicyService.record(id, pw.password);
     return saved;
   }
 }
