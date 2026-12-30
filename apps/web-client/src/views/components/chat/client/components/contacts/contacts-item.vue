@@ -57,12 +57,12 @@ const onContextMenu = (e : MouseEvent) => {
 
 <style scoped lang="scss">
 .contacts-item{
-  border-bottom: 1px solid #E4E7ED;
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   padding: 10px;
   cursor: pointer;
   &:hover{
-    background-color: #FAFAFA;
+    background-color: var(--color-bg-sunken);
   }
 
   .item-img{

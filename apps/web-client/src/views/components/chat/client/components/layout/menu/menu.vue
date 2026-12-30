@@ -15,7 +15,7 @@ const { list } = useMenuState();
 
 <style scoped>
 .chat-menu{
-  background-color: #303133;
+  background-color: var(--color-neutral-800);
   padding: 0 10px;
   box-sizing: border-box;
   height: 100%;

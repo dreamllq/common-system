@@ -54,7 +54,7 @@ const onMouseDown = (e: MouseEvent) => {
   display: flex;
   width: 100%;
   font-size: 14px;
-  color: #333;
+  color: var(--color-text);
 
   .icon-block {
     flex: none;
@@ -62,7 +62,7 @@ const onMouseDown = (e: MouseEvent) => {
 
     i {
       font-size: 14px;
-      color: #333;
+      color: var(--color-text);
     }
   }
 

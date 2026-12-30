@@ -67,16 +67,16 @@ const onContextMenu = (e : MouseEvent) => {
 
 <style scoped lang="scss">
 .session-item{
-  border-bottom: 1px solid #E4E7ED;
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   padding: 10px;
   cursor: pointer;
   &:hover{
-    background-color: #FAFAFA;
+    background-color: var(--color-bg-sunken);
   }
 
   &.selected{
-    background-color: #FAFAFA;
+    background-color: var(--color-bg-sunken);
   }
 
   .item-img{
@@ -92,16 +92,16 @@ const onContextMenu = (e : MouseEvent) => {
     margin-left: 10px;
     flex: 1;
     overflow: hidden;
-    color: #333;
+    color: var(--color-text);
 
     .tip{
       font-size: 14px;
       overflow: hidden;
-      color: #666;
+      color: var(--color-text-secondary);
       text-overflow: ellipsis;
       word-wrap: none;
       .tip-status{
-        color: #F56C6C;
+        color: var(--color-danger);
         font-weight: bolder;
       }
       .tip-text{

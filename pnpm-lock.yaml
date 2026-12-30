@@ -77,9 +77,6 @@ importers:
       lc-vue-form-filter:
         specifier: ^1.1.2
         version: 1.1.2(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(lc-vue-text-tip@1.2.4(@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3)))(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(lodash@4.17.21)(vue@3.5.48(typescript@6.0.3)))(lodash@4.17.21)(uuid@14.0.3)(vue@3.5.48(typescript@6.0.3))
-      lc-vue-pro-layout:
-        specifier: ^1.1.6
-        version: 1.1.6(@vueuse/shared@15.1.0(vue@3.5.48(typescript@6.0.3)))(eventemitter3@5.0.1)(lc-vue-biz-menu@1.0.0(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
       lc-vue-text-tip:
         specifier: ^1.2.4
         version: 1.2.4(@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3)))(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(lodash@4.17.21)(vue@3.5.48(typescript@6.0.3))
@@ -4103,12 +4100,6 @@ packages:
       element-plus: 2.x
       vue: 3.x
 
-  lc-vue-biz-menu@1.0.0:
-    resolution: {integrity: sha512-vtojZY5mUhJazULtQhuLMg0MA5JeI4euyvXbiZNZp8fh3MA6b+Ys6JtYVl+TfFUGLG31nHUyUuiv8Pl34V6ZrQ==}
-    peerDependencies:
-      element-plus: 2.x
-      vue: 3.x
-
   lc-vue-biz-select@1.1.8:
     resolution: {integrity: sha512-nPLmInBQFySLG9sYBYDz4H00cZd9PSl2j9tqQKbkdBzErZe2+FtysJm7LEzQx92rs7/rFwuyz5IYENkbDY9n1g==}
     peerDependencies:
@@ -4128,14 +4119,6 @@ packages:
       lc-vue-text-tip: '*'
       lodash: '*'
       uuid: '*'
-      vue: 3.x
-
-  lc-vue-pro-layout@1.1.6:
-    resolution: {integrity: sha512-5jGhqIEb06cTxaYREW1qYTqBsveUmEOSN1ofEtB5aiVCl0bXB4qwzU02eI55Joakzp8VdRBHDfx8t5gOH7m7gQ==}
-    peerDependencies:
-      '@vueuse/shared': '*'
-      eventemitter3: '*'
-      lc-vue-biz-menu: '*'
       vue: 3.x
 
   lc-vue-text-tip@1.2.4:
@@ -10787,11 +10770,6 @@ snapshots:
       element-plus: 2.14.10(vue@3.5.48(typescript@6.0.3))
       vue: 3.5.48(typescript@6.0.3)
 
-  lc-vue-biz-menu@1.0.0(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)):
-    dependencies:
-      element-plus: 2.14.10(vue@3.5.48(typescript@6.0.3))
-      vue: 3.5.48(typescript@6.0.3)
-
   lc-vue-biz-select@1.1.8(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(lodash@4.17.21)(vue@3.5.48(typescript@6.0.3)):
     dependencies:
       element-plus: 2.14.10(vue@3.5.48(typescript@6.0.3))
@@ -10808,13 +10786,6 @@ snapshots:
       lc-vue-text-tip: 1.2.4(@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3)))(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(lodash@4.17.21)(vue@3.5.48(typescript@6.0.3))
       lodash: 4.17.21
       uuid: 14.0.3
-      vue: 3.5.48(typescript@6.0.3)
-
-  lc-vue-pro-layout@1.1.6(@vueuse/shared@15.1.0(vue@3.5.48(typescript@6.0.3)))(eventemitter3@5.0.1)(lc-vue-biz-menu@1.0.0(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)):
-    dependencies:
-      '@vueuse/shared': 15.1.0(vue@3.5.48(typescript@6.0.3))
-      eventemitter3: 5.0.1
-      lc-vue-biz-menu: 1.0.0(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
       vue: 3.5.48(typescript@6.0.3)
 
   lc-vue-text-tip@1.2.4(@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3)))(element-plus@2.14.10(vue@3.5.48(typescript@6.0.3)))(lodash@4.17.21)(vue@3.5.48(typescript@6.0.3)):

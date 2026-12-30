@@ -7,7 +7,7 @@
         <el-aside>
           <biz-security-filter @search='onSecuritySearch' />
         </el-aside>
-        <el-container style='margin-top: 16px;'>
+        <el-container>
           <el-main style='padding: 0'>
             <biz-security-table ref='securityTableRef' />
           </el-main>
@@ -19,7 +19,7 @@
         <el-aside>
           <biz-request-filter @search='onRequestSearch' />
         </el-aside>
-        <el-container style='margin-top: 16px;'>
+        <el-container>
           <el-main style='padding: 0'>
             <biz-request-table ref='requestTableRef' />
           </el-main>

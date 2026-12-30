@@ -1,45 +1,10 @@
-
 <template>
-  <div class='page-http-status'>
-    <!-- <img :src='httpStatusImg'> -->
-    <div class='page-info'>
-      <span class='page-tip'>抱歉，您无权访问此页面</span>
-      <el-button type='primary' link @click='goHome'>
-        返回首页
-      </el-button>
-    </div>
-  </div>
+  <HttpStatus
+    code='403'
+    title='无权访问'
+    text='当前账号的角色没有访问这个页面的权限，或者该页面所属的系统不是当前登录的系统。需要权限时请联系管理员调整角色。' />
 </template>
 
-<script>
-// import httpStatusImg from '@/assets/common/403.png';
-
-export default {
-  // data() {
-  //   return { httpStatusImg };
-  // },
-  methods: {
-    goHome() {
-      this.$router.push('/');
-    }
-  }
-};
+<script setup lang="ts">
+import HttpStatus from './status-page.vue';
 </script>
-
-<style lang="scss" scoped>
-.page-http-status {
-  text-align: center;
-  position: relative;
-  top: 50%;
-  transform: translateX(0) translateY(-50%);
-  .page-info {
-    margin-top: 16px;
-  }
-
-  .page-tip {
-    color: #666;
-    font-size: 14px;
-    margin-right: 16px;
-  }
-}
-</style>

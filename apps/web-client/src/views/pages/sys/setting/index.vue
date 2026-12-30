@@ -10,7 +10,7 @@
       </el-tabs>
     </el-aside>
     
-    <el-container style='margin-top: 16px;'>
+    <el-container>
       <el-main style='padding: 0'>
         <template v-if='activeName === "sms"'>
           <sms />

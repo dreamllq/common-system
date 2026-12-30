@@ -50,14 +50,14 @@ const onInputFocus = () => {
   height: 100%;
 
   .message-toolbar{
-    border-bottom: 1px solid #E4E7ED;
+    border-bottom: 1px solid var(--color-border);
     flex: none;
   }
 
   .message-text{
     flex: 1;
     overflow: auto;
-    border-bottom: 1px solid #E4E7ED;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .message-operator {

@@ -117,6 +117,10 @@ pnpm --filter web-server exec puppeteer browsers install chrome
 - **审计**：写操作（POST/PUT/PATCH/DELETE）成功后记录到 `audit_log`（操作人、方法、路径、IP、UA）。生产库没有该表时会记录警告但不影响业务。
 - **其他**：helmet 安全头；production 默认关闭 Swagger；未知请求字段一律拒绝（whitelist + forbidNonWhitelisted）；WebSocket 握手校验 token，失败即断开；房间加入校验归属（本人用户房间或本人名下的 AI 会话）。
 
+## 管理后台的设计
+
+前端有一套成文的设计标准：`apps/web-client/DESIGN.md`。它定义了令牌（颜色、字号、间距、圆角、阴影，全部在 `apps/web-client/src/design/tokens.scss`）、外壳（侧栏、面包屑、搜索、用户菜单，深色模式）、页面结构（列表页、详情页、对话框、树形页）、组件用法（状态标签、确认框、表格工具栏）和文案规则；新增页面必须按它的最小清单登记路由、菜单和页面元数据，`pnpm lint` 里的 `design-check` 会拦住写死颜色和 `!important`。
+
 ## 测试
 
 ### 单元测试

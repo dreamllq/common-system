@@ -17,6 +17,6 @@ const { current } = useMenuState();
 <style scoped lang="scss">
 .chat-aside{
   height: 100%;
-  border-right: 1px solid #E4E7ED;
+  border-right: 1px solid var(--color-border);
 }
 </style>

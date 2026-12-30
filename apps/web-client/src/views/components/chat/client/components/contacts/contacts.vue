@@ -35,7 +35,7 @@ const onNewFriend = () => {
 
   .chat-contacts-header-container{
     flex: none;
-    border-bottom: 1px solid #E4E7ED;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .chat-contacts-new-friend{
@@ -45,10 +45,10 @@ const onNewFriend = () => {
       padding: 10px;
       font-size: 20px;
       line-height: 40px;
-      border-bottom: 1px solid #E4E7ED;
+      border-bottom: 1px solid var(--color-border);
       cursor: pointer;
       &:hover{
-        background-color: #FAFAFA;
+        background-color: var(--color-bg-sunken);
       }
     }
   }

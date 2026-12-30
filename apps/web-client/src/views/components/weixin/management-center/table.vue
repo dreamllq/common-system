@@ -1,58 +1,53 @@
 <template>
   <auto-pagination ref='paginationRef' :fetch-data='fetchData' auto-init>
     <template #default='{data, indexMethod}'>
-      <auto-height-wrapper>
-        <template #default='{size}'>
-          <el-table :data='data' :height='size.height'>
-            <el-table-column
-              type='index'
-              :index='indexMethod'
-              width='60'
-              label='序号' />
-            <el-table-column
-              prop='name'
-              label='名称' />
-            <el-table-column
-              prop='appid'
-              label='appid' />
-            <el-table-column
-              prop='appType'
-              label='类型' />
-            <el-table-column
-              prop='createDate'
-              label='创建时间' />
-            <el-table-column label='操作'>
-              <template #default='{row}'>
-                <el-button link type='primary' @click='onManagement(row)'>
-                  管理
-                </el-button>
-                <el-button link type='primary' @click='onEdit(row)'>
-                  编辑
-                </el-button>
-                <el-button link type='danger' @click='onDelete(row)'>
-                  删除
-                </el-button>
-                <el-button
-                  v-if='row.appType === WeixinAppTypeEnum.OFFICIAL_ACCOUNT'
-                  link
-                  type='primary'
-                  @click='onOfficialAccountConfig(row)'>
-                  配置
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-          <biz-edit-dialog ref='bizEdit' />
-          <official-account-config-edit-dialog ref='officialAccountConfigEdit' />
-        </template>
-      </auto-height-wrapper> 
+      <el-table :data='data'>
+        <el-table-column
+          type='index'
+          :index='indexMethod'
+          width='60'
+          label='序号' />
+        <el-table-column
+          prop='name'
+          label='名称' />
+        <el-table-column
+          prop='appid'
+          label='appid' />
+        <el-table-column
+          prop='appType'
+          label='类型' />
+        <el-table-column
+          prop='createDate'
+          label='创建时间' />
+        <el-table-column label='操作'>
+          <template #default='{row}'>
+            <el-button link type='primary' @click='onManagement(row)'>
+              管理
+            </el-button>
+            <el-button link type='primary' @click='onEdit(row)'>
+              编辑
+            </el-button>
+            <el-button link type='danger' @click='onDelete(row)'>
+              删除
+            </el-button>
+            <el-button
+              v-if='row.appType === WeixinAppTypeEnum.OFFICIAL_ACCOUNT'
+              link
+              type='primary'
+              @click='onOfficialAccountConfig(row)'>
+              配置
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <biz-edit-dialog ref='bizEdit' />
+      <official-account-config-edit-dialog ref='officialAccountConfigEdit' />
     </template>
   </auto-pagination>
 </template>
 
 <script setup lang="ts">
 import { AutoPagination } from 'lc-vue-auto-pagination';
-import { AutoHeightWrapper } from 'lc-vue-auto-height-wrapper';
 import { ref, onMounted } from 'vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import BizEditDialog from './edit-dialog.vue';

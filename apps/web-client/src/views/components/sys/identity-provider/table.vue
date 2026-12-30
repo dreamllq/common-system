@@ -13,16 +13,16 @@
       </el-table-column>
       <el-table-column label='状态'>
         <template #default='{row}'>
-          <el-tag :type='row.enabled ? "success" : "info"'>
+          <StatusTag :tone='row.enabled ? "success" : "neutral"'>
             {{ row.enabled ? '已启用' : '已停用' }}
-          </el-tag>
+          </StatusTag>
         </template>
       </el-table-column>
       <el-table-column label='自动注册'>
         <template #default='{row}'>
-          <el-tag :type='row.autoRegister ? "warning" : "info"'>
+          <StatusTag :tone='row.autoRegister ? "warning" : "neutral"'>
             {{ row.autoRegister ? '自动注册' : '不自动注册' }}
-          </el-tag>
+          </StatusTag>
         </template>
       </el-table-column>
       <el-table-column label='AppID / ClientID'>
@@ -55,6 +55,7 @@
 
 <script setup lang="ts">
 import { onBeforeMount, ref } from 'vue';
+import { StatusTag } from '@/components/ui';
 import { AuthzService } from '@/services/api';
 import { providerLabel, providerViews, sortedProviders, type ProviderView } from '@/services/third-party';
 import BizEditDialog from './edit-dialog.vue';

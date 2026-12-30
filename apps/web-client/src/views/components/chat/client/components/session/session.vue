@@ -26,7 +26,7 @@ const { list } = useSessionState();
 
   .chat-session-header{
     padding: 10px;
-    border-bottom: 1px solid #E4E7ED;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .chat-session-list{

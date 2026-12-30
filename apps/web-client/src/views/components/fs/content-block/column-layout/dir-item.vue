@@ -61,7 +61,7 @@ defineProps({
   &.selected, &.path.selected{
     background-color: var(--el-color-primary);
     border-color: var(--el-color-primary);
-    color: #fff;
+    color: var(--color-text-inverse);
   }
 
   &.path{

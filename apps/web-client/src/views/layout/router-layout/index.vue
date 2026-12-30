@@ -1,120 +1,70 @@
 <template>
-  <div class='common-layout'>
-    <el-container class='container'>
-      <el-header class='header'>
-        <l-header>
-          <template #logo>
-            <slot name='logo' />
-          </template>
-          <template #toolbar>
-            <slot name='toolbar' />
-          </template>
-        </l-header>
-      </el-header>
-      <el-container style='overflow: hidden;'>
-        <el-aside width='260px' class='aside'>
-          <aside-menu :menu-list='menuList' :menu-index='menuIndex' :route-data='routeData' />
-        </el-aside>
-        <el-container>
-          <el-main>
-            <slot />
-          </el-main>
-        </el-container>
-      </el-container>
-    </el-container>
+  <div class='sub-nav'>
+    <div class='sub-nav__bar ui-card'>
+      <div class='sub-nav__lead'>
+        <slot name='logo' />
+      </div>
+      <aside-menu
+        :menu-list='menuList'
+        :menu-index='menuIndex'
+        :route-data='routeData' />
+      <div class='sub-nav__tools'>
+        <slot name='toolbar' />
+      </div>
+    </div>
+    <div class='sub-nav__body'>
+      <slot />
+    </div>
   </div>
 </template>
 
-<script>
-import Menu from './menu.vue';
-import LHeader from './header.vue';
+<script setup lang="ts">
+import { toRef } from 'vue';
+import type { PropType } from 'vue';
+import AsideMenu from './menu.vue';
+import type { MenuItemConfig } from '@/configs/menu-configs/types';
 
-export default {
-  name: 'Layout',
-  components: {
-    AsideMenu: Menu,
-    LHeader 
-  },
-  props: {
-    menuList: {
-      type: Array,
-      default: () => [] 
-    },
-    routeData: {
-      type: Function,
-      default: () => ({})
-    }
-  },
-  data() {
-    return {
-      menuIndex: null,
-      newMenus: [],
-      hasPermission: false,
-      permissionChecking: true,
-      isCollapse: false
-    };
-  },
-  watch: {
-    $route: {
-      handler() {
-        this.setMenuIndex();
-      },
-      // 深度观察监听
-      deep: true,
-      immediate: true
-    }
-  },
-  mounted() {
-    this.menuInit();
-  },
-  methods: {
-    menuInit() {
-      let flatMapCb = item => Array.isArray(item.children) && item.children.length > 0 ? item.children.flatMap(flatMapCb) : item;
-      this.newMenus = [...this.menuList].flatMap(flatMapCb);
-      this.setMenuIndex();
-    },
-    // 设置Menu选中
-    setMenuIndex() {
-      if (this.$route) {
-        const pathName = this.$route.name;
-        let val = this.newMenus.find((item) => pathName === item.key);
-        for (const item of this.newMenus) {
-          if (item.subPages !== undefined) {
-            for (const page of item.subPages) {
-              if (pathName === page) {
-                val = item;
-              }
-            }
-          }
-        }
-        if (val !== undefined) {
-          this.menuIndex = val.key;
-        }
-      } 
-    },
-    handleCollapse() {
-      this.isCollapse = !this.isCollapse;
-      this.$refs.asideMenu.handleCollapse(this.isCollapse);
-    }
-  }
-};
+const props = defineProps({
+  menuList: { type: Array as PropType<MenuItemConfig[]>, default: () => [] },
+  menuIndex: { type: String as PropType<string | null>, default: null },
+  /** Kept for the pages that still pass it; the tabs navigate by route name and need nothing else. */
+  routeData: { type: Function as PropType<() => unknown>, default: undefined }
+});
+const menuList = toRef(props, 'menuList');
+const menuIndex = toRef(props, 'menuIndex');
+const routeData = toRef(props, 'routeData');
 </script>
 
 <style lang="scss" scoped>
-.flex-grow {
-  flex-grow: 1;
+.sub-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
 }
-.common-layout{
-    height: 100%;
-    overflow: hidden;
-    .container{
-        height: 100%; 
-        .header{
-            border-bottom: 1px solid var(--el-border-color-light);
-        }
-        .aside{
-            border-right: 1px solid var(--el-border-color-light);
-        }
-    }
+
+.sub-nav__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) 0 var(--space-5);
+}
+
+.sub-nav__lead {
+  flex: none;
+  min-width: 220px;
+  padding: var(--space-2) 0;
+}
+
+.sub-nav__tools {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sub-nav__body {
+  min-height: 240px;
 }
 </style>

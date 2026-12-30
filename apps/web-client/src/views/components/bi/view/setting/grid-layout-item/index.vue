@@ -81,7 +81,7 @@ const style = computed(() => (position.value ? {
 <style scoped lang="scss">
 .grid-layout-item{
   position: absolute;
-  background-color: #fff;
+  background-color: var(--color-bg-surface);
   top: 0;
   left: 0;
   overflow: hidden;

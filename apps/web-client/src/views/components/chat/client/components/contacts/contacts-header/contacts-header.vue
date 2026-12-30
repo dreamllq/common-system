@@ -4,7 +4,7 @@
       <el-input placeholder='请输入' />
     </div>
     <div class='header-btn'>
-      <el-button @click='onAdd'>
+      <el-button type='primary' @click='onAdd'>
         添加
       </el-button>
     </div>

@@ -55,7 +55,7 @@ const onAgree = async () => {
 
 <style scoped lang="scss">
 .new-friend-item{
-  border-bottom: 1px solid #E4E7ED;
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   padding: 10px;
 

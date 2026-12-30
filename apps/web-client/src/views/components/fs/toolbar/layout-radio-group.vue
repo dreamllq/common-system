@@ -19,7 +19,7 @@ const { layout } = useFsGlobalState();
 <style scoped lang="scss">
 @import url('./layout-iconfont/iconfont.css');
 
-.iconfont {
-  font-size: 20px !important;
+.iconfont.iconfont {
+  font-size: var(--font-size-xl);
 }
 </style>

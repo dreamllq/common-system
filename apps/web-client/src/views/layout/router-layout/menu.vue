@@ -1,78 +1,58 @@
 <template>
   <el-menu
-    ref='menu'
-    :router='true'
-    :collapse='isCollapse'
+    class='sub-tabs'
+    mode='horizontal'
     :default-active='menuIndex'
-    style='border: 0'
-  >
-    <template v-for='item in menuList'>
-      <sub-menu
-        v-if='Array.isArray(item.children) && item.children.length > 0'
-        :key='item.key'
-        popper-class='layout-popper'
-        :menu-item='item'
-      />
-      <el-menu-item
-        v-else
-        :key='item.key.toString()'
-        :route='{
-          name: item.key,
-          ...routeData()
-        }'
-        :index='item.key'
-      >
-        <el-icon v-if='item.icon'>
-          <component :is='item.icon' />
-        </el-icon>
+    :ellipsis='false'
+    @select='onSelect'>
+    <template v-for='item in menuList' :key='item.key'>
+      <el-sub-menu
+        v-if='item.children && item.children.length > 0'
+        :index='item.key'>
         <template #title>
           {{ item.label }}
         </template>
+        <el-menu-item
+          v-for='child in item.children'
+          :key='child.key'
+          :index='child.key'>
+          {{ child.label }}
+        </el-menu-item>
+      </el-sub-menu>
+      <el-menu-item
+        v-else
+        :index='item.key'>
+        {{ item.label }}
       </el-menu-item>
     </template>
   </el-menu>
 </template>
-    
-<script>
-import SubMenu from './sub-menu.jsx';
-export default {
-  components: { SubMenu },
-  props: {
-    menuList: {
-      type: Array,
-      default: () => [] 
-    },
-    menuIndex: {
-      type: String,
-      default: null 
-    },
-    routeData: {
-      type: Function,
-      default: () => ({})
-    }
-  },
-  data() {
-    return { isCollapse: false };
-  },
-  computed: {},
-  created() {
-  },
-  methods: {
-    handleCollapse(isCollapse) {
-      this.isCollapse = isCollapse;
-    }
-  }
-};
+
+<script setup lang='ts'>
+import { useRouter } from 'vue-router';
+import type { MenuItemConfig } from '@/configs/menu-configs/types';
+
+defineProps<{ menuList: MenuItemConfig[]; menuIndex: string | null; routeData?: () => unknown }>();
+const router = useRouter();
+
+const onSelect = (key: string) => router.push({ name: key });
 </script>
 
-<style lang="scss">
-.layout-popper {
-  position: fixed !important;
+<style lang='scss' scoped>
+.sub-tabs {
+  --el-menu-horizontal-height: 44px;
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: var(--color-text-secondary);
+  --el-menu-hover-text-color: var(--color-text);
+  --el-menu-active-color: var(--color-primary);
+  --el-menu-hover-bg-color: transparent;
+  border-bottom: 0;
+  font-weight: var(--font-weight-medium);
 
-  >.el-menu--popup  {
-
-      max-height: 400px;
-      overflow-y: auto;
-    }
+  :deep(.el-menu-item),
+  :deep(.el-sub-menu__title) {
+    font-size: var(--font-size-sm);
+    border-bottom-width: 2px;
+  }
 }
 </style>

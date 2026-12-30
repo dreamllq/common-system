@@ -8,14 +8,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "generate": "openapi-ts",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/design-check.mjs",
     "lint:fix": "eslint . --fix",
     "typecheck": "node scripts/typecheck.mjs",
     "typecheck:update": "node scripts/typecheck.mjs --update",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "design:check": "node scripts/design-check.mjs"
   },
   "dependencies": {
     "@antv/g2": "^5.4.9",
@@ -37,7 +38,6 @@
     "lc-vue-biz-select": "^1.1.8",
     "lc-vue-flex": "^1.0.1",
     "lc-vue-form-filter": "^1.1.2",
-    "lc-vue-pro-layout": "^1.1.6",
     "lc-vue-text-tip": "^1.2.4",
     "lodash": "^4.17.21",
     "marked": "^18.4.2",

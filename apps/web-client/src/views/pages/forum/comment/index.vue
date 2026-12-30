@@ -21,15 +21,15 @@
         </el-col>
       </el-row>
     </el-aside>
-    <el-aside style='margin-top: 24px'>
+    <el-aside>
       <biz-filter @search='onSearch' />
     </el-aside>
-    <el-aside style='margin-top: 24px'>
-      <el-button @click='onAdd'>
+    <el-aside>
+      <el-button type='primary' @click='onAdd'>
         创建
       </el-button>
     </el-aside>
-    <el-container style='margin-top: 16px;'>
+    <el-container>
       <el-main style='padding: 0'>
         <biz-table ref='bizTableRef' :post-id='postId' />
         <biz-add-dialog ref='bizAdd' :post-id='postId' />

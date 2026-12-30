@@ -37,11 +37,11 @@ const style = computed(() => ({
     border-radius: 4px;
     cursor: pointer;
     user-select: none;
-    background-color: #fff;
+    background-color: var(--color-bg-surface);
     pointer-events: none;
     z-index: 1;
     font-size: 14px;
-    color: #333;
+    color: var(--color-text);
     user-select: none;
     padding: 8px;
     overflow: hidden;

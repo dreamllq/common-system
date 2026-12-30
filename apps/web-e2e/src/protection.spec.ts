@@ -189,7 +189,7 @@ test.describe('@smoke', () => {
     const row = page.getByRole('row').filter({ hasText: username });
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: '删除' }).click();
-    await page.getByRole('button', { name: /确定|确认|OK/ }).click();
+    await page.locator('.el-message-box').getByRole('button', { name: '删除' }).click();
 
     const dialog = page.getByRole('dialog', { name: '验证身份' });
     await expect(dialog).toBeVisible();

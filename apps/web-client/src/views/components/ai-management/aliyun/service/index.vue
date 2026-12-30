@@ -4,7 +4,7 @@
       <biz-filter @search='onSearch' />
     </el-aside>
     <el-aside style='margin-top: 24px'>
-      <el-button @click='onAdd'>
+      <el-button type='primary' @click='onAdd'>
         创建
       </el-button>
     </el-aside>

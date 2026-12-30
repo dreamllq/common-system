@@ -122,9 +122,9 @@ const send = async () => {
   .content{
     padding-right: 100px;
     .content-inner{
-      border: 1px solid #333;
-      background-color: #eee;
-      color: #333;
+      border: 1px solid var(--color-border-strong);
+      background-color: var(--color-bg-hover);
+      color: var(--color-text);
       font-size: 12px;
       line-height: 1.4;
       padding: 0 8px;

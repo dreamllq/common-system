@@ -1,11 +1,11 @@
 <template>
   <el-container direction='vertical'>
     <el-aside>
-      <el-button @click='onAdd'>
+      <el-button type='primary' @click='onAdd'>
         登记外部系统
       </el-button>
     </el-aside>
-    <el-container style='margin-top: 16px;'>
+    <el-container>
       <el-main style='padding: 0'>
         <el-table :data='systems'>
           <el-table-column
@@ -16,16 +16,16 @@
             label='系统名称' />
           <el-table-column label='类型'>
             <template #default='{row}'>
-              <el-tag :type='row.builtin === true ? "info" : "success"'>
+              <StatusTag :tone='row.builtin === true ? "neutral" : "brand"'>
                 {{ kindLabel(row.kind) }}
-              </el-tag>
+              </StatusTag>
             </template>
           </el-table-column>
           <el-table-column label='状态'>
             <template #default='{row}'>
-              <el-tag :type='row.isActive === false ? "danger" : "success"'>
+              <StatusTag :tone='row.isActive === false ? "danger" : "success"'>
                 {{ row.isActive === false ? '已停用' : '启用' }}
-              </el-tag>
+              </StatusTag>
             </template>
           </el-table-column>
           <el-table-column
@@ -57,6 +57,7 @@
 </template>
 
 <script setup lang="ts">
+import { StatusTag } from '@/components/ui';
 import { onBeforeMount, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { IamSystem, AuthzService } from '@/services/api';

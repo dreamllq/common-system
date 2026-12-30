@@ -30,12 +30,24 @@ const resourceWith = async (admin: APIRequestContext, key: string) =>
 const usersOf = async (admin: APIRequestContext) =>
   ((await (await admin.get('/api/users')).json()).data as { id: string; username: string }[]);
 
-const weekdayAfterTomorrow = () => {
-  const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', weekday: 'short' }).format(new Date());
-  return (({ Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 } as Record<string, number>)[weekday] % 7) + 1;
+const WEEKDAYS: Record<string, [number, string]> = {
+  Mon: [1, '周一'],
+  Tue: [2, '周二'],
+  Wed: [3, '周三'],
+  Thu: [4, '周四'],
+  Fri: [5, '周五'],
+  Sat: [6, '周六'],
+  Sun: [7, '周日']
 };
 
-const NEVER: Record<string, unknown> = { time: { windows: [{ days: [weekdayAfterTomorrow()], from: '00:00', to: '00:01' }] } };
+/** A window on a day that is not today in the server's time zone, so it never matches "now". */
+const neverDay = () => {
+  const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', weekday: 'short' }).format(new Date());
+  return WEEKDAYS[weekday][0] % 7 === 0 ? 2 : WEEKDAYS[weekday][0] % 7 + 2;
+};
+const neverLabel = () => Object.values(WEEKDAYS).find(([day]) => day === neverDay())![1];
+
+const NEVER: Record<string, unknown> = { time: { windows: [{ days: [neverDay()], from: '00:00', to: '00:01' }] } };
 const ALWAYS: Record<string, unknown> = { time: { windows: [{ from: '00:00', to: '00:00' }] } };
 
 const createRole = async (admin: APIRequestContext, headers: Record<string, string>, data: Record<string, unknown>) => {
@@ -78,7 +90,7 @@ test.describe('@smoke', () => {
     const events = (await (await admin.get(`/api/audit/security?action=access.denied&userId=${created.id}`)).json()).data.list as { reason: string; details: { blocked: { role: string; permission: string; failures: { dimension: string }[] }[] } }[];
     expect(events).toContainEqual(
       expect.objectContaining({
-        reason: expect.stringMatching(new RegExp(`^role conditions failed: ${roleName}（访问时段：仅允许 周一 00:00-00:01（Asia/Shanghai），当前 `)),
+        reason: expect.stringMatching(new RegExp(`^role conditions failed: ${roleName}（访问时段：仅允许 ${neverLabel()} 00:00-00:01（Asia/Shanghai），当前 `)),
         details: {
           required: ['mall_read'],
           route: 'GET /api/mall/shop',
@@ -266,7 +278,7 @@ test.describe('@smoke', () => {
     await page.goto(`${e2eEnv.webBasePath}/sys/roles`);
     const row = page.getByRole('row').filter({ hasText: roleName });
     await expect(row.getByText('自定义部门（1 个）')).toBeVisible();
-    await expect(row.getByText('访问时段 周一 00:00-00:01')).toBeVisible();
+    await expect(row.getByText(`访问时段 ${neverLabel()} 00:00-00:01`)).toBeVisible();
     await row.getByRole('button', { name: '编辑' }).click();
     const dialog = page.getByRole('dialog', { name: '编辑' });
     await expect(dialog.getByText('自定义部门', { exact: true })).toBeVisible();
@@ -275,7 +287,7 @@ test.describe('@smoke', () => {
     await expect(windowRow).toContainText('00:00');
     await expect(windowRow).toContainText('00:01');
     await expect(dialog.getByRole('button', { name: '确认' })).toBeInViewport();
-    await expect(windowRow.locator('.el-checkbox.is-checked')).toHaveText(['周一']);
+    await expect(windowRow.locator('.el-checkbox.is-checked')).toHaveText([neverLabel()]);
     const rules = dialog.getByRole('table').filter({ hasText: 'mall_read' });
     await expect(rules).toContainText('商城管理-查询');
     await expect(rules).toContainText('访问时段 继承角色；来源网络 禁止 127.0.0.1');
@@ -293,7 +305,7 @@ test.describe('@smoke', () => {
     await expect(page.getByText(/没有任何角色的条件得到满足/)).toBeVisible();
     const explained = page.getByRole('row').filter({ hasText: roleName });
     await expect(explained.getByText('拦下')).toBeVisible();
-    await expect(explained.getByText(/仅允许 周一 00:00-00:01/)).toBeVisible();
+    await expect(explained.getByText(new RegExp(`仅允许 ${neverLabel()} 00:00-00:01`))).toBeVisible();
     await expect(explained.getByText(/在禁止的网段内/)).toBeVisible();
     await expect(explained.getByText('仅本人数据', { exact: true })).toBeVisible();
 

@@ -10,7 +10,7 @@
         <el-tab-pane label='数据预览' name='view' />
       </el-tabs>
     </el-aside>
-    <el-container style='margin-top: 16px;'>
+    <el-container>
       <el-main style='padding: 0'>
         <bi-data-struct v-if="activeName === 'struct'" />
         <bi-data-rule v-if="activeName === 'rule'" />

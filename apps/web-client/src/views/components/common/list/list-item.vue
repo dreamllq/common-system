@@ -15,7 +15,7 @@
 
 <style scoped lang="scss">
 .list-item{
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-border);
   padding: 4px 0;
   display: flex;
 

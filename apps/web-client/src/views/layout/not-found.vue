@@ -1,45 +1,10 @@
-
 <template>
-  <div class='page-http-status'>
-    <!-- <img :src='httpStatusImg'> -->
-    <div class='page-info'>
-      <span class='page-tip'>哎呀，打不开网页了</span>
-      <el-button type='primary' link @click='goHome'>
-        返回首页
-      </el-button>
-    </div>
-  </div>
+  <HttpStatus
+    code='404'
+    title='页面不存在'
+    text='链接可能已经失效，或者页面被移动了。可以回到首页，或用搜索找到要去的页面。' />
 </template>
 
-<script>
-// import httpStatusImg from '@/assets/common/404.png';
-
-export default {
-  // data() {
-  //   return { httpStatusImg };
-  // },
-  methods: {
-    goHome() {
-      this.$router.push('/');
-    }
-  }
-};
+<script setup lang="ts">
+import HttpStatus from './status-page.vue';
 </script>
-
-<style lang="scss" scoped>
-.page-http-status {
-  text-align: center;
-  position: relative;
-  top: 50%;
-  transform: translateX(0) translateY(-50%);
-  .page-info {
-    margin-top: 16px;
-  }
-
-  .page-tip {
-    color: #666;
-    font-size: 14px;
-    margin-right: 16px;
-  }
-}
-</style>

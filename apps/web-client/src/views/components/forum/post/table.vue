@@ -1,50 +1,45 @@
 <template>
   <auto-pagination ref='paginationRef' :fetch-data='fetchData' auto-init>
     <template #default='{data, indexMethod}'>
-      <auto-height-wrapper>
-        <template #default='{size}'>
-          <el-table :data='data' :height='size.height'>
-            <el-table-column
-              type='index'
-              :index='indexMethod'
-              width='60'
-              label='序号' />
-            <el-table-column
-              prop='title'
-              label='名称' />
-            <el-table-column
-              prop='section.name'
-              label='板块' />
-            <el-table-column
-              prop='creator.nickName'
-              label='创建人' />
-            <el-table-column
-              prop='createDate'
-              label='创建时间' />
-            <el-table-column label='操作'>
-              <template #default='{row}'>
-                <el-button link type='primary' @click='onEdit(row)'>
-                  编辑
-                </el-button>
-                <el-button link type='danger' @click='onDelete(row)'>
-                  删除
-                </el-button>
-                <el-button link type='primary' @click='onCommentManagement(row)'>
-                  评论管理
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-          <biz-edit-dialog ref='bizEdit' />
-        </template>
-      </auto-height-wrapper> 
+      <el-table :data='data'>
+        <el-table-column
+          type='index'
+          :index='indexMethod'
+          width='60'
+          label='序号' />
+        <el-table-column
+          prop='title'
+          label='名称' />
+        <el-table-column
+          prop='section.name'
+          label='板块' />
+        <el-table-column
+          prop='creator.nickName'
+          label='创建人' />
+        <el-table-column
+          prop='createDate'
+          label='创建时间' />
+        <el-table-column label='操作'>
+          <template #default='{row}'>
+            <el-button link type='primary' @click='onEdit(row)'>
+              编辑
+            </el-button>
+            <el-button link type='danger' @click='onDelete(row)'>
+              删除
+            </el-button>
+            <el-button link type='primary' @click='onCommentManagement(row)'>
+              评论管理
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <biz-edit-dialog ref='bizEdit' />
     </template>
   </auto-pagination>
 </template>
 
 <script setup lang="ts">
 import { AutoPagination } from 'lc-vue-auto-pagination';
-import { AutoHeightWrapper } from 'lc-vue-auto-height-wrapper';
 import { ref, onMounted } from 'vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import BizEditDialog from './edit-dialog.vue';

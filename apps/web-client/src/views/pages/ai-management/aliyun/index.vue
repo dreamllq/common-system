@@ -11,7 +11,7 @@
         <el-tab-pane label='会话' name='session' />
       </el-tabs>
     </el-aside>
-    <el-container style='margin-top: 16px;'>
+    <el-container>
       <el-main style='padding: 0'>
         <aliyun-account v-if='activeName === "account"' />
         <aliyun-ocr v-else-if='activeName === "ocr"' />

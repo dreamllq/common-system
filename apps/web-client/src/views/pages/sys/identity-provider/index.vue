@@ -5,7 +5,7 @@
         为本系统接入第三方登录：填好第三方平台分配的 AppID 与 AppSecret 后启用，登录页就会出现对应的按钮。密钥保存后不再显示。
       </div>
     </el-aside>
-    <el-container style='margin-top: 16px;'>
+    <el-container>
       <el-main style='padding: 0'>
         <biz-table ref='bizTableRef' />
       </el-main>

@@ -1,0 +1,451 @@
+// Base styles: reset, typography, surfaces and the Element Plus / lc-vue refinements that give the
+// console its density and calm. Everything here reads the tokens; nothing introduces a literal value.
+@use './tokens';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+html {
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  min-width: 320px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
+h1 {
+  font-size: var(--font-size-2xl);
+}
+
+h2 {
+  font-size: var(--font-size-xl);
+}
+
+h3 {
+  font-size: var(--font-size-lg);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-primary-hover);
+  }
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  background-clip: padding-box;
+
+  &:hover {
+    background: var(--color-neutral-400);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+// ---- Surfaces -------------------------------------------------------------------------------------
+
+.ui-card {
+  background: var(--color-bg-surface);
+  border: var(--border-width) var(--border-style) var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.ui-sunken {
+  background: var(--color-bg-sunken);
+}
+
+// ---- Text helpers ---------------------------------------------------------------------------------
+
+.ui-text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.ui-text-muted {
+  color: var(--color-text-muted);
+}
+
+.ui-text-mono {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+
+.ui-text-danger {
+  color: var(--color-danger-text);
+}
+
+// ---- Layout helpers -------------------------------------------------------------------------------
+
+.ui-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ui-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ui-row--between {
+  justify-content: space-between;
+}
+
+.ui-row--wrap {
+  flex-wrap: wrap;
+}
+
+.ui-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ---- Element Plus refinements ---------------------------------------------------------------------
+
+.el-button {
+  font-weight: var(--font-weight-medium);
+
+  &.el-button--primary:not(.is-plain):not(.is-link):not(.is-text) {
+    box-shadow: var(--shadow-sm);
+  }
+
+  &.is-link {
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.el-button--small {
+  padding: 5px 10px;
+}
+
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  box-shadow: 0 0 0 1px var(--color-border-strong) inset;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    box-shadow: 0 0 0 1px var(--color-neutral-400) inset;
+  }
+
+  &.is-focus,
+  &:focus {
+    box-shadow: 0 0 0 1px var(--color-primary) inset, 0 0 0 3px var(--color-primary-soft);
+  }
+}
+
+.el-form-item__label {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.el-form--label-top .el-form-item__label {
+  padding-bottom: var(--space-1);
+  line-height: var(--line-height-tight);
+}
+
+.el-form-item {
+  margin-bottom: var(--space-4);
+}
+
+.el-table {
+  --el-table-header-bg-color: var(--color-bg-sunken);
+  --el-table-header-text-color: var(--color-text-secondary);
+  --el-table-row-hover-bg-color: var(--color-primary-soft);
+  --el-table-border-color: var(--color-border);
+  font-size: var(--font-size-sm);
+
+  th.el-table__cell {
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.02em;
+  }
+
+  .el-table__cell {
+    padding: 10px 0;
+  }
+}
+
+.el-tag {
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-sm);
+}
+
+.el-tag--small {
+  height: 22px;
+  padding: 0 6px;
+}
+
+.el-dialog {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  border: var(--border-width) var(--border-style) var(--color-border);
+
+  .el-dialog__header {
+    margin-right: 0;
+    padding: var(--space-5) var(--space-6) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .el-dialog__title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .el-dialog__body {
+    padding: var(--space-5) var(--space-6);
+  }
+
+  .el-dialog__footer {
+    padding: var(--space-3) var(--space-6) var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.el-dropdown-menu {
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.el-dropdown-menu__item {
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  line-height: 34px;
+}
+
+.el-popper.is-light {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+.el-message {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  background: var(--color-bg-surface);
+}
+
+.el-message-box {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-5) var(--space-6);
+
+  .el-message-box__title {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .el-message-box__message {
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-loose);
+  }
+}
+
+.el-tabs--top .el-tabs__header {
+  margin-bottom: var(--space-4);
+}
+
+.el-tabs__item {
+  font-weight: var(--font-weight-medium);
+}
+
+.el-descriptions__label.el-descriptions__cell.is-bordered-label {
+  background: var(--color-bg-sunken);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.el-alert {
+  border-radius: var(--radius-lg);
+}
+
+.el-card {
+  border-radius: var(--radius-lg);
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+.el-pagination {
+  --el-pagination-button-bg-color: transparent;
+  --el-pagination-hover-color: var(--color-primary);
+
+  .el-pager li.is-active {
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.el-tree {
+  --el-tree-node-hover-bg-color: var(--color-bg-hover);
+  --el-tree-node-content-height: 32px;
+}
+
+.el-divider--horizontal {
+  margin: var(--space-4) 0;
+}
+
+.el-empty__description p {
+  color: var(--color-text-muted);
+}
+
+// ---- lc-vue refinements ----------------------------------------------------------------------------
+
+.form-grid {
+  color: var(--color-text-secondary);
+
+  .form-grid-cell--label {
+    width: auto;
+    min-width: 72px;
+    margin-right: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  .form-grid-row {
+    margin-bottom: 0;
+  }
+
+  .form-grid-btn-group {
+    text-align: right;
+  }
+}
+
+// ---- Standard page frame for pages that still lay themselves out with el-container ---------------------
+// Pages wrapped by the frame keep their own el-container / el-aside / el-main markup; these rules give
+// that markup the surface language of the design system without touching each page.
+
+.page .el-container.is-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  height: auto;
+  overflow: visible;
+
+  > .el-aside {
+    width: 100%;
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-bg-surface);
+    border: var(--border-width) var(--border-style) var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: visible;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  > .el-container {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .el-main {
+    width: 100%;
+    padding: var(--space-5);
+    background: var(--color-bg-surface);
+    border: var(--border-width) var(--border-style) var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: visible;
+  }
+}
+
+.page .el-form.inline-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+// Toolbars: an aside that only carries buttons is a toolbar row, not a card.
+.page .el-container.is-vertical > .el-aside:has(.el-button):not(:has(.el-form, .form-grid)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.page .el-container.is-vertical > .el-aside:has(.el-form, .form-grid) .form-grid {
+  row-gap: var(--space-2);
+}
+
+// Tall dialogs keep their footer in reach: the body scrolls, the buttons stay put.
+.el-dialog.scroll-body .el-dialog__body {
+  max-height: calc(100vh - var(--layout-header-height) - 260px);
+  overflow-y: auto;
+}

@@ -1,0 +1,105 @@
+// Maps the design tokens onto Element Plus. No component overrides the variables with literal values.
+@use 'sass:color';
+
+:root,
+[data-theme='dark'] {
+  --el-color-primary: var(--color-primary);
+  --el-color-primary-light-3: color-mix(in srgb, var(--color-primary) 70%, var(--color-bg-surface));
+  --el-color-primary-light-5: color-mix(in srgb, var(--color-primary) 50%, var(--color-bg-surface));
+  --el-color-primary-light-7: color-mix(in srgb, var(--color-primary) 30%, var(--color-bg-surface));
+  --el-color-primary-light-8: color-mix(in srgb, var(--color-primary) 20%, var(--color-bg-surface));
+  --el-color-primary-light-9: var(--color-primary-soft);
+  --el-color-primary-dark-2: var(--color-primary-active);
+
+  --el-color-success: var(--color-success);
+  --el-color-success-light-3: color-mix(in srgb, var(--color-success) 70%, var(--color-bg-surface));
+  --el-color-success-light-5: color-mix(in srgb, var(--color-success) 50%, var(--color-bg-surface));
+  --el-color-success-light-7: color-mix(in srgb, var(--color-success) 30%, var(--color-bg-surface));
+  --el-color-success-light-8: color-mix(in srgb, var(--color-success) 20%, var(--color-bg-surface));
+  --el-color-success-light-9: var(--color-success-bg);
+  --el-color-success-dark-2: var(--color-success-text);
+
+  --el-color-warning: var(--color-warning);
+  --el-color-warning-light-3: color-mix(in srgb, var(--color-warning) 70%, var(--color-bg-surface));
+  --el-color-warning-light-5: color-mix(in srgb, var(--color-warning) 50%, var(--color-bg-surface));
+  --el-color-warning-light-7: color-mix(in srgb, var(--color-warning) 30%, var(--color-bg-surface));
+  --el-color-warning-light-8: color-mix(in srgb, var(--color-warning) 20%, var(--color-bg-surface));
+  --el-color-warning-light-9: var(--color-warning-bg);
+  --el-color-warning-dark-2: var(--color-warning-text);
+
+  --el-color-danger: var(--color-danger);
+  --el-color-danger-light-3: color-mix(in srgb, var(--color-danger) 70%, var(--color-bg-surface));
+  --el-color-danger-light-5: color-mix(in srgb, var(--color-danger) 50%, var(--color-bg-surface));
+  --el-color-danger-light-7: color-mix(in srgb, var(--color-danger) 30%, var(--color-bg-surface));
+  --el-color-danger-light-8: color-mix(in srgb, var(--color-danger) 20%, var(--color-bg-surface));
+  --el-color-danger-light-9: var(--color-danger-bg);
+  --el-color-danger-dark-2: var(--color-danger-text);
+
+  --el-color-error: var(--color-danger);
+  --el-color-error-light-3: color-mix(in srgb, var(--color-danger) 70%, var(--color-bg-surface));
+  --el-color-error-light-5: color-mix(in srgb, var(--color-danger) 50%, var(--color-bg-surface));
+  --el-color-error-light-7: color-mix(in srgb, var(--color-danger) 30%, var(--color-bg-surface));
+  --el-color-error-light-8: color-mix(in srgb, var(--color-danger) 20%, var(--color-bg-surface));
+  --el-color-error-light-9: var(--color-danger-bg);
+  --el-color-error-dark-2: var(--color-danger-text);
+
+  --el-color-info: var(--color-info);
+  --el-color-info-light-3: color-mix(in srgb, var(--color-info) 70%, var(--color-bg-surface));
+  --el-color-info-light-5: color-mix(in srgb, var(--color-info) 50%, var(--color-bg-surface));
+  --el-color-info-light-7: color-mix(in srgb, var(--color-info) 30%, var(--color-bg-surface));
+  --el-color-info-light-8: color-mix(in srgb, var(--color-info) 20%, var(--color-bg-surface));
+  --el-color-info-light-9: var(--color-info-bg);
+  --el-color-info-dark-2: var(--color-info-text);
+
+  --el-text-color-primary: var(--color-text);
+  --el-text-color-regular: var(--color-text-secondary);
+  --el-text-color-secondary: var(--color-text-muted);
+  --el-text-color-placeholder: var(--color-text-disabled);
+  --el-text-color-disabled: var(--color-text-disabled);
+
+  --el-border-color: var(--color-border-strong);
+  --el-border-color-light: var(--color-border);
+  --el-border-color-lighter: var(--color-border);
+  --el-border-color-extra-light: var(--color-border);
+  --el-border-color-dark: var(--color-border-strong);
+  --el-border-color-darker: var(--color-border-strong);
+  --el-border-color-hover: var(--color-neutral-400);
+
+  --el-bg-color: var(--color-bg-surface);
+  --el-bg-color-page: var(--color-bg);
+  --el-bg-color-overlay: var(--color-bg-surface-raised);
+
+  --el-fill-color: var(--color-bg-hover);
+  --el-fill-color-light: var(--color-bg-sunken);
+  --el-fill-color-lighter: var(--color-bg-sunken);
+  --el-fill-color-extra-light: var(--color-bg-surface);
+  --el-fill-color-dark: var(--color-bg-hover);
+  --el-fill-color-darker: var(--color-neutral-300);
+
+  --el-mask-color: var(--color-overlay);
+  --el-mask-color-extra-light: rgb(15 23 42 / 20%);
+  --el-overlay-color: var(--color-overlay);
+  --el-overlay-color-light: var(--color-overlay);
+  --el-overlay-color-lighter: var(--color-overlay);
+
+  --el-border-radius-base: var(--radius-md);
+  --el-border-radius-small: var(--radius-sm);
+  --el-border-radius-round: var(--radius-full);
+
+  --el-font-family: var(--font-family);
+  --el-font-size-extra-small: var(--font-size-xs);
+  --el-font-size-small: var(--font-size-sm);
+  --el-font-size-medium: var(--font-size-md);
+  --el-font-size-base: var(--font-size-md);
+  --el-font-size-large: var(--font-size-lg);
+  --el-font-size-extra-large: var(--font-size-xl);
+
+  --el-box-shadow: var(--shadow-md);
+  --el-box-shadow-light: var(--shadow-sm);
+  --el-box-shadow-lighter: var(--shadow-sm);
+  --el-box-shadow-dark: var(--shadow-lg);
+
+  --el-disabled-bg-color: var(--color-bg-hover);
+  --el-disabled-text-color: var(--color-text-disabled);
+  --el-disabled-border-color: var(--color-border);
+}

@@ -118,7 +118,7 @@ const currentFList = computed(() => childrenMap.value[currentFPathId.value!] || 
 
       .selected{
         background-color: var(--el-color-primary);
-        color: #fff;
+        color: var(--color-text-inverse);
       }
     }
 
@@ -128,7 +128,7 @@ const currentFList = computed(() => childrenMap.value[currentFPathId.value!] || 
       overflow: hidden;
       &.selected{
         background-color: var(--el-color-primary);
-        color: #fff;
+        color: var(--color-text-inverse);
       }
     }
   }

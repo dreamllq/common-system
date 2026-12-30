@@ -10,7 +10,7 @@
         <el-tab-pane label='会话管理' name='session' />
       </el-tabs>
     </el-aside>
-    <el-container style='margin-top: 16px;'>
+    <el-container>
       <el-main style='padding: 0'>
         <baidu-account v-if='activeName === "account"' />
         <baidu-service v-if='activeName === "service"' />

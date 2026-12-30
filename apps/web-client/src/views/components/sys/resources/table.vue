@@ -1,52 +1,48 @@
 <template>
   <auto-pagination ref='paginationRef' :fetch-data='fetchData'>
     <template #default='{data, indexMethod}'>
-      <auto-height-wrapper>
-        <template #default='{size}'>
-          <el-table :data='data' :height='size.height'>
-            <el-table-column
-              type='index'
-              :index='indexMethod'
-              width='60'
-              label='序号' />
-            <el-table-column
-              prop='name'
-              label='名称' />
-            <el-table-column
-              prop='key'
-              label='资源key' />
-            <el-table-column
-              prop='desc'
-              label='资源描述' />
-            <el-table-column
-              prop='module'
-              label='模块' />
-            <el-table-column label='来源'>
-              <template #default='{row}'>
-                <el-tag v-if='isDeclared(row)'>
-                  代码声明
-                </el-tag>
-                <el-tag
-                  v-else
-                  type='info'>
-                  手工添加
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column
-              prop='createDate'
-              label='创建时间' />
-          </el-table>
-          <biz-edit-dialog ref='bizEdit' />
-        </template>
-      </auto-height-wrapper> 
+      <el-table :data='data'>
+        <el-table-column
+          type='index'
+          :index='indexMethod'
+          width='60'
+          label='序号' />
+        <el-table-column
+          prop='name'
+          label='名称' />
+        <el-table-column
+          prop='key'
+          label='资源key' />
+        <el-table-column
+          prop='desc'
+          label='资源描述' />
+        <el-table-column
+          prop='module'
+          label='模块' />
+        <el-table-column label='来源'>
+          <template #default='{row}'>
+            <StatusTag :tone='isDeclared(row) ? "brand" : "neutral"'>
+              {{ isDeclared(row) ? '代码声明' : '手工添加' }}
+            </StatusTag>
+          </template>
+        </el-table-column>
+        <el-table-column
+          prop='createDate'
+          label='创建时间'>
+          <template #default='{row}'>
+            <span class='ui-text-mono'>{{ formatDateTime(row.createDate) }}</span>
+          </template>
+        </el-table-column>
+      </el-table>
+      <biz-edit-dialog ref='bizEdit' />
     </template>
   </auto-pagination>
 </template>
 
 <script setup lang="ts">
+import { StatusTag } from '@/components/ui';
+import { formatDateTime } from '@/services/format';
 import { AutoPagination } from 'lc-vue-auto-pagination';
-import { AutoHeightWrapper } from 'lc-vue-auto-height-wrapper';
 import { ref, onMounted } from 'vue';
 import { ResourcesService, ResourcePaginateSuccessResult } from '@/services/api';
 import { ElMessageBox, ElMessage } from 'element-plus';

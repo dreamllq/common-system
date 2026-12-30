@@ -95,7 +95,7 @@ const beforeAvatarUpload: UploadProps['beforeUpload'] = () => {
 
 .el-icon.avatar-uploader-icon {
   font-size: 28px;
-  color: #8c939d;
+  color: var(--color-text-muted);
   width: 100px;
   height: 100px;
   text-align: center;

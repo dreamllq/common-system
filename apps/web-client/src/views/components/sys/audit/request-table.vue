@@ -1,49 +1,44 @@
 <template>
   <auto-pagination ref='paginationRef' :fetch-data='fetchData'>
     <template #default='{data, indexMethod}'>
-      <auto-height-wrapper>
-        <template #default='{size}'>
-          <el-table :data='data' :height='size.height'>
-            <el-table-column
-              type='index'
-              :index='indexMethod'
-              width='60'
-              label='序号' />
-            <el-table-column
-              prop='createDate'
-              label='时间'
-              width='170' />
-            <el-table-column
-              prop='method'
-              label='方法'
-              width='90' />
-            <el-table-column
-              prop='path'
-              label='路径'
-              show-overflow-tooltip />
-            <el-table-column
-              prop='userId'
-              label='账号'
-              show-overflow-tooltip />
-            <el-table-column
-              prop='ip'
-              label='来源 IP'
-              width='140' />
-            <el-table-column
-              prop='userAgent'
-              label='浏览器'
-              :formatter='({ userAgent }: { userAgent?: string | null }) => compact(userAgent)'
-              show-overflow-tooltip />
-          </el-table>
-        </template>
-      </auto-height-wrapper>
+      <el-table :data='data'>
+        <el-table-column
+          type='index'
+          :index='indexMethod'
+          width='60'
+          label='序号' />
+        <el-table-column
+          prop='createDate'
+          label='时间'
+          width='170' />
+        <el-table-column
+          prop='method'
+          label='方法'
+          width='90' />
+        <el-table-column
+          prop='path'
+          label='路径'
+          show-overflow-tooltip />
+        <el-table-column
+          prop='userId'
+          label='账号'
+          show-overflow-tooltip />
+        <el-table-column
+          prop='ip'
+          label='来源 IP'
+          width='140' />
+        <el-table-column
+          prop='userAgent'
+          label='浏览器'
+          :formatter='({ userAgent }: { userAgent?: string | null }) => compact(userAgent)'
+          show-overflow-tooltip />
+      </el-table>
     </template>
   </auto-pagination>
 </template>
 
 <script setup lang="ts">
 import { AutoPagination } from 'lc-vue-auto-pagination';
-import { AutoHeightWrapper } from 'lc-vue-auto-height-wrapper';
 import { onMounted, ref } from 'vue';
 import { AuditService } from '@/services/api';
 import { compact, timeRange } from './format';

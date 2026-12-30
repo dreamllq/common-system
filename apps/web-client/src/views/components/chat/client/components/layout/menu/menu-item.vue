@@ -44,7 +44,7 @@ const { current, setCurrent } = useMenuState();
     border-radius: 4px;
     cursor: pointer;
     &:hover{
-      background-color: rgba(256,256,256, 0.2);
+      background-color: color-mix(in srgb, var(--color-neutral-0) 20%, transparent);
     }
     
   }

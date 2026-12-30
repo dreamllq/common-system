@@ -24,7 +24,7 @@ const { newFriendList } = useContactsState();
 
   .new-friend-header{
     line-height: 52px;
-    border-bottom: 1px solid #E4E7ED;
+    border-bottom: 1px solid var(--color-border);
     flex: none;
     padding: 0 10px;
     box-sizing: border-box;

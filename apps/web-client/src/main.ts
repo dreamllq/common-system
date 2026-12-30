@@ -6,8 +6,9 @@ import ElementPlus from 'element-plus';
 import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs';
 import 'normalize.css';
-import './styles/index.scss';
 import 'element-plus/dist/index.css';
+import './design/index.scss';
+import './styles/index.scss';
 import ContextMenu from '@imengyu/vue3-context-menu';
 import { ClientSideRowModelModule, ModuleRegistry, provideGlobalGridOptions, themeBalham } from 'ag-grid-community';
 
