@@ -1,6 +1,8 @@
 <template>
   <section class='page'>
-    <header class='page__header'>
+    <header
+      class='page__header'
+      :class='{ "page__header--bare": bare }'>
       <div class='page__heading'>
         <h1 class='page__title'>
           {{ heading }}
@@ -12,10 +14,8 @@
         </p>
       </div>
       <div
-        v-if='$slots.actions'
-        class='page__actions'>
-        <slot name='actions' />
-      </div>
+        id='page-actions'
+        class='page__actions' />
     </header>
     <div class='page__body'>
       <slot />
@@ -30,31 +30,37 @@ import { pageMeta } from '@/configs/page-meta';
 
 const props = defineProps<{
   title?: string;
+  /** Shown under the title only when a page passes it; the registry description is for search and breadcrumbs. */
   description?: string;
 }>();
 
 const route = useRoute();
 const meta = computed(() => pageMeta(route.name));
 const heading = computed(() => props.title ?? meta.value.title);
-const summary = computed(() => props.description ?? meta.value.description);
+const summary = computed(() => props.description ?? (meta.value.explain ? meta.value.description : '') ?? '');
+const bare = computed(() => !summary.value);
 </script>
 
 <style lang="scss" scoped>
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--layout-block-gap);
   width: 100%;
-  max-width: var(--layout-content-max);
-  margin: 0 auto;
+  min-height: 100%;
+  container-type: inline-size;
 }
 
 .page__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 40px;
+  min-height: 32px;
+}
+
+.page__header--bare {
+  min-height: 0;
 }
 
 .page__heading {
@@ -65,6 +71,7 @@ const summary = computed(() => props.description ?? meta.value.description);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
   letter-spacing: -0.01em;
+  line-height: 32px;
 }
 
 .page__description {
@@ -82,9 +89,13 @@ const summary = computed(() => props.description ?? meta.value.description);
   gap: var(--space-2);
 }
 
+.page__actions:not(:has(*)) {
+  display: none;
+}
+
 .page__body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--layout-block-gap);
 }
 </style>

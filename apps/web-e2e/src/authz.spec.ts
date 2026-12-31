@@ -182,9 +182,9 @@ test.describe('@smoke', () => {
     await expect(page.getByRole('columnheader', { name: '模块' })).toBeVisible();
     await expect(page.getByText('代码声明').first()).toBeVisible();
     const rows = page.locator('.el-table__body tr');
-    const keys = await rows.locator('td:nth-child(3)').allTextContents();
-    const modules = await rows.locator('td:nth-child(5)').allTextContents();
+    const keys = await rows.locator('td:nth-child(1) .resource-cell__key').allTextContents();
+    const modules = await rows.locator('td:nth-child(2)').allTextContents();
     expect(keys.length).toBeGreaterThan(0);
-    expect(keys.every((key, index) => modules[index].trim() === key.trim().split('_')[0])).toBe(true);
+    expect(keys.every((key, index) => modules[index].trim() === key.split('_')[0])).toBe(true);
   });
 });

@@ -1,6 +1,9 @@
 <template>
   <biz-select
     :multiple='multiple'
+    collapse-tags
+    collapse-tags-tooltip
+    :max-collapse-tags='2'
     placeholder='请选择角色'
     :fetch-data='fetchData'
     :model-value='props.modelValue'

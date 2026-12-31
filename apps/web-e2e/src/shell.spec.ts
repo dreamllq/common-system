@@ -9,7 +9,7 @@ test.describe('@smoke', () => {
     await page.goto(`${e2eEnv.webBasePath}/sys/users`);
     await expect(page.getByRole('heading', { level: 1, name: '用户管理' })).toBeVisible();
     await expect(page.locator('.shell__crumb.is-current')).toHaveText('用户管理');
-    await expect(page.locator('.shell__crumb').first()).toHaveText('系统管理');
+    await expect(page.locator('.shell__crumb').first()).toHaveText('用户中心');
     await expect(page.locator('.el-menu-item.is-active').filter({ hasText: '用户管理' })).toBeVisible();
 
     await page.keyboard.press('Control+k');
@@ -19,7 +19,7 @@ test.describe('@smoke', () => {
     await expect(palette.getByRole('option')).toHaveCount(1);
     await palette.getByRole('option').first().click();
     await expect(page).toHaveURL(/\/sys\/roles$/);
-    await expect(page.getByRole('heading', { level: 1, name: '角色维护' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: '角色管理' })).toBeVisible();
 
     await page.getByRole('button', { name: '切换到深色' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

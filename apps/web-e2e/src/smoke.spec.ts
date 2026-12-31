@@ -21,10 +21,12 @@ test.describe('@smoke', () => {
     await expect(page).toHaveURL(new RegExp(`${e2eEnv.webBasePath}/welcome$`));
     await expect(page.getByText('登录用户：')).toBeVisible();
     await expect(page.getByText(new RegExp(`"username": "${e2eEnv.adminUsername}"`))).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: '系统管理' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: '用户中心' })).toBeVisible();
+    await expect(page.locator('.side-nav .el-menu-item').filter({ hasText: '用户管理' })).toHaveCount(1);
+    await expect(page.locator('.side-nav .el-menu-item').filter({ hasText: '安全审计' })).toHaveCount(1);
 
     await page.goto(`${e2eEnv.webBasePath}/sys/users`);
-    await expect(page.getByRole('columnheader', { name: '用户名' })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: '用户' })).toBeVisible();
     await expect(page.getByRole('cell', { name: e2eEnv.adminUsername })).toBeVisible();
 
     await page.getByRole('button', { name: e2eEnv.adminNickName }).click();

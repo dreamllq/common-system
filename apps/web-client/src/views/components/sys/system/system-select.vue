@@ -3,6 +3,9 @@
     v-if='ready'
     :model-value='props.modelValue === null || props.modelValue === undefined ? undefined : props.modelValue'
     :multiple='props.multiple'
+    collapse-tags
+    collapse-tags-tooltip
+    :max-collapse-tags='2'
     :disabled='props.disabled'
     :clearable='props.clearable'
     :placeholder='placeholder'

@@ -215,24 +215,44 @@ pre {
 }
 
 .el-form-item {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--layout-block-gap);
+}
+
+.el-form-item.is-full {
+  grid-column: 1 / -1;
+}
+
+.el-form-item .el-form-item__help,
+.el-form-item__content > .form-help {
+  width: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-loose);
 }
 
 .el-table {
-  --el-table-header-bg-color: var(--color-bg-sunken);
+  --el-table-header-bg-color: var(--color-bg);
   --el-table-header-text-color: var(--color-text-secondary);
   --el-table-row-hover-bg-color: var(--color-primary-soft);
   --el-table-border-color: var(--color-border);
+  --el-table-text-color: var(--color-text);
   font-size: var(--font-size-sm);
 
   th.el-table__cell {
-    font-weight: var(--font-weight-semibold);
-    font-size: var(--font-size-xs);
-    letter-spacing: 0.02em;
+    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-sm);
   }
 
   .el-table__cell {
     padding: 10px 0;
+  }
+
+  .el-table__inner-wrapper::before {
+    display: none;
+  }
+
+  .cell {
+    line-height: var(--line-height-base);
   }
 }
 
@@ -339,6 +359,9 @@ pre {
 .el-pagination {
   --el-pagination-button-bg-color: transparent;
   --el-pagination-hover-color: var(--color-primary);
+  --el-pagination-button-color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
 
   .el-pager li.is-active {
     font-weight: var(--font-weight-semibold);
@@ -446,6 +469,6 @@ pre {
 
 // Tall dialogs keep their footer in reach: the body scrolls, the buttons stay put.
 .el-dialog.scroll-body .el-dialog__body {
-  max-height: calc(100vh - var(--layout-header-height) - 260px);
+  max-height: calc(100vh - var(--layout-header-height) - 200px);
   overflow-y: auto;
 }

@@ -358,7 +358,7 @@ test.describe('@smoke', () => {
     await expect(page.getByRole('row').filter({ hasText: 'QQ' }).first()).toBeVisible();
 
     await page.getByRole('button', { name: '解绑' }).first().click();
-    await page.getByRole('button', { name: /确定|确认|OK/ }).click();
+    await page.locator('.el-message-box').getByRole('button', { name: '解绑' }).click();
     await expect(page.getByText('还没有绑定第三方账号')).toBeVisible();
 
     const anonymous = await playwright.request.newContext({ baseURL: e2eEnv.apiUrl, storageState: { cookies: [], origins: [] } });

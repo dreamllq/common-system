@@ -222,18 +222,18 @@ test.describe('@smoke', () => {
     const created = (await usersOf(admin)).find(user => user.username === username)!;
 
     await page.goto(`${e2eEnv.webBasePath}/sys/system`);
-    await expect(page.getByRole('columnheader', { name: '系统代码' })).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: '系统' })).toBeVisible();
     const consoleRow = page.getByRole('row').filter({ hasText: 'console' });
     await expect(consoleRow).toBeVisible();
     await expect(consoleRow.getByText('控制台').first()).toBeVisible();
     await expect(consoleRow.getByRole('button', { name: '删除' })).toHaveCount(0);
     await expect(page.getByRole('row').filter({ hasText: 'client' }).getByText('客户端').first()).toBeVisible();
 
-    await page.getByRole('button', { name: '登记外部系统' }).click();
-    const add = page.getByRole('dialog', { name: '登记外部系统' });
+    await page.getByRole('button', { name: '接入系统' }).click();
+    const add = page.getByRole('dialog', { name: '接入系统' });
     await add.getByLabel('系统代码').fill(code);
     await add.getByLabel('系统名称').fill('界面登记的系统');
-    await add.getByRole('button', { name: '确认' }).click();
+    await add.getByRole('button', { name: '接入' }).click();
     const row = page.getByRole('row').filter({ hasText: code });
     await expect(row).toBeVisible();
     await expect(row.getByText('外部系统')).toBeVisible();
@@ -241,13 +241,13 @@ test.describe('@smoke', () => {
     await row.getByRole('button', { name: '编辑' }).click();
     const edit = page.getByRole('dialog', { name: '编辑系统' });
     await edit.getByLabel('系统名称').fill('界面改过的系统');
-    await edit.getByRole('button', { name: '确认' }).click();
+    await edit.getByRole('button', { name: '保存' }).click();
     await expect(page.getByRole('row').filter({ hasText: code }).getByText('界面改过的系统')).toBeVisible();
 
     await page.goto(`${e2eEnv.webBasePath}/sys/users`);
     const userRow = page.getByRole('row').filter({ hasText: username });
     await userRow.getByRole('button', { name: '编辑' }).click();
-    const userDialog = page.getByRole('dialog', { name: '编辑' });
+    const userDialog = page.getByRole('dialog', { name: '编辑用户' });
     await expect(userDialog.getByText('可登录系统')).toBeVisible();
     await expect(userDialog.locator('.el-form-item').filter({ hasText: '可登录系统' }).getByText('控制台', { exact: true })).toBeVisible();
     await expect(userDialog.locator('.el-form-item').filter({ hasText: '可登录系统' }).getByText('客户端', { exact: true })).toBeVisible();
@@ -255,7 +255,7 @@ test.describe('@smoke', () => {
 
     await page.goto(`${e2eEnv.webBasePath}/sys/roles`);
     await page.getByRole('row').filter({ hasText: `e2e-ui-sys-role-${stamp}` }).getByRole('button', { name: '编辑' }).click();
-    const roleDialog = page.getByRole('dialog', { name: '编辑' });
+    const roleDialog = page.getByRole('dialog', { name: '编辑角色' });
     await expect(roleDialog.getByText('所属系统')).toBeVisible();
     await expect(roleDialog.locator('.el-form-item').filter({ hasText: '所属系统' }).getByText('控制台', { exact: true })).toBeVisible();
     await roleDialog.getByRole('button', { name: '取消' }).click();

@@ -280,13 +280,13 @@ test.describe('@smoke', () => {
     await expect(row.getByText('自定义部门（1 个）')).toBeVisible();
     await expect(row.getByText(`访问时段 ${neverLabel()} 00:00-00:01`)).toBeVisible();
     await row.getByRole('button', { name: '编辑' }).click();
-    const dialog = page.getByRole('dialog', { name: '编辑' });
+    const dialog = page.getByRole('dialog', { name: '编辑角色' });
     await expect(dialog.getByText('自定义部门', { exact: true })).toBeVisible();
     const windowRow = dialog.locator('.time-window');
     await expect(windowRow).toHaveCount(1);
     await expect(windowRow).toContainText('00:00');
     await expect(windowRow).toContainText('00:01');
-    await expect(dialog.getByRole('button', { name: '确认' })).toBeInViewport();
+    await expect(dialog.getByRole('button', { name: '保存' })).toBeInViewport();
     await expect(windowRow.locator('.el-checkbox.is-checked')).toHaveText([neverLabel()]);
     const rules = dialog.getByRole('table').filter({ hasText: 'mall_read' });
     await expect(rules).toContainText('商城管理-查询');

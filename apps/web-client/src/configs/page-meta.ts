@@ -6,8 +6,10 @@ export type PageLayout = 'page' | 'full';
 
 export interface PageMeta {
   title: string;
+  /** One line about what the page is for; search shows it, the page header shows it only when `explain` is set. */
   description?: string;
   layout?: PageLayout;
+  explain?: boolean;
 }
 
 const FULL_PAGE_ROUTES = new Set(['fs', 'chat-client', 'online-editor-md', 'online-editor-rich-txt']);
@@ -18,13 +20,13 @@ const FULL_PAGE_ROUTES = new Set(['fs', 'chat-client', 'online-editor-md', 'onli
 const META: Record<string, PageMeta> = {
   welcome: { title: '工作台', description: '你的账号、待办的安全事项和常用入口' },
   'sys-users': { title: '用户管理', description: '后台账号与客户账号、部门归属、角色与可登录的系统' },
-  'sys-role': { title: '角色维护', description: '角色决定权限、访问条件和数据范围' },
-  'sys-resources': { title: '资源管理', description: '权限键目录；代码声明的键自动登记，手工添加的键可以删除' },
-  'sys-department': { title: '部门维护', description: '组织结构；数据范围按部门树展开' },
-  'sys-system': { title: '系统维护', description: '可以登录的系统及其启用状态' },
-  'sys-identity-provider': { title: '第三方登录', description: '微信、QQ、钉钉、飞书等登录方式的接入配置' },
+  'sys-role': { title: '角色管理', description: '角色决定权限、访问条件和数据范围' },
+  'sys-resources': { title: '权限资源', description: '权限键目录；代码声明的键自动登记，手工添加的键可以删除' },
+  'sys-department': { title: '部门管理', description: '组织结构；数据范围按部门树展开' },
+  'sys-system': { title: '接入系统', description: '可以登录的系统及其启用状态；账号和角色都可以归属到某个系统' },
+  'sys-identity-provider': { title: '第三方登录', description: '为本系统接入微信、QQ、钉钉、飞书登录；启用后登录页出现对应的按钮，密钥保存后不再显示', explain: true },
   'sys-audit': { title: '安全审计', description: '登录、越权、口令与身份验证等安全事件，以及写操作记录' },
-  'sys-authz-explain': { title: '权限诊断', description: '逐个角色解释某个账号为什么能用或不能用某个权限' },
+  'sys-authz-explain': { title: '权限诊断', description: '逐个角色解释某个账号为什么能用或不能用某个权限', explain: true },
   'sys-setting': { title: '系统设置', description: '短信等平台参数' },
   account: { title: '账号绑定', description: '把第三方账号绑到当前账号，或解绑' },
   fs: { title: '文件', description: '文件与目录', layout: 'full' },
@@ -64,9 +66,8 @@ const titleOf = (key: string): string => META[key]?.title ?? key;
 const labelOf = (item: MenuItemConfig): string => item.label || titleOf(item.key);
 
 const GROUP_ICONS: Record<string, string> = {
-  welcome: 'Home',
+  IAM: 'User',
   SYS: 'Setting',
-  account: 'User',
   forum: 'ChatLineSquare',
   chat: 'ChatDotRound',
   ai: 'MagicStick'

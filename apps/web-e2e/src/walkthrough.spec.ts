@@ -60,7 +60,7 @@ test.describe('@walkthrough', () => {
       });
 
       await page.goto(`${e2eEnv.webBasePath}${route}`);
-      await expect(page.getByRole('menuitem', { name: '首页' }).first()).toBeVisible();
+      await expect(page.getByRole('menuitem', { name: '工作台' }).first()).toBeVisible();
       await page.waitForLoadState('networkidle');
 
       expect.soft(apiFailures, 'api responses with status >= 400').toEqual([]);

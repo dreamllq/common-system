@@ -2,66 +2,68 @@ import { MenuItemConfig } from './types';
 
 const menuList: MenuItemConfig[] = [
   {
-    'key': 'welcome',
-    'label': '首页',
-    'icon': 'House',
-    'children': null
+    key: 'welcome',
+    label: '工作台',
+    icon: 'House',
+    children: null
   },
   {
-    'key': 'SYS',
-    'label': '系统管理',
-    'icon': 'Setting',
-    'children': [
+    key: 'IAM',
+    label: '用户中心',
+    icon: 'User',
+    children: [
       {
-        'key': 'sys-role',
-        'label': '角色维护',
-        'permission': 'roles_read'
+        key: 'sys-users',
+        label: '用户管理',
+        permission: 'users_read'
       },
       {
-        'key': 'sys-department',
-        'label': '部门维护',
-        'permission': 'department_read'
+        key: 'sys-role',
+        label: '角色管理',
+        permission: 'roles_read'
       },
       {
-        'key': 'sys-system',
-        'label': '系统维护',
-        'permission': 'system_read'
+        key: 'sys-department',
+        label: '部门管理',
+        permission: 'department_read'
       },
       {
-        'key': 'sys-identity-provider',
-        'label': '第三方登录',
-        'permission': 'identity_read'
+        key: 'sys-resources',
+        label: '权限资源',
+        permission: 'resources_read'
       },
       {
-        'key': 'sys-users',
-        'label': '用户管理',
-        'permission': 'users_read'
+        key: 'sys-system',
+        label: '接入系统',
+        permission: 'system_read'
       },
       {
-        'key': 'sys-resources',
-        'label': '资源管理',
-        'permission': 'resources_read'
+        key: 'sys-identity-provider',
+        label: '第三方登录',
+        permission: 'identity_read'
       },
       {
-        'key': 'sys-audit',
-        'label': '安全审计',
-        'permission': 'audit_read'
+        key: 'sys-authz-explain',
+        label: '权限诊断',
+        permission: 'audit_read'
       },
       {
-        'key': 'sys-authz-explain',
-        'label': '权限诊断',
-        'permission': 'audit_read'
-      },
-      {
-        'key': 'sys-setting',
-        'label': '系统设置'
+        key: 'sys-audit',
+        label: '安全审计',
+        permission: 'audit_read'
       }
     ]
   },
   {
-    key: 'account',
-    label: '账号绑定',
-    icon: 'User'
+    key: 'SYS',
+    label: '系统管理',
+    icon: 'Setting',
+    children: [
+      {
+        key: 'sys-setting',
+        label: '系统设置'
+      }
+    ]
   },
   {
     key: 'fs',

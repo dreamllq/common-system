@@ -114,8 +114,14 @@
   --layout-sidebar-width: 240px;
   --layout-sidebar-collapsed-width: 64px;
   --layout-header-height: 56px;
-  --layout-content-padding: var(--space-6);
-  --layout-content-max: 1600px;
+  --layout-content-padding: var(--space-5);
+  --layout-block-gap: var(--space-4);
+  --layout-card-padding: var(--space-5);
+  --layout-filter-columns: 280px;
+  --layout-form-label-width: 96px;
+  --layout-dialog-sm: 520px;
+  --layout-dialog-md: 640px;
+  --layout-dialog-lg: 800px;
 
   // Radius, borders and elevation: light borders carry structure, shadows are reserved for floating layers.
   --radius-sm: 4px;

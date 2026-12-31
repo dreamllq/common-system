@@ -1,11 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { ElButton, ElMessageBox } from 'element-plus';
-import FilterBar from './FilterBar.vue';
 import PageContainer from './PageContainer.vue';
 import PanelCard from './PanelCard.vue';
 import StatusTag from './StatusTag.vue';
-import TableToolbar from './TableToolbar.vue';
 import { confirmAction } from './use-confirm';
 
 vi.mock('vue-router', () => ({
@@ -17,18 +15,17 @@ describe('ui primitives', () => {
   it('names a page from its route meta and lets the page override it', () => {
     const fromRoute = mount(PageContainer, { attachTo: document.body });
     expect(fromRoute.find('h1').text()).toBe('用户管理');
-    expect(fromRoute.text()).toContain('后台账号与客户账号');
+    expect(fromRoute.find('.page__description').exists()).toBe(false);
 
     const custom = mount(PageContainer, { props: { title: '自定义', description: '说明' } });
     expect(custom.find('h1').text()).toBe('自定义');
     expect(custom.text()).toContain('说明');
   });
 
-  it('renders the header actions only when the page provides them', () => {
-    const bare = mount(PageContainer);
-    const withActions = mount(PageContainer, { slots: { actions: '<button>新建</button>' } });
-    expect(bare.find('.page__actions').exists()).toBe(false);
-    expect(withActions.find('.page__actions button').text()).toBe('新建');
+  it('always offers the slot the page teleports its header actions into', () => {
+    const bare = mount(PageContainer, { attachTo: document.body });
+    expect(bare.find('#page-actions').exists()).toBe(true);
+    bare.unmount();
   });
 
   it('shows a panel with and without a header and can drop its padding', () => {
@@ -43,21 +40,6 @@ describe('ui primitives', () => {
     expect(headed.find('.panel__description').text()).toBe('概览');
     expect(headed.find('.panel__actions button').text()).toBe('操作');
     expect(headed.find('.panel--flush').exists()).toBe(true);
-  });
-
-  it('lays a filter bar out with optional actions', () => {
-    const bare = mount(FilterBar, { slots: { default: '<input />' } });
-    const acting = mount(FilterBar, { slots: { default: '<input />', actions: '<button>查询</button>' } });
-    expect(bare.find('.filter-bar__fields input').exists()).toBe(true);
-    expect(bare.find('.filter-bar__actions').exists()).toBe(false);
-    expect(acting.find('.filter-bar__actions button').text()).toBe('查询');
-  });
-
-  it('carries a left group and optional right actions in a table toolbar', () => {
-    const toolbar = mount(TableToolbar, { slots: { default: '<span>批量</span>', actions: '<button>刷新</button>' } });
-    expect(toolbar.find('.table-toolbar__left span').text()).toBe('批量');
-    expect(toolbar.find('.table-toolbar__actions button').text()).toBe('刷新');
-    expect(mount(TableToolbar, { slots: { default: '<span>x</span>' } }).find('.table-toolbar__actions').exists()).toBe(false);
   });
 
   it('paints a status with one of the agreed tones', () => {

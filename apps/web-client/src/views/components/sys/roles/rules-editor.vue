@@ -1,30 +1,32 @@
 <template>
   <div class='rules-editor'>
-    <biz-rule-dialog ref='dialog' :permissions='permissions' />
+    <biz-rule-dialog
+      ref='dialog'
+      :permissions='permissions' />
     <el-table
       :data='modelValue'
       size='small'
-      empty-text='没有单独规则，所有权限都按角色级的条件和数据范围执行'>
+      empty-text='没有单独规则，所有权限都按角色的访问条件和数据范围执行'>
       <el-table-column label='权限'>
-        <template #default='{row}'>
-          {{ nameOf(row.resourceKey) }}
-          <span class='key'>{{ row.resourceKey }}</span>
+        <template #default='{ row }'>
+          <span>{{ nameOf(row.resourceKey) }}</span>
+          <span class='rules-editor__key ui-text-mono'>{{ row.resourceKey }}</span>
         </template>
       </el-table-column>
       <el-table-column label='访问条件'>
-        <template #default='{row}'>
+        <template #default='{ row }'>
           {{ describeGrant(row, { conditions: roleConditions, scope: roleScope }).conditions }}
         </template>
       </el-table-column>
       <el-table-column label='数据范围'>
-        <template #default='{row}'>
+        <template #default='{ row }'>
           {{ describeGrant(row, { conditions: roleConditions, scope: roleScope }).scope }}
         </template>
       </el-table-column>
       <el-table-column
         label='操作'
         width='120'>
-        <template #default='{row, $index}'>
+        <template #default='{ row, $index }'>
           <el-button
             link
             type='primary'
@@ -41,7 +43,7 @@
       </el-table-column>
     </el-table>
     <el-button
-      style='margin-top: 8px;'
+      class='rules-editor__add'
       :disabled='available.length === 0'
       @click='onAdd'>
       添加规则
@@ -49,7 +51,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang='ts'>
 import { computed, ref } from 'vue';
 import type { Resource } from '@/services/api';
 import { describeGrant, type Conditions, type DataScope, type GrantRule } from '@/services/authz-model';
@@ -63,7 +65,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: GrantRule[]] }>();
 
-const dialog = ref();
+const dialog = ref<InstanceType<typeof BizRuleDialog>>();
 
 const available = computed(() =>
   props.permissions.filter(permission => !props.modelValue.some(rule => rule.resourceKey === permission.key))
@@ -71,26 +73,21 @@ const available = computed(() =>
 
 const nameOf = (key: string): string => props.permissions.find(permission => permission.key === key)?.name ?? key;
 
-
 const taken = (except?: string) => props.modelValue.map(rule => rule.resourceKey).filter(key => key !== except);
 
 const onAdd = async () => {
-  try {
-    const rule = await dialog.value.open({ taken: taken() });
+  const rule = await dialog.value?.open({ taken: taken() });
+  if (rule) {
     emit('update:modelValue', [...props.modelValue, rule]);
-  } catch {
-    return;
   }
 };
 
 const onEdit = async (row: GrantRule, index: number) => {
-  try {
-    const rule = await dialog.value.open({ rule: row, taken: taken(row.resourceKey) });
+  const rule = await dialog.value?.open({ rule: row, taken: taken(row.resourceKey) });
+  if (rule) {
     const rules = [...props.modelValue];
     rules[index] = rule;
     emit('update:modelValue', rules);
-  } catch {
-    return;
   }
 };
 
@@ -101,10 +98,18 @@ const onRemove = (index: number) => {
 };
 </script>
 
-<style lang="scss" scoped>
-.key {
-  margin-left: 4px;
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
+<style lang='scss' scoped>
+.rules-editor {
+  width: 100%;
+}
+
+.rules-editor__key {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.rules-editor__add {
+  margin-top: var(--space-3);
 }
 </style>

@@ -3,18 +3,20 @@
     class='panel ui-card'
     :class='{ "panel--flush": flush }'>
     <header
-      v-if='title || $slots.actions'
+      v-if='title || $slots.title || $slots.actions'
       class='panel__header'>
-      <div class='panel__heading'>
-        <h2 class='panel__title'>
-          {{ title }}
-        </h2>
-        <p
-          v-if='description'
-          class='panel__description'>
-          {{ description }}
-        </p>
-      </div>
+      <slot name='title'>
+        <div class='panel__heading'>
+          <h2 class='panel__title'>
+            {{ title }}
+          </h2>
+          <p
+            v-if='description'
+            class='panel__description'>
+            {{ description }}
+          </p>
+        </div>
+      </slot>
       <div
         v-if='$slots.actions'
         class='panel__actions'>
@@ -49,6 +51,7 @@ defineProps<{
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  min-height: 56px;
   padding: var(--space-3) var(--space-5);
   border-bottom: 1px solid var(--color-border);
 }

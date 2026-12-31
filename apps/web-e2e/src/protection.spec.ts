@@ -203,7 +203,7 @@ test.describe('@smoke', () => {
 
     await dialog.getByLabel('密码', { exact: true }).fill(e2eEnv.adminPassword);
     await dialog.getByRole('button', { name: '确认' }).click();
-    await expect(page.getByText('删除成功')).toBeVisible();
+    await expect(page.getByText('已删除')).toBeVisible();
     await expect(dialog).toHaveCount(0);
     await expect(row).toHaveCount(0);
     expect((await usersOf(admin, headers)).some(user => user.id === created.id)).toBe(false);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { breadcrumbsOf, iconOf, menuKeyOf, pageMeta, searchEntries } from './page-meta';
+import menuList from './menu-configs/index';
 
 const items = [
   { key: 'welcome', label: '首页' },
@@ -21,7 +22,9 @@ describe('page meta', () => {
     expect(pageMeta('nowhere')).toEqual({ layout: 'page', title: 'nowhere' });
     expect(pageMeta('fs').layout).toBe('full');
     expect(pageMeta('chat-client').layout).toBe('full');
-    expect(pageMeta('sys-role').title).toBe('角色维护');
+    expect(pageMeta('sys-role').title).toBe('角色管理');
+    expect(pageMeta('sys-identity-provider').explain).toBe(true);
+    expect(pageMeta('sys-users').explain).toBeUndefined();
     expect(pageMeta(undefined)).toEqual({ layout: 'page', title: '' });
   });
 
@@ -56,6 +59,24 @@ describe('page meta', () => {
       { key: 'bi-data', label: '数据管理', group: 'BI' }
     ]);
   });
+  it('gathers the user centre under one group and keeps personal pages out of the sidebar', () => {
+    const centre = menuList.find(item => item.key === 'IAM');
+    expect(centre?.label).toBe('用户中心');
+    expect((centre?.children ?? []).map(child => child.key)).toEqual([
+      'sys-users',
+      'sys-role',
+      'sys-department',
+      'sys-resources',
+      'sys-system',
+      'sys-identity-provider',
+      'sys-authz-explain',
+      'sys-audit'
+    ]);
+    const keys = menuList.flatMap(item => [item.key, ...(item.children ?? []).map(child => child.key)]);
+    expect(keys).not.toContain('account');
+    expect(menuList.find(item => item.key === 'SYS')?.children?.map(child => child.key)).toEqual(['sys-setting']);
+  });
+
   it('gives groups without an icon one of the agreed icons and keeps the configured ones', () => {
     expect(iconOf(items[1])).toBe('Setting');
     expect(iconOf({ key: 'bi', label: 'BI', icon: 'DataLine' })).toBe('DataLine');

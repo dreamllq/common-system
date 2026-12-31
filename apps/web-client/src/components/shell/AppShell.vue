@@ -192,7 +192,8 @@ const ready = ref(false);
 const paletteOpen = ref(false);
 const user = ref(getUser());
 
-const menu = computed(() => menuFilter(menuList));
+/** Permissioned entries are filtered only once the session's permissions are in, so the menu never freezes on an empty set. */
+const menu = computed(() => (ready.value ? menuFilter(menuList) : []));
 const entries = computed(() => searchEntries(menu.value));
 const crumbs = computed(() => breadcrumbsOf(route.name, menu.value));
 const activeKey = computed(() => menuKeyOf(route.name, menu.value) ?? '');
@@ -249,10 +250,11 @@ onMounted(async () => {
   ready.value = true;
 });
 
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
-
 const pageTitle = computed(() => pageMeta(route.name).title);
 void pageTitle.value;
+
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
+
 </script>
 
 <style lang='scss' scoped>

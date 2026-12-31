@@ -288,8 +288,8 @@ test.describe('@smoke', () => {
     await expect(dialog).toHaveCount(0);
 
     await ownPage.goto(`${e2eEnv.webBasePath}/sys/users`);
-    await expect(ownPage.getByRole('columnheader', { name: '用户名' })).toBeVisible();
-    await expect(ownPage.getByRole('cell', { name: username })).toBeVisible();
+    await expect(ownPage.getByRole('columnheader', { name: '用户' })).toBeVisible();
+    await expect(ownPage.getByRole('cell', { name: username }).first()).toBeVisible();
     await ownPage.getByRole('button', { name: '界面重置' }).click();
     await expect(ownPage.getByRole('menuitem', { name: '修改密码' })).toBeVisible();
     await own.close();

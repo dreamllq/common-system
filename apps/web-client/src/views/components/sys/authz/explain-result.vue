@@ -1,7 +1,5 @@
 <template>
-  <div
-    v-if='explanation'
-    class='explain-result'>
+  <PanelCard v-if='explanation'>
     <el-alert
       :type='explanation.allowed ? "success" : "error"'
       :closable='false'
@@ -10,52 +8,71 @@
       :description='summary' />
     <el-table
       :data='explanation.roles'
-      style='margin-top: 12px;'>
+      class='explain-result__table'>
       <el-table-column label='角色'>
-        <template #default='{row}'>
+        <template #default='{ row }'>
           {{ row.roleName }}
         </template>
       </el-table-column>
       <el-table-column label='是否授予'>
-        <template #default='{row}'>
-          <el-tag :type='row.granted ? "success" : "info"'>
+        <template #default='{ row }'>
+          <StatusTag :tone='row.granted ? "success" : "neutral"'>
             {{ row.granted ? '授予' : '未授予' }}
-          </el-tag>
+          </StatusTag>
         </template>
       </el-table-column>
       <el-table-column label='当前'>
-        <template #default='{row}'>
-          <el-tag :type='!row.granted ? "info" : row.allowed ? "success" : "danger"'>
+        <template #default='{ row }'>
+          <StatusTag :tone='!row.granted ? "neutral" : row.allowed ? "success" : "danger"'>
             {{ !row.granted ? '不相关' : row.allowed ? '放行' : '拦下' }}
-          </el-tag>
+          </StatusTag>
         </template>
       </el-table-column>
-      <el-table-column label='生效的访问条件'>
-        <template #default='{row}'>
+      <el-table-column
+        label='生效的访问条件'
+        min-width='220'
+        show-overflow-tooltip>
+        <template #default='{ row }'>
           {{ row.granted ? describeConditions(row.conditions as Conditions | null) : '-' }}
         </template>
       </el-table-column>
-      <el-table-column label='未通过的条件'>
-        <template #default='{row}'>
-          <span
-            v-for='failure in row.failures'
-            :key='failure.dimension'>
-            {{ DIMENSION_LABELS[failure.dimension as keyof typeof DIMENSION_LABELS] ?? failure.dimension }}：{{ failure.reason }}
-          </span>
-          <span v-if='row.failures.length === 0'>-</span>
+      <el-table-column
+        label='未通过的条件'
+        min-width='260'>
+        <template #default='{ row }'>
+          <template v-if='row.failures.length > 0'>
+            <div
+              v-for='failure in row.failures'
+              :key='failure.dimension'
+              class='explain-result__failure'>
+              {{ DIMENSION_LABELS[failure.dimension as keyof typeof DIMENSION_LABELS] ?? failure.dimension }}：{{ failure.reason }}
+            </div>
+          </template>
+          <template v-else>
+            -
+          </template>
         </template>
       </el-table-column>
-      <el-table-column label='数据范围'>
-        <template #default='{row}'>
+      <el-table-column
+        label='数据范围'
+        min-width='160'
+        show-overflow-tooltip>
+        <template #default='{ row }'>
           {{ describeScope(row.scope as DataScope | null) }}
         </template>
       </el-table-column>
     </el-table>
-  </div>
+  </PanelCard>
+  <PanelCard v-else>
+    <el-empty
+      :image-size='96'
+      description='选择账号和权限后点击「诊断」，这里会逐个角色解释为什么放行或拒绝。' />
+  </PanelCard>
 </template>
 
 <script setup lang='ts'>
 import { computed } from 'vue';
+import { PanelCard, StatusTag } from '@/components/ui';
 import type { AuthzExplanationResult } from '@/services/api';
 import { DIMENSION_LABELS, describeConditions, describeScope, type Conditions, type DataScope } from '@/services/authz-model';
 
@@ -90,3 +107,13 @@ const summary = computed(() => {
   return `${value.allowed ? `放行后的数据范围：${scopeText(value.scope)}。` : '没有任何角色的条件得到满足。'}${context}`;
 });
 </script>
+
+<style lang='scss' scoped>
+.explain-result__table {
+  margin-top: var(--space-4);
+}
+
+.explain-result__failure {
+  line-height: var(--line-height-loose);
+}
+</style>
